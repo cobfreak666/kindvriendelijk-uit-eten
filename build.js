@@ -259,47 +259,48 @@ async function run() {
   const itemListScript = `<script type="application/ld+json">\n${JSON.stringify(itemListJson)}\n</script>`;
   indexHtml = indexHtml.replace(/<!-- BUILD:ITEMLIST -->[\s\S]*?(?=\n\s*<link|\n\s*<\/head>)/, `${itemListScript}\n`);
 
-  name: Bouw en publiceer SEO-pagina's
+    // 3b. Maak één overzichtelijke A-Z overzichtspagina (gemeenten.html)
+  const overzichtHtml = `<!DOCTYPE html>
+<html lang="nl-BE">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Alle gemeenten &amp; kindvriendelijke restaurants (A–Z) | Kindvriendelijk Uit Eten</title>
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="${SITE_URL}/gemeenten.html">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg?v=3">
+  <link rel="stylesheet" href="layout.css">
+</head>
+<body>
+  <div class="header-wrapper">
+    <header class="site-header" style="padding: 32px 24px 44px;">
+      <div class="header-inner">
+        <a href="index.html" class="header-badge" style="text-decoration:none;">← Terug naar kaart &amp; zoeken</a>
+        <h1 style="font-size:32px;">Overzicht per gemeente (A–Z)</h1>
+        <p>Kies een gemeente om alle kindvriendelijke restaurants en cafés met speeltuin te bekijken.</p>
+      </div>
+    </header>
+  </div>
+  <main class="container" style="max-width: 820px; margin-top: -24px;">
+    <section class="zoek-paneel">
+      <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px;">
+        ${gesorteerdeGemeenten.map(g => `<a href="gemeente/${maakSlug(g)}.html" style="color: #2b7a78; text-decoration: none; background: #f8faf8; border: 1px solid #e5e9e5; padding: 10px 14px; border-radius: 10px; font-weight: 600; font-size: 14px;">${escapeHtml(g)} <span style="color:#6c7a73; font-weight:400;">(${perGemeente[g].length})</span></a>`).join('\n        ')}
+      </div>
+    </section>
+  </main>
+</body>
+</html>`;
+  fs.writeFileSync('gemeenten.html', overzichtHtml, 'utf8');
+  sitemapUrls.push({ loc: `${SITE_URL}/gemeenten.html`, priority: '0.8', changefreq: 'weekly' });
 
-on:
-  push:
-    branches: [ main ]
-  schedule:
-    # Draait elke nacht automatisch om 03:00 uur UTC
-    - cron: '0 3 * * *'
-  workflow_dispatch:
+  // Zet op index.html enkel één nette link in de footer
+  const netteFooterLink = `<!-- BUILD:GEMEENTELIJST -->
+    <p style="margin-top: 10px; font-size: 13px; text-align: center;">
+      <a href="gemeenten.html" style="color: #2b7a78; text-decoration: underline;">Overzicht per gemeente (A–Z)</a>
+    </p>`;
 
-permissions:
-  contents: read
-  pages: write
-  id-token: write
-
-jobs:
-  build-and-deploy:
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - name: Code ophalen
-        uses: actions/checkout@v4
-
-      - name: Node.js klaarzetten
-        uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-
-      - name: Genereer alle restaurant- en gemeentepagina's
-        run: node build.js
-
-      - name: Upload website naar GitHub Pages
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: '.'
-
-      - name: Publiceer live op GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
+  indexHtml = indexHtml.replace(/<!-- BUILD:GEMEENTELIJST -->[\s\S]*?(?=\n\s*<p style="margin-top: 12px)/, netteFooterLink);
+  fs.writeFileSync('index.html', indexHtml, 'utf8');
 
 
   // 4. Schrijf actuele sitemap.xml en robots.txt
