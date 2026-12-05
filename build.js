@@ -41,14 +41,104 @@ function verwerkData(data) {
   })).filter(p => !isNaN(p.lat) && !isNaN(p.lng) && p.naam);
 }
 
+function naar24Uur(tijdTekst) {
+  return String(tijdTekst).replace(/(\d{1,2}):(\d{2})\s*(AM|PM)?\s*[–-]\s*(\d{1,2}):(\d{2})\s*(AM|PM)?/gi,
+    function(_, u1, m1, ap1, u2, m2, ap2) {
+      let startUur = parseInt(u1, 10);
+      let eindUur = parseInt(u2, 10);
+      const eindAp = (ap2 || '').toUpperCase();
+      const startAp = (ap1 || eindAp).toUpperCase();
+
+      if (startAp === 'PM' && startUur < 12) startUur += 12;
+      if (startAp === 'AM' && startUur === 12) startUur = 0;
+
+      if (eindAp === 'PM' && eindUur < 12) eindUur += 12;
+      if (eindAp === 'AM' && eindUur === 12) eindUur = 0;
+
+      return `${String(startUur).padStart(2, '0')}:${m1} - ${String(eindUur).padStart(2, '0')}:${m2}`;
+    }
+  );
+}
+
+function formatteerOpeningsurenHtml(ruweUren, status) {
+  if (status === 'CLOSED_TEMPORARILY') {
+    return '<p style="color:#b45309; background:#fef3c7; padding:10px 14px; border-radius:10px; font-weight:600; font-size:14px;">⚠️ Deze zaak is volgens Google momenteel tijdelijk gesloten.</p>';
+  }
+  if (!ruweUren) return '';
+
+  let lijst = [];
+  if (Array.isArray(ruweUren)) {
+    lijst = ruweUren;
+  } else {
+    try {
+      const geparsed = JSON.parse(ruweUren);
+      if (Array.isArray(geparsed)) lijst = geparsed;
+    } catch (e) {
+      lijst = String(ruweUren).replace(/[\[\]"]/g, '').split(',');
+    }
+  }
+
+  const dagenVertaling = {
+    Monday: 'Maandag', Tuesday: 'Dinsdag', Wednesday: 'Woensdag',
+    Thursday: 'Donderdag', Friday: 'Vrijdag', Saturday: 'Zaterdag', Sunday: 'Zondag'
+  };
+
+  const rijen = lijst.map(regel => {
+    const delen = String(regel).trim().split(': ');
+    if (delen.length < 2) return '';
+    const dagNl = dagenVertaling[delen[0].trim()] || delen[0].trim();
+    let urenNl = delen.slice(1).join(': ').trim()
+      .replace(/Closed/gi, 'Gesloten')
+      .replace(/Open 24 hours/gi, '24 uur geopend');
+    urenNl = naar24Uur(urenNl);
+    const isGesloten = /gesloten/i.test(urenNl);
+    return `<tr>
+      <td class="dag-naam">${escapeHtml(dagNl)}</td>
+      <td class="${isGesloten ? 'gesloten-tekst' : ''}">${escapeHtml(urenNl)}</td>
+    </tr>`;
+  }).filter(Boolean).join('');
+
+  if (!rijen) return '';
+  return `<h3>Openingsuren</h3><table class="uren-tabel"><tbody>${rijen}</tbody></table>`;
+}
+
+
+  const dagenVertaling = {
+    Monday: 'Maandag', Tuesday: 'Dinsdag', Wednesday: 'Woensdag',
+    Thursday: 'Donderdag', Friday: 'Vrijdag', Saturday: 'Zaterdag', Sunday: 'Zondag'
+  };
+
+  const rijen = lijst.map(regel => {
+    const delen = String(regel).trim().split(': ');
+    if (delen.length < 2) return '';
+    const dagNl = dagenVertaling[delen[0].trim()] || delen[0].trim();
+    let urenNl = delen.slice(1).join(': ').trim()
+      .replace(/Closed/gi, 'Gesloten')
+      .replace(/Open 24 hours/gi, '24 uur geopend');
+    const isGesloten = /gesloten/i.test(urenNl);
+    return `<tr>
+      <td class="dag-naam">${escapeHtml(dagNl)}</td>
+      <td class="${isGesloten ? 'gesloten-tekst' : ''}">${escapeHtml(urenNl)}</td>
+    </tr>`;
+  }).filter(Boolean).join('');
+
+  if (!rijen) return '';
+  return `<h3>Openingsuren</h3><table class="uren-tabel"><tbody>${rijen}</tbody></table>`;
+}
+
 function genereerRestaurantPagina(plek) {
   const slug = maakSlug(plek.naam);
   const gemeenteSlug = maakSlug(plek.gemeente);
   const paginaUrl = `${SITE_URL}/restaurant/${slug}.html`;
   const mapsUrl = veiligeUrl(plek.googleMaps) ||
-    'https://www.google.com/maps/search/' + '?api=1&query=' +
-    encodeURIComponent(plek.naam + ' ' + plek.gemeente);
+    'https://' + 'https://google.com' + encodeURIComponent(plek.naam + ' ' + plek.gemeente);
   const websiteUrl = veiligeUrl(plek.website);
+
+  const vinkSvg = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+  const kruisSvg = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>';
+  const telSvg = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>';
+  const webSvg = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>';
+  const pinSvg = '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 0 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg>';
 
   const jsonLd = {
     '@context': 'https://' + 'schema.org',
@@ -111,9 +201,9 @@ function genereerRestaurantPagina(plek) {
   <main class="container" style="max-width: 780px; margin-top: -24px;">
     <article class="zoek-paneel">
       <div class="modal-badges" style="margin-bottom: 16px;">
-        <span class="badge-speel">🌳 ${escapeHtml(plek.type)}</span>
-        <a href="../gemeente/${gemeenteSlug}.html" class="badge-speel" style="text-decoration:none;">📍 Meer in ${escapeHtml(plek.gemeente)}</a>
-        ${plek.vorkjesAantal > 0 ? `<span class="vorkjes-lijst-badge">🍴 ${Number(plek.vorkjesGemiddelde).toFixed(1).replace('.', ',')} (${plek.vorkjesAantal})</span>` : ''}
+        <span class="badge-speel">${escapeHtml(plek.type || 'Speeltuin')}</span>
+        <a href="../gemeente/${gemeenteSlug}.html" class="badge-speel" style="text-decoration:none;">Meer in ${escapeHtml(plek.gemeente)}</a>
+        ${plek.vorkjesAantal > 0 ? `<span class="vorkjes-lijst-badge">${Number(plek.vorkjesGemiddelde).toFixed(1).replace('.', ',')} / 5 (${plek.vorkjesAantal} beoordelingen)</span>` : ''}
       </div>
 
       <h2>Over ${escapeHtml(plek.naam)}</h2>
@@ -122,29 +212,36 @@ function genereerRestaurantPagina(plek) {
       <h3>Kindvriendelijke voorzieningen</h3>
       <div class="voorzieningen-grid" style="margin-bottom: 20px;">
         <div class="voorziening-tegel ${plek.kindermenu ? 'aanwezig' : ''}">
-          <span style="font-size:20px;">🍽️</span><strong>Kindermenu</strong><span>${plek.kindermenu ? 'Aanwezig' : 'Onbekend / Nee'}</span>
+          ${plek.kindermenu ? vinkSvg : kruisSvg}
+          <strong>Kindermenu</strong>
+          <span>${plek.kindermenu ? 'Aanwezig' : 'Nee / onbekend'}</span>
         </div>
         <div class="voorziening-tegel ${plek.kinderstoelen ? 'aanwezig' : ''}">
-          <span style="font-size:20px;">🪑</span><strong>Kinderstoelen</strong><span>${plek.kinderstoelen ? 'Aanwezig' : 'Onbekend / Nee'}</span>
+          ${plek.kinderstoelen ? vinkSvg : kruisSvg}
+          <strong>Kinderstoelen</strong>
+          <span>${plek.kinderstoelen ? 'Aanwezig' : 'Nee / onbekend'}</span>
         </div>
         <div class="voorziening-tegel ${plek.verschoontafel ? 'aanwezig' : ''}">
-          <span style="font-size:20px;">👶</span><strong>Verschoontafel</strong><span>${plek.verschoontafel ? 'Aanwezig' : 'Onbekend / Nee'}</span>
+          ${plek.verschoontafel ? vinkSvg : kruisSvg}
+          <strong>Verschoontafel</strong>
+          <span>${plek.verschoontafel ? 'Aanwezig' : 'Nee / onbekend'}</span>
         </div>
       </div>
 
-      ${plek.openingsuren ? `<h3>Openingsuren</h3><p style="white-space:pre-line; background:#f8faf8; padding:12px; border-radius:10px; border:1px solid #e5e9e5; font-size:14px;">${escapeHtml(String(plek.openingsuren).replace(/[\[\]"]/g, '').replace(/,/g, '\n'))}</p>` : ''}
+      ${formatteerOpeningsurenHtml(plek.openingsuren, plek.status)}
 
       <div class="actie-knoppen" style="margin-top: 24px;">
-        ${plek.telefoon ? `<a class="actie-knop" href="tel:${escapeHtml(plek.telefoon.replace(/\s+/g, ''))}">📞 ${escapeHtml(plek.telefoon)}</a>` : ''}
-        ${websiteUrl ? `<a class="actie-knop" href="${websiteUrl}" target="_blank" rel="noopener noreferrer">🌐 Officiële website ↗</a>` : ''}
-        <a class="actie-knop primair" href="${mapsUrl}" target="_blank" rel="noopener noreferrer">📍 Open in Google Maps &amp; route ↗</a>
-        <a class="actie-knop deel-knop" href="../index.html#${slug}" style="text-decoration:none;">🗺️ Bekijk op de interactieve kaart</a>
+        ${plek.telefoon ? `<a class="actie-knop" href="tel:${escapeHtml(plek.telefoon.replace(/\s+/g, ''))}">${telSvg}<span>${escapeHtml(plek.telefoon)}</span></a>` : ''}
+        ${websiteUrl ? `<a class="actie-knop" href="${websiteUrl}" target="_blank" rel="noopener noreferrer">${webSvg}<span>Officiële website ↗</span></a>` : ''}
+        <a class="actie-knop primair" href="${mapsUrl}" target="_blank" rel="noopener noreferrer">${pinSvg}<span>Google Maps &amp; route ↗</span></a>
+        <a class="actie-knop deel-knop" href="../index.html#${slug}" style="text-decoration:none;">Bekijk op de kaart</a>
       </div>
     </article>
   </main>
 </body>
 </html>`;
 }
+
 function genereerGemeentePagina(gemeente, plekken) {
   const slug = maakSlug(gemeente);
   const paginaUrl = `${SITE_URL}/gemeente/${slug}.html`;
