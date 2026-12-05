@@ -259,16 +259,48 @@ async function run() {
   const itemListScript = `<script type="application/ld+json">\n${JSON.stringify(itemListJson)}\n</script>`;
   indexHtml = indexHtml.replace(/<!-- BUILD:ITEMLIST -->[\s\S]*?(?=\n\s*<link|\n\s*<\/head>)/, `${itemListScript}\n`);
 
-  const gemeenteLinksHtml = `<!-- BUILD:GEMEENTELIJST -->
-    <div style="margin-top: 24px; padding-top: 18px; border-top: 1px solid #e5e9e5;">
-      <h4 style="margin: 0 0 10px; font-size: 13px; color: #303d38; text-align: center;">Ontdek kindvriendelijke restaurants per gemeente:</h4>
-      <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; font-size: 12.5px;">
-        ${gesorteerdeGemeenten.map(g => `<a href="gemeente/${maakSlug(g)}.html" style="color: #2b7a78; text-decoration: none; background: #eaf4f1; padding: 4px 10px; border-radius: 12px;">${escapeHtml(g)} (${perGemeente[g].length})</a>`).join('\n        ')}
-      </div>
-    </div>`;
+  name: Bouw en publiceer SEO-pagina's
 
-  indexHtml = indexHtml.replace(/<!-- BUILD:GEMEENTELIJST -->[\s\S]*?(?=\n\s*<p style="margin-top: 12px)/, gemeenteLinksHtml);
-  fs.writeFileSync('index.html', indexHtml, 'utf8');
+on:
+  push:
+    branches: [ main ]
+  schedule:
+    # Draait elke nacht automatisch om 03:00 uur UTC
+    - cron: '0 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Code ophalen
+        uses: actions/checkout@v4
+
+      - name: Node.js klaarzetten
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Genereer alle restaurant- en gemeentepagina's
+        run: node build.js
+
+      - name: Upload website naar GitHub Pages
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: '.'
+
+      - name: Publiceer live op GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+
 
   // 4. Schrijf actuele sitemap.xml en robots.txt
   const vandaag = new Date().toISOString().split('T')[0];
