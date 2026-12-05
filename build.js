@@ -124,7 +124,6 @@ function formatteerOpeningsurenHtml(ruweUren, status) {
 
   if (!rijen) return '';
   return `<h3>Openingsuren</h3><table class="uren-tabel"><tbody>${rijen}</tbody></table>`;
-}
 
 function genereerRestaurantPagina(plek) {
   const slug = maakSlug(plek.naam);
