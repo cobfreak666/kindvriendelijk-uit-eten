@@ -102,29 +102,6 @@ function formatteerOpeningsurenHtml(ruweUren, status) {
   return `<h3>Openingsuren</h3><table class="uren-tabel"><tbody>${rijen}</tbody></table>`;
 }
 
-
-  const dagenVertaling = {
-    Monday: 'Maandag', Tuesday: 'Dinsdag', Wednesday: 'Woensdag',
-    Thursday: 'Donderdag', Friday: 'Vrijdag', Saturday: 'Zaterdag', Sunday: 'Zondag'
-  };
-
-  const rijen = lijst.map(regel => {
-    const delen = String(regel).trim().split(': ');
-    if (delen.length < 2) return '';
-    const dagNl = dagenVertaling[delen[0].trim()] || delen[0].trim();
-    let urenNl = delen.slice(1).join(': ').trim()
-      .replace(/Closed/gi, 'Gesloten')
-      .replace(/Open 24 hours/gi, '24 uur geopend');
-    const isGesloten = /gesloten/i.test(urenNl);
-    return `<tr>
-      <td class="dag-naam">${escapeHtml(dagNl)}</td>
-      <td class="${isGesloten ? 'gesloten-tekst' : ''}">${escapeHtml(urenNl)}</td>
-    </tr>`;
-  }).filter(Boolean).join('');
-
-  if (!rijen) return '';
-  return `<h3>Openingsuren</h3><table class="uren-tabel"><tbody>${rijen}</tbody></table>`;
-
 function genereerRestaurantPagina(plek) {
   const slug = maakSlug(plek.naam);
   const gemeenteSlug = maakSlug(plek.gemeente);
