@@ -1,0 +1,38 @@
+name: Bouw en publiceer SEO-pagina's
+
+on:
+  push:
+    branches: [ main ]
+  schedule:
+    # Draait elke nacht automatisch om 03:00 uur UTC
+    - cron: '0 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Code ophalen
+        uses: actions/checkout@v4
+
+      - name: Node.js klaarzetten
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Genereer alle restaurant- en gemeentepagina's
+        run: node build.js
+
+      - name: Upload website naar GitHub Pages
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: '.'
+
+      - name: Publiceer live op GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
