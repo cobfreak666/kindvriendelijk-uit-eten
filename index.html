@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="nl-BE">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  
+  <!-- Primaire SEO-tags (Heel België) -->
+  <title>Kindvriendelijk Uit Eten België | Restaurants &amp; Cafés met Speeltuin</title>
+  <meta name="description" content="Ontdek de leukste kindvriendelijke restaurants, brasserieën en cafés met binnen- of buitenspeeltuin in heel België. Filter eenvoudig op kindermenu, kinderstoelen, verschoontafel en actuele openingsuren.">
+  <meta name="keywords" content="kindvriendelijk restaurant België, restaurant met speeltuin, brasserie met binnenspeeltuin, uit eten met kinderen Vlaanderen, café met speeltuin, kindvriendelijke horeca">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://jouwdomein.be">
+
+  <!-- Favicon (speeltuin-icoon in browsertabblad) -->
+<link rel="icon" type="image/svg+xml" href="favicon.svg?v=3">
+
+  <!-- Open Graph voor mooie link-preview op WhatsApp & sociale media -->
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="nl_BE">
+  <meta property="og:site_name" content="Kindvriendelijk Uit Eten België">
+  <meta property="og:title" content="Kindvriendelijk Uit Eten België | Restaurants &amp; Cafés met Speeltuin">
+  <meta property="og:description" content="Vind snel een brasserie, café of restaurant met binnen- of buitenspeeltuin, kindermenu en kinderstoelen in heel België.">
+  <meta property="og:url" content="https://jouwdomein.be">
+
+  <!-- Twitter / X Card -->
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Kindvriendelijk Uit Eten België | Restaurants met Speeltuin">
+  <meta name="twitter:description" content="Vind snel een brasserie of restaurant met binnen- of buitenspeeltuin, kindermenu en kinderstoelen in heel België.">
+
+  <!-- Structured Data (JSON-LD) zodat Google je kaart en doelgroep direct begrijpt -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": "Kindvriendelijk Uit Eten België",
+    "url": "https://jouwdomein.be",
+    "description": "Interactieve kaart en overzicht van kindvriendelijke restaurants, brasserieën en cafés met binnen- of buitenspeeltuin in heel België.",
+    "inLanguage": "nl-BE",
+    "areaServed": {
+      "@type": "Country",
+      "name": "Belgium"
+    }
+  }
+  </script>
+  <!-- BUILD:ITEMLIST -->
+
+  <link rel="preconnect" href="https://google.com" crossorigin>
+  <link rel="preconnect" href="https://googleusercontent.com" crossorigin>
+  <link rel="preconnect" href="https://openstreetmap.org" crossorigin>
+
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="layout.css">
+</head>
+<body>
+
+        <div class="header-wrapper">
+    <header class="site-header">
+      <span class="header-bollen" aria-hidden="true"></span>
+      <div class="header-inner">
+                <span class="header-badge">
+          <svg class="vlag-icoon" width="18" height="13" viewBox="0 0 18 13" aria-hidden="true">
+            <rect width="6" height="13" x="0" y="0" fill="#1a1a1a"/>
+            <rect width="6" height="13" x="6" y="0" fill="#fdda24"/>
+            <rect width="6" height="13" x="12" y="0" fill="#ef3340"/>
+          </svg>
+          De gids voor gezinnen in heel België
+        </span>
+
+        <h1>Kindvriendelijk Uit Eten</h1>
+        <p>Ontdek de leukste restaurants, brasserieën en cafés met binnen- of buitenspeeltuin waar jij rustig tafelt en je kinderen veilig spelen.</p>
+        
+        <div class="header-highlights">
+          <span>🌳 Binnen- &amp; buitenspeeltuinen</span>
+          <span>🍽️ Kindermenu &amp; faciliteiten</span>
+          <span>🟢 Actuele openingsuren</span>
+        </div>
+      </div>
+    </header>
+  </div>
+
+  <main class="container">
+    <section class="zoek-paneel">
+      <h2>Waar wil je gaan eten?</h2>
+            <div class="zoekbalk">
+        <div class="zoek-input-wrapper">
+          <svg class="zoek-input-icoon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input type="text" id="zoekGemeente" placeholder="Zoek op naam, gemeente of straat..." autocomplete="off">
+        </div>
+
+        <button type="button" class="zoek-knop" onclick="voerZoekactieUit()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          Zoeken
+        </button>
+
+        <button type="button" class="buurt-knop" id="buurtKnop" onclick="zoekInMijnBuurt()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 0 1 0-5 2.5 2.5 0 0 1 0 5z"/>
+          </svg>
+          In mijn buurt
+        </button>
+      </div>
+
+      <div id="statusMelding" class="status-melding" role="status" aria-live="polite"></div>
+    </section>
+
+    <div id="actieveTags" class="actieve-tags"></div>
+        <div class="mobiel-wissel">
+      <button type="button" class="wissel-knop actief" id="mobielKaartKnop" onclick="wisselMobielWeergave('kaart', this)">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"></polygon>
+          <line x1="8" y1="2" x2="8" y2="18"></line>
+          <line x1="16" y1="6" x2="16" y2="22"></line>
+        </svg>
+        <span id="mobielKaartTekst">Kaart</span>
+      </button>
+      <button type="button" class="wissel-knop" id="mobielLijstKnop" onclick="wisselMobielWeergave('lijst', this)">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="8" y1="6" x2="21" y2="6"></line>
+          <line x1="8" y1="12" x2="21" y2="12"></line>
+          <line x1="8" y1="18" x2="21" y2="18"></line>
+          <line x1="3" y1="6" x2="3.01" y2="6"></line>
+          <line x1="3" y1="12" x2="3.01" y2="12"></line>
+          <line x1="3" y1="18" x2="3.01" y2="18"></line>
+        </svg>
+        <span id="mobielLijstTekst">Lijst</span>
+      </button>
+    </div>
+
+
+    <section class="resultaten" id="resultaten">
+      <div class="lijst-paneel">
+        <div class="lijst-header-rij">
+          <div>
+            <h2>Onze adresjes</h2>
+            <p id="resultaatAantal"></p>
+          </div>
+                              <button type="button" class="filter-toggle-knop" id="filterToggleKnop" onclick="wisselFiltersPaneel()">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="4" y1="21" x2="4" y2="14"></line>
+              <line x1="4" y1="10" x2="4" y2="3"></line>
+              <line x1="12" y1="21" x2="12" y2="12"></line>
+              <line x1="12" y1="8" x2="12" y2="3"></line>
+              <line x1="20" y1="21" x2="20" y2="16"></line>
+              <line x1="20" y1="12" x2="20" y2="3"></line>
+              <line x1="1" y1="14" x2="7" y2="14"></line>
+              <line x1="9" y1="8" x2="15" y2="8"></line>
+              <line x1="17" y1="16" x2="23" y2="16"></line>
+            </svg>
+            <span>Filters</span>
+            <span id="actieveFilterTeller" class="filter-teller" style="display:none;">0</span>
+          </button>
+
+
+        </div>
+
+        <div id="uitklapFilters" class="uitklap-filters">
+          <h3>Speelmogelijkheden</h3>
+          <div class="filter-groep">
+            <button type="button" class="filter-knop actief" onclick="wijzigSpeelFilter('alles', this)">Alles</button>
+            <button type="button" class="filter-knop" onclick="wijzigSpeelFilter('buiten', this)">🌳 Buiten</button>
+            <button type="button" class="filter-knop" onclick="wijzigSpeelFilter('binnen', this)">🧸 Binnen</button>
+            <button type="button" class="filter-knop" onclick="wijzigSpeelFilter('beide', this)">🏡 Binnen &amp; buiten</button>
+          </div>
+
+          <h3>Kindvriendelijke voorzieningen</h3>
+          <div class="voorzieningen">
+            <label><input type="checkbox" id="kindermenu" onchange="pasFiltersToe()"> 🍽️ Kindermenu</label>
+            <label><input type="checkbox" id="kinderstoelen" onchange="pasFiltersToe()"> 🪑 Kinderstoelen</label>
+            <label><input type="checkbox" id="verschoontafel" onchange="pasFiltersToe()"> 👶 Verschoontafel</label>
+            <label class="nu-open-filter"><input type="checkbox" id="nuOpen" onchange="pasFiltersToe(true)"> 🟢 Nu geopend</label>
+          </div>
+
+          <button type="button" class="reset-knop" onclick="resetFilters()">Filters wissen</button>
+        </div>
+
+        <div id="restaurantLijst"></div>
+      </div>
+
+      <div class="kaart-paneel">
+        <h2>Ontdek op de kaart</h2>
+        <div class="kaart-wrapper">
+          <div id="kaart"></div>
+                    <button type="button" id="regioResetKnop" class="regio-reset-knop" onclick="toonHeelDeRegio()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+              <path d="M3 3v5h5"></path>
+              <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"></path>
+              <path d="M16 16h5v5"></path>
+            </svg>
+            <span>Toon heel België</span>
+          </button>
+
+        </div>
+      </div>
+    </section>
+  </main>
+
+
+  <div id="restaurantModal" class="modal-achtergrond" role="dialog" aria-modal="true">
+    <div class="modal-inhoud">
+      <button type="button" class="modal-sluiten" id="modalSluitKnop" aria-label="Sluiten" onclick="sluitRestaurantModal()">&times;</button>
+      <div id="restaurantDetails"></div>
+    </div>
+  </div>
+
+  <!-- Suggestiebalk & SEO-uitleg onderaan de pagina -->
+  <footer class="container">
+    <div class="suggestie-balk">
+      <div>
+        <h3>Ken jij nog een kindvriendelijk restaurant?</h3>
+        <p>Of klopt er iets niet bij een van de adresjes? Laat het ons weten!</p>
+      </div>
+      <button type="button" class="zoek-knop" onclick="openSuggestieModal()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="12" y1="5" x2="12" y2="19"></line>
+          <line x1="5" y1="12" x2="19" y2="12"></line>
+        </svg>
+        <span>Adresje doorgeven</span>
+      </button>
+    </div>
+
+    <p style="margin-top: 20px; font-size: 13px; color: #6c7a73; line-height: 1.5; text-align: center;">
+      <strong>Kindvriendelijk Uit Eten België</strong> helpt ouders snel een geschikt restaurant, brasserie, taverne of café met binnen- of buitenspeeltuin te vinden in Vlaanderen, Brussel en Wallonië — van de Belgische Kust en West- en Oost-Vlaanderen tot Antwerpen, Vlaams-Brabant, Limburg en de Ardennen.
+    </p>
+        <!-- BUILD:GEMEENTELIJST -->
+
+    <p style="margin-top: 12px; font-size: 13px; text-align: center;">
+      <a href="#privacy" onclick="document.getElementById('privacyModal').style.display='flex'; return false;" style="color: #2b7a78; text-decoration: underline;">Privacy- &amp; cookieverklaring</a>
+    </p>
+  </footer>
+
+  <!-- Modal: Privacyverklaring -->
+  <div id="privacyModal" class="modal-achtergrond" role="dialog" aria-modal="true" onclick="if(event.target===this) this.style.display='none'">
+    <div class="modal-inhoud">
+      <button type="button" class="modal-sluiten" onclick="document.getElementById('privacyModal').style.display='none'" aria-label="Sluiten">&times;</button>
+      <div class="suggestie-scroll">
+        <h2>Privacy- en cookieverklaring</h2>
+        <p><strong>Kindvriendelijk Uit Eten België</strong> verwerkt gegevens volgens de Europese AVG/GDPR-wetgeving.</p>
+        <p><strong>1. Lokale opslag:</strong> Wij plaatsen geen tracking-cookies. We gebruiken enkel de lokale opslag (<em>localStorage</em>) van je browser om restaurants sneller te laden en je vorkjes-stemmen te onthouden.</p>
+        <p><strong>2. Locatiegegevens:</strong> Je locatie bij <em>"In mijn buurt"</em> wordt enkel lokaal in je browser berekend en nooit opgeslagen of verstuurd.</p>
+        <p><strong>3. Suggestieformulier:</strong> Als je vrijwillig je e-mailadres invult, gebruiken we dit uitsluitend om eventueel contact op te nemen over je tip.</p>
+      </div>
+    </div>
+  </div>
+
+  </footer>
+
+  <!-- Modal: Tip of wijziging doorgeven -->
+  <div id="suggestieModal" class="modal-achtergrond" role="dialog" aria-modal="true">
+    <div class="modal-inhoud">
+      <button type="button" class="modal-sluiten" onclick="sluitSuggestieModal()" aria-label="Sluiten">&times;</button>
+
+      <div class="suggestie-scroll">
+        <h2>Tip of wijziging doorgeven</h2>
+        <p>Help andere ouders door een leuk plekje in België toe te voegen.</p>
+        <form id="suggestieForm" onsubmit="verstuurSuggestie(event)">
+          <input type="checkbox" name="botcheck" style="display:none;" tabindex="-1" autocomplete="off">
+
+          <div class="form-groep">
+            <label for="sugNaam">Naam van het restaurant *</label>
+            <input type="text" id="sugNaam" required>
+          </div>
+          <div class="form-groep">
+            <label for="sugGemeente">Gemeente *</label>
+            <input type="text" id="sugGemeente" required>
+          </div>
+          <div class="form-groep">
+            <label for="sugSpeel">Speelmogelijkheid</label>
+            <select id="sugSpeel">
+              <option value="Buitenspeeltuin">🌳 Buitenspeeltuin</option>
+              <option value="Binnenspeeltuin">🧸 Binnenspeeltuin</option>
+              <option value="Binnen- & buitenspeeltuin">🏡 Binnen- &amp; buitenspeeltuin</option>
+              <option value="Wijziging bestaande locatie">✏️ Wijziging bestaande locatie</option>
+            </select>
+          </div>
+          <div class="form-groep">
+            <label for="sugOpmerking">Extra info (kindermenu, verschoontafel, ...)</label>
+            <textarea id="sugOpmerking" rows="3"></textarea>
+          </div>
+          <div class="form-groep">
+            <label for="sugEmail">Je e-mailadres (optioneel)</label>
+            <input type="email" id="sugEmail" placeholder="bijv. naam@voorbeeld.be (handig als we een vraag hebben)">
+          </div>
+          <button type="submit" class="zoek-knop" style="width:100%;">Verstuur suggestie →</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Vakantie & Feestdag melding (gekoppeld aan resto.js) -->
+  <div id="vakantieModal" class="modal-achtergrond" role="dialog" aria-modal="true">
+    <div class="modal-inhoud vakantie-modal-inhoud">
+      <button type="button" class="modal-sluiten" onclick="sluitVakantieModal()" aria-label="Sluiten">&times;</button>
+      <div class="vakantie-modal-icoon">📅</div>
+      <h2 id="vakantieModalTitel">Let op: afwijkende openingsuren</h2>
+      <p id="vakantieModalTekst"></p>
+      <p class="vakantie-modal-sub">Tip: controleer bij twijfel even de website of bel vooraf naar de zaak.</p>
+      <button type="button" class="zoek-knop vakantie-ok-knop" onclick="sluitVakantieModal()">Begrepen, bekijk de adresjes</button>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
+  <script src="resto.js" defer></script>
+</body>
+</html>

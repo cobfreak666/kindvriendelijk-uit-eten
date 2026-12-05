@@ -1,0 +1,1586 @@
+function escapeHtml(tekst) {
+  if (tekst === null || tekst === undefined) return '';
+  return String(tekst)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function veiligeUrl(url) {
+  if (!url) return '';
+  var schoon = String(url).trim();
+  if (/^https?:\/\//i.test(schoon)) return schoon;
+  return '';
+}
+
+var kaart = L.map('kaart').setView(
+  L.latLng(50.935, 4.945), 11
+);
+
+L.tileLayer(
+  'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+  {
+    attribution: '&copy; OpenStreetMap'
+  }
+).addTo(kaart);
+
+
+// =====================================
+// SPEELTUIN-ICOON & STATUSVARIABELEN
+// =====================================
+
+var speeltuinIcoon = L.divIcon({
+  className: 'eigen-pin',
+  iconSize: L.point(28, 34),
+  iconAnchor: L.point(14, 34),
+  popupAnchor: L.point(0, -32),
+  html: '<svg viewBox="0 0 24 28" width="28" height="34" aria-hidden="true">' +
+    '<path d="M12 1.5C7.3 1.5 3.5 5.3 3.5 10c0 6.3 8.5 15.8 8.5 15.8S20.5 16.3 20.5 10c0-4.7-3.8-8.5-8.5-8.5zm0 11.5a3 3 0 1 1 0-6 3 3 0 0 1 0 6z" fill="currentColor" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>' +
+    '</svg>'
+});
+
+
+var pinnetjesLaag = L.layerGroup().addTo(kaart);
+var gebruikerLaag = L.layerGroup().addTo(kaart);
+
+var gekozenSpeelFilter = 'alles';
+var filterOpKaartGebied = false;
+var opgeslagenZoekterm = '';
+var automatischeKaartBeweging = false;
+var geselecteerdRestaurantNaam = null;
+var laatstActiefElement = null;
+var gebruikerLocatie = null;
+
+// =====================================
+// RESTAURANTGEGEVENS (MET SNELLE CACHE)
+// =====================================
+
+var SHEET_JSON_URL = "https://script.google.com/macros/s/AKfycbzF2RTp4sI_nB-QS27R0Aj8noBg4Zob8CiWBH1TvoOWkMJHqgB4rkLPbXdk4abwAag7/exec";
+var CACHE_SLEUTEL = "kindvriendelijk_adresjes_v1";
+var adresjes = [];
+var hashAlAfgehandeld = false;
+
+function verwerkRuweData(data) {
+  return data.map(function(rij) {
+    return {
+      ...rij,
+      lat: parseFloat(String(rij.lat).replace(',', '.')),
+      lng: parseFloat(String(rij.lng).replace(',', '.')),
+      kindermenu: rij.kindermenu === true || String(rij.kindermenu).toUpperCase() === 'TRUE',
+      kinderstoelen: rij.kinderstoelen === true || String(rij.kinderstoelen).toUpperCase() === 'TRUE',
+      verschoontafel: rij.verschoontafel === true || String(rij.verschoontafel).toUpperCase() === 'TRUE',
+      telefoon: rij.telefoon ? String(rij.telefoon) : ''
+    };
+  }).filter(function(plek) {
+    return !isNaN(plek.lat) && !isNaN(plek.lng);
+  });
+}
+
+function verwerkStartActies() {
+  if (hashAlAfgehandeld) return;
+  hashAlAfgehandeld = true;
+
+  var hash = window.location.hash.replace('#', '');
+  var restaurantGeopendViaLink = false;
+
+  if (hash) {
+    var gevonden = adresjes.find(function(plek) {
+      return maakSlug(plek.naam) === hash;
+    });
+    if (gevonden) {
+      openRestaurantModal(gevonden);
+      restaurantGeopendViaLink = true;
+    }
+  }
+
+  if (!restaurantGeopendViaLink) {
+    controleerStartMelding();
+  }
+}
+
+async function laadRestaurantsUitSheet() {
+  var hadCache = false;
+
+  // 1. Toon direct opgeslagen gegevens als die er zijn (0 ms wachttijd)
+  try {
+    var opgeslagen = localStorage.getItem(CACHE_SLEUTEL);
+    if (opgeslagen) {
+      var cacheData = JSON.parse(opgeslagen);
+      if (Array.isArray(cacheData) && cacheData.length > 0) {
+        adresjes = verwerkRuweData(cacheData);
+        pasFiltersToe();
+        verwerkStartActies();
+        hadCache = true;
+      }
+    }
+  } catch (e) {}
+
+  if (!hadCache) {
+    toonStatusMelding('Bezig met het laden van de adresjes...', true);
+  }
+
+  // 2. Haal op de achtergrond (of voor eerste bezoekers) de nieuwste data op
+  try {
+    const response = await fetch(SHEET_JSON_URL);
+    const data = await response.json();
+
+    if (Array.isArray(data) && data.length > 0) {
+      adresjes = verwerkRuweData(data);
+      try {
+        localStorage.setItem(CACHE_SLEUTEL, JSON.stringify(data));
+      } catch (e) {}
+
+      toonStatusMelding('');
+      // Behoud kaartpositie als de gebruiker intussen al aan het slepen/zoomen was
+      pasFiltersToe(hadCache);
+      kaart.invalidateSize(true);
+      verwerkStartActies();
+    }
+  } catch (error) {
+    console.error('Fout bij ophalen uit Google Sheets:', error);
+    if (!hadCache) {
+      toonStatusMelding('Kon de restaurants momenteel niet laden. Vernieuw de pagina om opnieuw te proberen.');
+    }
+  }
+}
+
+// =====================================
+// HULPFUNCTIES
+// =====================================
+
+var kleinePinSvg = '<svg class="tekst-pin-icoon" width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">' +
+  '<path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 0 1 0-5 2.5 2.5 0 0 1 0 5z"/>' +
+  '</svg>';
+
+function locatieTekst(plek) {
+  return kleinePinSvg + '<span>' + escapeHtml(plek.adres || plek.gemeente) + '</span>';
+}
+
+
+
+function maakVoorzieningenBadgesHtml(plek) {
+  var html = '';
+  if (plek.kindermenu === true) html += '<span class="popup-mini-badge">🍽️ Kindermenu</span>';
+  if (plek.kinderstoelen === true) html += '<span class="popup-mini-badge">🪑 Kinderstoel</span>';
+  if (plek.verschoontafel === true) html += '<span class="popup-mini-badge">👶 Verschoontafel</span>';
+  return html;
+}
+
+function toonStatusMelding(tekst, isInfo) {
+  var melding = document.getElementById('statusMelding');
+  if (!melding) return;
+
+  if (!tekst) {
+    melding.style.display = 'none';
+    melding.textContent = '';
+    melding.className = 'status-melding';
+    return;
+  }
+
+  melding.textContent = tekst;
+  melding.className = 'status-melding' + (isInfo ? ' info' : '');
+  melding.style.display = 'block';
+}
+
+function verplaatsKaartAutomatisch(actie) {
+  automatischeKaartBeweging = true;
+  actie();
+  setTimeout(function() {
+    automatischeKaartBeweging = false;
+  }, 400);
+}
+
+function updateRegioResetKnop() {
+  var knop = document.getElementById('regioResetKnop');
+  if (!knop) return;
+  knop.style.display = filterOpKaartGebied ? 'inline-flex' : 'none';
+}
+
+function updateActieveZoekTags() {
+  var container = document.getElementById('actieveTags');
+  if (!container) return;
+  container.innerHTML = '';
+
+  if (opgeslagenZoekterm !== '') {
+    var tag = document.createElement('span');
+    tag.className = 'zoek-tag';
+    tag.innerHTML = 'Zoekterm: "' + opgeslagenZoekterm + '" ';
+
+    var wisKnop = document.createElement('button');
+    wisKnop.type = 'button';
+    wisKnop.setAttribute('aria-label', 'Zoekterm wissen');
+    wisKnop.textContent = '✕';
+    wisKnop.addEventListener('click', function() {
+      opgeslagenZoekterm = '';
+      document.getElementById('zoekGemeente').value = '';
+      pasFiltersToe();
+    });
+
+    tag.appendChild(wisKnop);
+    container.appendChild(tag);
+  }
+}
+
+function berekenAfstandKm(lat1, lon1, lat2, lon2) {
+  var R = 6371;
+  var dLat = (lat2 - lat1) * Math.PI / 180;
+  var dLon = (lon2 - lon1) * Math.PI / 180;
+  var a =
+    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+    Math.sin(dLon / 2) * Math.sin(dLon / 2);
+  return R * (2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
+}
+
+function maakTijdInMinuten(uurStr, minStr, ampm) {
+  var u = parseInt(uurStr, 10);
+  var m = parseInt(minStr || '0', 10);
+  if (ampm) {
+    var d = ampm.toUpperCase();
+    if (d === 'PM' && u < 12) u += 12;
+    if (d === 'AM' && u === 12) u = 0;
+  }
+  return u * 60 + m;
+}
+
+function haalOpenStatus(openingsurenTekst) {
+  if (!openingsurenTekst || String(openingsurenTekst).trim() === '') {
+    return null;
+  }
+
+  var nu = new Date();
+  var huidigeDagIndex = nu.getDay();
+  var gisterenDagIndex = (huidigeDagIndex + 6) % 7;
+  var huidigeMinuten = nu.getHours() * 60 + nu.getMinutes();
+
+  var dagNaarIndex = {
+    'sun': 0, 'sunday': 0, 'zo': 0, 'zon': 0, 'zondag': 0,
+    'mon': 1, 'monday': 1, 'ma': 1, 'maandag': 1,
+    'tue': 2, 'tues': 2, 'tuesday': 2, 'di': 2, 'dinsdag': 2,
+    'wed': 3, 'wednesday': 3, 'wo': 3, 'woe': 3, 'woensdag': 3,
+    'thu': 4, 'thur': 4, 'thurs': 4, 'thursday': 4, 'do': 4, 'donderdag': 4,
+    'fri': 5, 'friday': 5, 'vr': 5, 'vrij': 5, 'vrijdag': 5,
+    'sat': 6, 'saturday': 6, 'za': 6, 'zat': 6, 'zaterdag': 6
+  };
+
+  var ruweTekst = String(openingsurenTekst)
+    .replace(/^\s*\[|\]\s*$/g, '')
+    .replace(/"\s*,\s*"/g, '\n')
+    .replace(/"/g, '')
+    .trim();
+
+  var regels = ruweTekst
+    .replace(/\s*(\||;|\n|\r)\s*/g, '\n')
+    .replace(/,?\s*\b(monday|tuesday|wednesday|thursday|friday|saturday|sunday|mon|tue|tues|wed|thu|thur|thurs|fri|sat|sun|maandag|dinsdag|woensdag|donderdag|vrijdag|zaterdag|zondag|ma|di|wo|woe|do|vr|vrij|za|zat|zo|zon)(?=\s*:|\s+\d|\s+closed|\s+gesloten|\s+open)/gi, '\n$1')
+    .split('\n');
+
+  var urenPerDag = {};
+
+  regels.forEach(function(regel) {
+    var tekst = regel.replace(/^[,;\s-]+/, '').trim();
+    var match = tekst.match(/^(monday|tuesday|wednesday|thursday|friday|saturday|sunday|mon|tue|tues|wed|thu|thur|thurs|fri|sat|sun|maandag|dinsdag|woensdag|donderdag|vrijdag|zaterdag|zondag|ma|di|wo|woe|do|vr|vrij|za|zat|zo|zon)\s*:?\s*(.*)$/i);
+    if (match) {
+      var dagIdx = dagNaarIndex[match[1].toLowerCase()];
+      if (dagIdx !== undefined) {
+        urenPerDag[dagIdx] = match[2].trim();
+      }
+    }
+  });
+
+  if (Object.keys(urenPerDag).length === 0) return null;
+
+  function isActiefOpDag(dagIdx, tijdOpDagMinuten) {
+    var tekst = urenPerDag[dagIdx];
+    if (!tekst) return false;
+    var laag = tekst.toLowerCase();
+    if (laag.includes('closed') || laag.includes('gesloten')) return false;
+    if (laag.includes('24 hours') || laag.includes('24 uur')) return true;
+
+    var regex = /(\d{1,2})(?::(\d{2}))?\s*(AM|PM)?\s*(?:-|–|—|tot|to)\s*(\d{1,2})(?::(\d{2}))?\s*(AM|PM)?/gi;
+    var m;
+    while ((m = regex.exec(tekst)) !== null) {
+      var startAmPm = m[3];
+      var eindAmPm = m[6];
+      var startMin = maakTijdInMinuten(m[1], m[2], startAmPm);
+      var eindMin = maakTijdInMinuten(m[4], m[5], eindAmPm);
+
+      if (eindMin <= startMin) {
+        eindMin += 24 * 60;
+      }
+
+      if (tijdOpDagMinuten >= startMin && tijdOpDagMinuten < eindMin) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  var nuOpen =
+    isActiefOpDag(huidigeDagIndex, huidigeMinuten) ||
+    isActiefOpDag(gisterenDagIndex, huidigeMinuten + 24 * 60);
+
+  return {
+    open: nuOpen,
+    tekst: nuOpen ? '🟢 Nu open' : '🔴 Gesloten'
+  };
+}
+
+function maakStatusBadgeHtml(plek) {
+  var status = haalOpenStatus(plek.openingsuren);
+  if (!status) return '';
+  return '<span class="status-badge ' + (status.open ? 'open' : 'gesloten') + '">' + status.tekst + '</span>';
+}
+
+function haalVakantieOfFeestdagNaam(datum) {
+  var jaar = datum.getFullYear();
+  var maand = datum.getMonth() + 1;
+  var dag = datum.getDate();
+  var mmdd = (maand < 10 ? '0' + maand : maand) + '-' + (dag < 10 ? '0' + dag : dag);
+  var yyyymmdd = jaar + '-' + mmdd;
+
+  var vasteFeestdagen = {
+    '01-01': 'Nieuwjaarsdag',
+    '05-01': 'Dag van de Arbeid',
+    '07-21': 'de Nationale Feestdag',
+    '08-15': 'O.L.V. Hemelvaart',
+    '11-01': 'Allerheiligen',
+    '11-11': 'Wapenstilstand',
+    '12-25': 'Kerstmis'
+  };
+
+  if (vasteFeestdagen[mmdd]) {
+    return vasteFeestdagen[mmdd];
+  }
+
+  var periodes = [
+    { start: '2026-02-16', eind: '2026-02-22', naam: 'de krokusvakantie' },
+    { start: '2026-04-06', eind: '2026-04-19', naam: 'de paasvakantie' },
+    { start: '2026-05-14', eind: '2026-05-14', naam: 'O.H. Hemelvaart' },
+    { start: '2026-05-25', eind: '2026-05-25', naam: 'Pinkstermaandag' },
+    { start: '2026-07-01', eind: '2026-08-31', naam: 'de zomervakantie' },
+    { start: '2026-11-02', eind: '2026-11-08', naam: 'de herfstvakantie' },
+    { start: '2026-12-21', eind: '2027-01-03', naam: 'de kerstvakantie' },
+    { start: '2027-02-08', eind: '2027-02-14', naam: 'de krokusvakantie' },
+    { start: '2027-03-29', eind: '2027-04-11', naam: 'de paasvakantie' },
+    { start: '2027-05-06', eind: '2027-05-06', naam: 'O.H. Hemelvaart' },
+    { start: '2027-05-17', eind: '2027-05-17', naam: 'Pinkstermaandag' },
+    { start: '2027-07-01', eind: '2027-08-31', naam: 'de zomervakantie' },
+    { start: '2027-11-01', eind: '2027-11-07', naam: 'de herfstvakantie' },
+    { start: '2027-12-27', eind: '2028-01-09', naam: 'de kerstvakantie' }
+  ];
+
+  for (var i = 0; i < periodes.length; i++) {
+    if (yyyymmdd >= periodes[i].start && yyyymmdd <= periodes[i].eind) {
+      return periodes[i].naam;
+    }
+  }
+
+  return null;
+}
+
+function maakVorkSvg(grootte) {
+  var px = grootte || 20;
+  return '<svg width="' + px + '" height="' + px + '" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">' +
+    '<path d="M11 9H9V2H7v7H5V2H3v7c0 2.12 1.66 3.84 3.75 3.97V22h2.5v-9.03C11.34 12.84 13 11.12 13 9V2h-2v7zm5-3v8h2.5v8H21V2c-2.76 0-5 2.24-5 4z"/>' +
+    '</svg>';
+}
+
+function haalEigenVorkStem(restaurantNaam) {
+  try {
+    var opgeslagen = JSON.parse(localStorage.getItem('mijnVorkStemmen') || '{}');
+    return opgeslagen[restaurantNaam] || 0;
+  } catch (e) {
+    return 0;
+  }
+}
+
+function slaEigenVorkStemOp(restaurantNaam, score) {
+  try {
+    var opgeslagen = JSON.parse(localStorage.getItem('mijnVorkStemmen') || '{}');
+    opgeslagen[restaurantNaam] = score;
+    localStorage.setItem('mijnVorkStemmen', JSON.stringify(opgeslagen));
+  } catch (e) {}
+}
+
+function verstuurVorkStem(plek, score, callback) {
+  var vorigeStem = haalEigenVorkStem(plek.naam);
+  var oudTotaal = (plek.vorkjesGemiddelde || 0) * (plek.vorkjesAantal || 0);
+  var nieuwAantal = plek.vorkjesAantal || 0;
+  var nieuwTotaal = oudTotaal;
+
+  if (vorigeStem > 0 && nieuwAantal > 0) {
+    nieuwTotaal = oudTotaal - vorigeStem + score;
+  } else {
+    nieuwAantal += 1;
+    nieuwTotaal = oudTotaal + score;
+  }
+
+  plek.vorkjesAantal = nieuwAantal;
+  plek.vorkjesGemiddelde = Math.round((nieuwTotaal / nieuwAantal) * 10) / 10;
+
+  slaEigenVorkStemOp(plek.naam, score);
+  pasFiltersToe(true);
+
+  if (callback) callback();
+
+  fetch(SHEET_JSON_URL, {
+    method: 'POST',
+    mode: 'no-cors',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({
+      restaurant: plek.naam,
+      vorkjes: score,
+      oudeVorkjes: vorigeStem
+    })
+  }).catch(function(err) {
+    console.error('Fout bij opslaan vorkjes-stem:', err);
+  });
+}
+
+
+
+// =====================================
+// FILTERS OPHALEN
+// =====================================
+
+function haalGefilterdeAdressen() {
+    var zoekterm = opgeslagenZoekterm;
+
+
+  var kindermenu = document.getElementById('kindermenu').checked;
+  var kinderstoelen = document.getElementById('kinderstoelen').checked;
+  var verschoontafel = document.getElementById('verschoontafel').checked;
+  var alleenNuOpen = document.getElementById('nuOpen') && document.getElementById('nuOpen').checked;
+
+  var kaartGrenzen = kaart.getBounds();
+
+  var gefilterd = adresjes.filter(function(plek) {
+        var zoekMatch =
+      (plek.naam || '').toLowerCase().includes(zoekterm) ||
+      (plek.gemeente || '').toLowerCase().includes(zoekterm) ||
+      (plek.adres || '').toLowerCase().includes(zoekterm);
+
+
+    var speelMatch =
+      gekozenSpeelFilter === 'alles' ||
+      (
+        gekozenSpeelFilter === 'beide'
+          ? plek.categorie === 'beide'
+          : plek.categorie === gekozenSpeelFilter ||
+            plek.categorie === 'beide'
+      );
+
+    var voorzieningenMatch =
+      (!kindermenu || plek.kindermenu === true) &&
+      (!kinderstoelen || plek.kinderstoelen === true) &&
+      (!verschoontafel || plek.verschoontafel === true);
+
+    var inKaartGebied = !filterOpKaartGebied || kaartGrenzen.contains([plek.lat, plek.lng]);
+
+        var status = haalOpenStatus(plek.openingsuren);
+    var openMatch = !alleenNuOpen || (status !== null && status.open === true);
+
+    return zoekMatch && speelMatch && voorzieningenMatch && inKaartGebied && openMatch;
+
+  });
+
+  // HIER komt de nieuwe sortering op afstand (km)
+  if (gebruikerLocatie) {
+    gefilterd.forEach(function(plek) {
+      plek.afstand = berekenAfstandKm(gebruikerLocatie.lat, gebruikerLocatie.lng, plek.lat, plek.lng);
+    });
+    gefilterd.sort(function(a, b) {
+      return a.afstand - b.afstand;
+    });
+  }
+
+  return gefilterd;
+}
+
+
+
+// =====================================
+// FILTERS TOEPASSEN
+// =====================================
+
+function pasFiltersToe(behoudKaartPositie) {
+  if (!behoudKaartPositie) {
+    filterOpKaartGebied = false;
+  }
+
+  updateRegioResetKnop();
+  updateActieveZoekTags();
+  updateActieveFilterTeller();
+
+  var resultaten = haalGefilterdeAdressen();
+
+  toonLijst(resultaten);
+  toonPinnetjes(resultaten);
+
+  document.getElementById('resultaatAantal').textContent =
+    resultaten.length + ' adresje(s) gevonden';
+
+    var mobielKaartTekst = document.getElementById('mobielKaartTekst');
+  var mobielLijstTekst = document.getElementById('mobielLijstTekst');
+  if (mobielKaartTekst) mobielKaartTekst.textContent = 'Kaart (' + resultaten.length + ')';
+  if (mobielLijstTekst) mobielLijstTekst.textContent = 'Lijst (' + resultaten.length + ')';
+
+
+  if (!behoudKaartPositie && resultaten.length > 0) {
+    verplaatsKaartAutomatisch(function() {
+      if (resultaten.length === 1) {
+        kaart.setView([resultaten[0].lat, resultaten[0].lng], 13);
+      } else {
+        var locaties = resultaten.map(function(plek) {
+          return [plek.lat, plek.lng];
+        });
+        var grenzen = L.latLngBounds(locaties);
+        kaart.fitBounds(grenzen, {
+          padding: [40, 40],
+          maxZoom: 13
+        });
+      }
+    });
+  }
+}
+
+
+// =====================================
+// RESTAURANTLIJST WEERGEVEN
+// =====================================
+
+function markeerKaartjeInLijst(restaurantNaam, scrollNaarKaartje) {
+  geselecteerdRestaurantNaam = restaurantNaam;
+  document.querySelectorAll('.restaurant-kaart').forEach(function(kaartje) {
+    if (kaartje.dataset.naam === restaurantNaam) {
+      kaartje.classList.add('geselecteerd');
+      if (scrollNaarKaarjeCheck(scrollNaarKaartje)) {
+        kaartje.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    } else {
+      kaartje.classList.remove('geselecteerd');
+    }
+  });
+}
+
+function scrollNaarKaarjeCheck(waarde) {
+  return waarde === true;
+}
+
+function toonLijst(resultaten) {
+  var lijst = document.getElementById('restaurantLijst');
+  lijst.innerHTML = '';
+
+  if (resultaten.length === 0) {
+    lijst.innerHTML =
+      '<p>Geen restaurants gevonden in dit gebied of met deze filters.</p>';
+    return;
+  }
+
+  var fragment = document.createDocumentFragment(); // <-- NIEUW: onzichtbare verzameldoos
+
+  resultaten.forEach(function(plek) {
+
+    var kaartje = document.createElement('div');
+    kaartje.className = 'restaurant-kaart';
+    kaartje.dataset.naam = plek.naam;
+
+    if (geselecteerdRestaurantNaam === plek.naam) {
+      kaartje.classList.add('geselecteerd');
+    }
+
+        // 1. Bovenste rij: Titel links, vorkjes-score rechts
+    var titelRij = document.createElement('div');
+    titelRij.className = 'kaart-titel-rij';
+
+    var titel = document.createElement('h3');
+    titel.textContent = plek.naam;
+    titelRij.appendChild(titel);
+
+    if (plek.vorkjesAantal > 0) {
+      var vorkSpan = document.createElement('span');
+      vorkSpan.className = 'vorkjes-lijst-badge';
+      vorkSpan.style.marginLeft = '0';
+      vorkSpan.style.flexShrink = '0';
+      vorkSpan.innerHTML = maakVorkSvg(13) + ' ' + plek.vorkjesGemiddelde.toFixed(1).replace('.', ',') + ' (' + plek.vorkjesAantal + ')';
+      titelRij.appendChild(vorkSpan);
+    }
+
+    kaartje.appendChild(titelRij);
+
+    // 2. Tweede rij: Open/gesloten status + Speeltype + Afstand op één lijn
+    var metaRij = document.createElement('div');
+    metaRij.className = 'kaart-meta-rij';
+
+    var statusHtml = maakStatusBadgeHtml(plek);
+    if (statusHtml) {
+      metaRij.innerHTML += statusHtml;
+    }
+
+    var speelSpan = document.createElement('span');
+    speelSpan.className = 'speel-pill';
+    speelSpan.textContent = '🌳 ' + plek.type;
+    metaRij.appendChild(speelSpan);
+
+    if (gebruikerLocatie && plek.afstand !== undefined) {
+      var afstandSpan = document.createElement('span');
+      afstandSpan.className = 'afstand-badge';
+      afstandSpan.style.marginLeft = '0';
+      afstandSpan.textContent = '🚗 ' + plek.afstand.toFixed(1).replace('.', ',') + ' km';
+      metaRij.appendChild(afstandSpan);
+    }
+
+    kaartje.appendChild(metaRij);
+
+    // 3. Derde rij: Adres + compacte omschrijving (max 2 regels)
+    var gemeente = document.createElement('p');
+    gemeente.className = 'kaart-adres';
+    gemeente.innerHTML = locatieTekst(plek);
+
+
+    var info = document.createElement('p');
+    info.className = 'kaart-beschrijving';
+    info.textContent = plek.info;
+
+    kaartje.appendChild(gemeente);
+    kaartje.appendChild(info);
+
+
+    var badgesHtml = maakVoorzieningenBadgesHtml(plek);
+    if (badgesHtml) {
+      var badgesDiv = document.createElement('div');
+      badgesDiv.className = 'lijst-badges';
+      badgesDiv.innerHTML = badgesHtml;
+      kaartje.appendChild(badgesDiv);
+    }
+
+        var meer = document.createElement('button');
+    meer.type = 'button';
+    meer.className = 'lijst-meer-knop';
+    meer.textContent = 'Meer informatie →';
+    meer.addEventListener('click', function(e) {
+      e.stopPropagation(); // Voorkomt dat ook de klik op het kaartje zelf wordt uitgevoerd
+      markeerKaartjeInLijst(plek.naam, false);
+      openRestaurantModal(plek);
+    });
+    kaartje.appendChild(meer);
+
+    kaartje.addEventListener('mouseenter', function() {
+      pinnetjesLaag.eachLayer(function(marker) {
+        if (marker.plekNaam === plek.naam && marker._icon) {
+          marker._icon.classList.add('pin-actief');
+        }
+      });
+    });
+
+    kaartje.addEventListener('mouseleave', function() {
+      pinnetjesLaag.eachLayer(function(marker) {
+        if (marker.plekNaam === plek.naam && marker._icon) {
+          marker._icon.classList.remove('pin-actief');
+        }
+      });
+    });
+
+            // Klikken op het kaartje: op mobiel direct het detailvenster, op desktop naar het pinnetje op de kaart
+    kaartje.addEventListener('click', function() {
+      markeerKaartjeInLijst(plek.naam, false);
+
+      if (window.innerWidth <= 850) {
+        openRestaurantModal(plek);
+        return;
+      }
+
+      verplaatsKaartAutomatisch(function() {
+        kaart.panTo([plek.lat, plek.lng]); // Verschuift rustig naar het pinnetje zonder in te zoomen
+      });
+
+      pinnetjesLaag.eachLayer(function(marker) {
+        if (marker.plekNaam === plek.naam) {
+          marker.openPopup();
+        }
+      });
+    });
+
+
+
+        fragment.appendChild(kaartje); // <-- AANGEPAST: eerst in de verzameldoos
+
+  });
+
+  lijst.appendChild(fragment); // <-- NIEUW: in 1 keer op de pagina zetten
+}
+
+
+
+// =====================================
+// PINNETJES OP DE KAART
+// =====================================
+
+function toonPinnetjes(resultaten) {
+  pinnetjesLaag.clearLayers();
+
+  resultaten.forEach(function(plek) {
+    var marker = L.marker(
+      [plek.lat, plek.lng],
+      {
+        icon: speeltuinIcoon
+      }
+    );
+
+    marker.plekNaam = plek.naam;
+
+                var badgesHtml = maakVoorzieningenBadgesHtml(plek);
+    var statusHtml = maakStatusBadgeHtml(plek);
+
+    var vorkjesPopupHtml = '';
+    if (plek.vorkjesAantal > 0) {
+      vorkjesPopupHtml = ' <span class="vorkjes-lijst-badge">' +
+        maakVorkSvg(12) + ' ' + plek.vorkjesGemiddelde.toFixed(1).replace('.', ',') +
+        ' (' + plek.vorkjesAantal + ')</span>';
+    }
+
+    var afstandHtml = '';
+    if (gebruikerLocatie && plek.afstand !== undefined) {
+      afstandHtml = ' <span class="afstand-badge">🚗 ' + plek.afstand.toFixed(1).replace('.', ',') + ' km</span>';
+    }
+
+    var popupInhoud = document.createElement('div');
+    popupInhoud.className = 'kaart-popup';
+
+            popupInhoud.innerHTML =
+      '<div class="popup-top">' +
+        '<span class="popup-gemeente">' + kleinePinSvg + '<span>' + escapeHtml(plek.gemeente) + '</span>' + afstandHtml + '</span>' +
+        '<h3>' + escapeHtml(plek.naam) + vorkjesPopupHtml + '</h3>' +
+        '<div style="display:flex; flex-wrap:wrap; gap:5px; align-items:center;">' +
+          '<span class="popup-speel-badge">🌳 ' + escapeHtml(plek.type) + '</span>' +
+          statusHtml +
+        '</div>' +
+      '</div>' +
+      '<p class="popup-info">' + escapeHtml(plek.info) + '</p>';
+
+
+
+
+
+    var infoKnop = document.createElement('button');
+    infoKnop.type = 'button';
+    infoKnop.className = 'popup-knop';
+    infoKnop.textContent = 'Meer informatie →';
+    infoKnop.addEventListener('click', function() {
+      openRestaurantModal(plek);
+    });
+
+    popupInhoud.appendChild(infoKnop);
+
+        marker.bindPopup(popupInhoud, {
+      maxWidth: 295,
+      className: 'custom-leaflet-popup'
+    });
+
+
+    marker.on('click', function() {
+      markeerKaartjeInLijst(plek.naam, true);
+    });
+
+    marker.addTo(pinnetjesLaag);
+  });
+}
+
+
+
+// =====================================
+// IN MIJN BUURT (GPS) & HEEL DE REGIO
+// =====================================
+
+function zoekInMijnBuurt() {
+  if (!navigator.geolocation) {
+    toonStatusMelding('Je browser ondersteunt geen locatiebepaling.');
+    return;
+  }
+
+  toonStatusMelding('Bezig met het ophalen van je locatie...', true);
+
+    navigator.geolocation.getCurrentPosition(
+    function(positie) {
+      var lat = positie.coords.latitude;
+      var lng = positie.coords.longitude;
+
+      // Wis een eventuele eerdere zoekterm zodat alle buurt-adresjes zichtbaar worden
+      opgeslagenZoekterm = '';
+      var invoerVeld = document.getElementById('zoekGemeente');
+      if (invoerVeld) invoerVeld.value = '';
+
+      gebruikerLocatie = { lat: lat, lng: lng };
+      toonStatusMelding('');
+
+      gebruikerLaag.clearLayers();
+      var blauwIcoon = L.divIcon({
+        className: 'gebruiker-pin',
+        iconSize:[18, 18],
+        iconAnchor: [9, 9]
+      });
+      L.marker([lat, lng], { icon: blauwIcoon })
+        .bindPopup('<b>Jouw huidige locatie</b>')
+        .addTo(gebruikerLaag);
+
+      verplaatsKaartAutomatisch(function() {
+        kaart.setView([lat, lng], 12);
+      });
+
+      filterOpKaartGebied = false;
+      pasFiltersToe(true);
+    },
+
+    function() {
+      toonStatusMelding('Kon je locatie niet ophalen. Controleer of je locatietoegang hebt toegestaan.');
+    }
+  );
+}
+
+
+
+function toonHeelDeRegio() {
+  filterOpKaartGebied = false;
+  geselecteerdRestaurantNaam = null;
+  pasFiltersToe(false);
+}
+
+
+// =====================================
+// FILTERKNOPPEN & RESET
+// =====================================
+
+function wisselFiltersPaneel() {
+  var paneel = document.getElementById('uitklapFilters');
+  var knop = document.getElementById('filterToggleKnop');
+  if (!paneel || !knop) return;
+
+  paneel.classList.toggle('open');
+  knop.classList.toggle('open');
+}
+
+function updateActieveFilterTeller() {
+  var teller = document.getElementById('actieveFilterTeller');
+  if (!teller) return;
+
+  var aantal = 0;
+  if (gekozenSpeelFilter !== 'alles') aantal++;
+  if (document.getElementById('kindermenu').checked) aantal++;
+  if (document.getElementById('kinderstoelen').checked) aantal++;
+  if (document.getElementById('verschoontafel').checked) aantal++;
+  if (document.getElementById('nuOpen') && document.getElementById('nuOpen').checked) aantal++;
+
+  if (aantal > 0) {
+    teller.textContent = aantal;
+    teller.style.display = 'inline-block';
+  } else {
+    teller.style.display = 'none';
+  }
+}
+
+
+function wijzigSpeelFilter(filter, knop) {
+  gekozenSpeelFilter = filter;
+
+  document.querySelectorAll('.filter-knop')
+    .forEach(function(b) {
+      b.classList.remove('actief');
+    });
+
+  knop.classList.add('actief');
+  pasFiltersToe();
+}
+
+function resetFilters() {
+  gebruikerLocatie = null;
+  gebruikerLaag.clearLayers();
+  filterOpKaartGebied = false;
+  opgeslagenZoekterm = '';
+  geselecteerdRestaurantNaam = null;
+  toonStatusMelding('');
+
+  document.getElementById('zoekGemeente').value = '';
+  document.getElementById('kindermenu').checked = false;
+  document.getElementById('kinderstoelen').checked = false;
+  document.getElementById('verschoontafel').checked = false;
+    var nuOpenBox = document.getElementById('nuOpen');
+  if (nuOpenBox) nuOpenBox.checked = false;
+
+
+  gekozenSpeelFilter = 'alles';
+
+  document.querySelectorAll('.filter-knop')
+    .forEach(function(knop) {
+      knop.classList.remove('actief');
+    });
+
+  var eersteKnop = document.querySelector('.filter-knop');
+  if (eersteKnop) {
+    eersteKnop.classList.add('actief');
+  }
+
+  pasFiltersToe();
+}
+
+
+// =====================================
+// DETAILVENSTER OPENEN & SLUITEN
+// =====================================
+
+function openRestaurantModal(plek) {
+  laatstActiefElement = document.activeElement;
+
+  var details = document.getElementById('restaurantDetails');
+  details.innerHTML = '';
+
+  var header = document.createElement('div');
+  header.className = 'modal-header';
+
+    var titel = document.createElement('h2');
+  titel.textContent = plek.naam;
+
+  var titelVorkBadge = document.createElement('span');
+  titelVorkBadge.className = 'vorkjes-lijst-badge';
+  titelVorkBadge.style.fontSize = '13px';
+  titelVorkBadge.style.padding = '3px 10px';
+
+  function updateTitelVorkBadge() {
+    if (plek.vorkjesAantal > 0) {
+      titelVorkBadge.style.display = 'inline-flex';
+      titelVorkBadge.innerHTML = maakVorkSvg(14) + ' ' + plek.vorkjesGemiddelde.toFixed(1).replace('.', ',') + ' (' + plek.vorkjesAantal + ')';
+    } else {
+      titelVorkBadge.style.display = 'none';
+    }
+  }
+  updateTitelVorkBadge();
+  titel.appendChild(titelVorkBadge);
+
+  var adresRij = document.createElement('div');
+  adresRij.className = 'modal-adres-rij';
+
+  var adres = document.createElement('p');
+  adres.className = 'modal-adres';
+  adres.innerHTML = locatieTekst(plek);
+
+
+    var kopieerSvg = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>';
+  var vinkSvg = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+
+  var kopieerKnop = document.createElement('button');
+  kopieerKnop.type = 'button';
+  kopieerKnop.className = 'kopieer-adres-knop';
+  kopieerKnop.innerHTML = kopieerSvg + '<span>Kopieer</span>';
+  kopieerKnop.title = 'Kopieer adres voor Waze of gps';
+
+  kopieerKnop.addEventListener('click', function() {
+    var ruwAdres = plek.adres || plek.gemeente;
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(ruwAdres).then(function() {
+        kopieerKnop.innerHTML = vinkSvg + '<span>Gekopieerd</span>';
+        kopieerKnop.classList.add('gekopieerd');
+        setTimeout(function() {
+          kopieerKnop.innerHTML = kopieerSvg + '<span>Kopieer</span>';
+          kopieerKnop.classList.remove('gekopieerd');
+        }, 2000);
+      });
+    }
+  });
+
+
+  adresRij.appendChild(adres);
+  adresRij.appendChild(kopieerKnop);
+
+  var badges = document.createElement('div');
+  badges.className = 'modal-badges';
+
+  var speelBadge = document.createElement('span');
+  speelBadge.className = 'badge-speel';
+  speelBadge.textContent = '🌳 ' + plek.type;
+
+    var mapsUrl = plek.googleMaps ||
+    'https://www.google.com/maps/search/' + '?api=1&query=' +
+    encodeURIComponent(plek.naam + ' ' + plek.gemeente);
+
+
+  var reviewBadge = document.createElement('a');
+  reviewBadge.className = 'badge-reviews';
+  reviewBadge.href = mapsUrl;
+  reviewBadge.target = '_blank';
+  reviewBadge.rel = 'noopener noreferrer';
+  reviewBadge.textContent = '⭐ Google-beoordelingen ↗';
+
+  badges.appendChild(speelBadge);
+
+    var openStatus = haalOpenStatus(plek.openingsuren);
+  if (openStatus) {
+    var statusBadge = document.createElement('span');
+    statusBadge.className = 'status-badge ' + (openStatus.open ? 'open' : 'gesloten');
+    statusBadge.textContent = openStatus.tekst;
+    badges.appendChild(statusBadge);
+  }
+
+  if (gebruikerLocatie && plek.afstand !== undefined) {
+    var afstandBadge = document.createElement('span');
+    afstandBadge.className = 'badge-speel';
+    afstandBadge.textContent = '🚗 ' + plek.afstand.toFixed(1).replace('.', ',') + ' km van jou';
+    badges.appendChild(afstandBadge);
+  }
+  badges.appendChild(reviewBadge);
+
+  header.appendChild(titel);
+  header.appendChild(adresRij);
+  header.appendChild(badges);
+  details.appendChild(header);
+
+
+
+  var infoSectie = document.createElement('div');
+  infoSectie.className = 'modal-sectie';
+
+  var infoTitel = document.createElement('h3');
+  infoTitel.textContent = 'Over deze locatie';
+
+  var infoTekst = document.createElement('p');
+  infoTekst.textContent = plek.info;
+
+  infoSectie.appendChild(infoTitel);
+  infoSectie.appendChild(infoTekst);
+  details.appendChild(infoSectie);
+
+  var voorzSectie = document.createElement('div');
+  voorzSectie.className = 'modal-sectie';
+
+  var voorzTitel = document.createElement('h3');
+  voorzTitel.textContent = 'Kindvriendelijke voorzieningen';
+
+  var grid = document.createElement('div');
+  grid.className = 'voorzieningen-grid';
+
+  function maakTegel(icoon, naam, waarde) {
+    var tegel = document.createElement('div');
+    tegel.className = 'voorziening-tegel' + (waarde === true ? ' aanwezig' : '');
+
+    var status = waarde === true ? 'Aanwezig' : (waarde === false ? 'Niet aanwezig' : 'Onbekend');
+    tegel.innerHTML = '<span style="font-size:20px;">' + icoon + '</span><strong>' + naam + '</strong><span>' + status + '</span>';
+    return tegel;
+  }
+
+  grid.appendChild(maakTegel('🍽️', 'Kindermenu', plek.kindermenu));
+  grid.appendChild(maakTegel('🪑', 'Kinderstoelen', plek.kinderstoelen));
+  grid.appendChild(maakTegel('👶', 'Verschoontafel', plek.verschoontafel));
+
+
+  voorzSectie.appendChild(voorzTitel);
+  voorzSectie.appendChild(grid);
+  details.appendChild(voorzSectie);
+
+        // ---> NIEUW: Openingsuren (schoonmaken, Engels -> Nederlands + 24u notatie) <---
+  if (plek.openingsuren && String(plek.openingsuren).trim() !== '') {
+    var urenSectie = document.createElement('div');
+    urenSectie.className = 'modal-sectie';
+
+    var urenTitel = document.createElement('h3');
+    urenTitel.textContent = 'Openingsuren';
+
+    var urenLijst = document.createElement('div');
+    urenLijst.className = 'openingsuren-lijst';
+
+    var dagenKort = ['zo', 'ma', 'di', 'wo', 'do', 'vr', 'za'];
+    var vandaagKort = dagenKort[new Date().getDay()];
+
+    // Zet 12-uurs AM/PM tijden (bijv. 11:30 AM - 10:00 PM) om naar 24-uurs notatie
+    function formatteerTijden(tekst) {
+      return tekst
+        .replace(/(\d{1,2}):(\d{2})\s*(AM|PM)/gi, function(_, uur, min, dagdeel) {
+          var u = parseInt(uur, 10);
+          if (dagdeel.toUpperCase() === 'PM' && u < 12) u += 12;
+          if (dagdeel.toUpperCase() === 'AM' && u === 12) u = 0;
+          return (u < 10 ? '0' + u : u) + ':' + min;
+        })
+        .replace(/Open 24 hours/gi, '24 uur geopend');
+    }
+
+    // Maak ruwe JSON-array tekst (zoals ["Monday: ...","Tuesday: ..."]) eerst helemaal schoon
+    var ruweTekst = String(plek.openingsuren)
+      .replace(/^\s*\[|\]\s*$/g, '') // Verwijder [ aan het begin en ] op het einde
+      .replace(/"\s*,\s*"/g, '\n')    // Vervang "," tussen twee dagen door een nieuwe regel
+      .replace(/"/g, '')              // Verwijder alle overige aanhalingstekens
+      .trim();
+
+    // Knip de tekst netjes op vóór elke Engelse of Nederlandse dagnaam
+    var regels = ruweTekst
+      .replace(/\s*(\||;|\n|\r)\s*/g, '\n')
+      .replace(/,?\s*\b(monday|tuesday|wednesday|thursday|friday|saturday|sunday|mon|tue|tues|wed|thu|thur|thurs|fri|sat|sun|maandag|dinsdag|woensdag|donderdag|vrijdag|zaterdag|zondag|ma|di|wo|woe|do|vr|vrij|za|zat|zo|zon)(?=\s*:|\s+\d|\s+closed|\s+gesloten|\s+open)/gi, '\n$1')
+      .split('\n');
+
+    regels.forEach(function(regel) {
+      var tekst = regel.replace(/^[,;\s-]+/, '').trim();
+      if (!tekst) return;
+
+      var rij = document.createElement('div');
+      rij.className = 'openingsuur-rij';
+
+      var match = tekst.match(/^(monday|tuesday|wednesday|thursday|friday|saturday|sunday|mon|tue|tues|wed|thu|thur|thurs|fri|sat|sun|maandag|dinsdag|woensdag|donderdag|vrijdag|zaterdag|zondag|ma|di|wo|woe|do|vr|vrij|za|zat|zo|zon)\s*:?\s*(.*)$/i);
+
+      if (match) {
+                var gevondenDag = match[1].toLowerCase();
+        var tijdTekst = match[2].trim();
+
+
+        var dagMap = {
+          'mon': 'Maandag', 'monday': 'Maandag', 'ma': 'Maandag', 'maandag': 'Maandag',
+          'tue': 'Dinsdag', 'tues': 'Dinsdag', 'tuesday': 'Dinsdag', 'di': 'Dinsdag', 'dinsdag': 'Dinsdag',
+          'wed': 'Woensdag', 'wednesday': 'Woensdag', 'wo': 'Woensdag', 'woe': 'Woensdag', 'woensdag': 'Woensdag',
+          'thu': 'Donderdag', 'thur': 'Donderdag', 'thurs': 'Donderdag', 'thursday': 'Donderdag', 'do': 'Donderdag', 'donderdag': 'Donderdag',
+          'fri': 'Vrijdag', 'friday': 'Vrijdag', 'vr': 'Vrijdag', 'vrij': 'Vrijdag', 'vrijdag': 'Vrijdag',
+          'sat': 'Zaterdag', 'saturday': 'Zaterdag', 'za': 'Zaterdag', 'zat': 'Zaterdag', 'zaterdag': 'Zaterdag',
+          'sun': 'Zondag', 'sunday': 'Zondag', 'zo': 'Zondag', 'zon': 'Zondag', 'zondag': 'Zondag'
+        };
+
+        var mooieDagNaam = dagMap[gevondenDag] || (gevondenDag.charAt(0).toUpperCase() + gevondenDag.slice(1));
+
+        if (mooieDagNaam.toLowerCase().startsWith(vandaagKort)) {
+          rij.classList.add('vandaag');
+        }
+
+        var dagSpan = document.createElement('span');
+        dagSpan.className = 'uur-dag';
+        dagSpan.textContent = mooieDagNaam;
+
+        var tijdSpan = document.createElement('span');
+        tijdSpan.className = 'uur-tijd';
+
+        if (!tijdTekst || tijdTekst.toLowerCase().includes('closed') || tijdTekst.toLowerCase().includes('gesloten')) {
+          tijdSpan.classList.add('gesloten');
+          tijdSpan.textContent = 'Gesloten';
+        } else {
+          var netteTijd = formatteerTijden(tijdTekst);
+          tijdSpan.innerHTML = netteTijd.replace(/,\s*/g, '<br>');
+        }
+
+        rij.appendChild(dagSpan);
+        rij.appendChild(tijdSpan);
+      } else {
+        rij.textContent = formatteerTijden(tekst);
+      }
+
+      urenLijst.appendChild(rij);
+    });
+
+            var infoSvg = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#2b7a78" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0; margin-top:1px;" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>';
+
+    var urenOpmerking = document.createElement('p');
+    urenOpmerking.className = 'openingsuren-opmerking';
+    urenOpmerking.innerHTML = infoSvg + '<span>Opgelet: tijdens schoolvakanties en op feestdagen kunnen de openingsuren afwijken.</span>';
+
+
+    urenSectie.appendChild(urenTitel);
+    urenSectie.appendChild(urenLijst);
+    urenSectie.appendChild(urenOpmerking);
+    details.appendChild(urenSectie);
+
+  }
+  // ---> EINDE NIEUW <---
+
+
+
+
+    // Eigen sectie voor het geven of wijzigen van vorkjes-score
+  var vorkSectie = document.createElement('div');
+  vorkSectie.className = 'modal-sectie';
+
+  var vorkTitel = document.createElement('h3');
+  vorkTitel.textContent = 'Jouw ervaring';
+
+  var vorkBox = document.createElement('div');
+  vorkBox.className = 'vorkjes-box';
+
+  var vorkRij = document.createElement('div');
+  vorkRij.className = 'vorkjes-rij';
+
+  var vorkTekst = document.createElement('span');
+  vorkTekst.className = 'vorkjes-tekst';
+
+  var eigenStem = haalEigenVorkStem(plek.naam);
+
+  function updateVorkTekst(hoverScore) {
+    if (hoverScore) {
+      var labels = ['', '1 vorkje (Matig)', '2 vorkjes (Oké)', '3 vorkjes (Goed)', '4 vorkjes (Heel goed)', '5 vorkjes (Topplek!)'];
+      vorkTekst.textContent = labels[hoverScore];
+      return;
+    }
+    if (eigenStem > 0) {
+      vorkTekst.textContent = 'Jouw score: ' + eigenStem + '/5 (klik om te wijzigen)';
+    } else {
+      vorkTekst.textContent = 'Geef dit plekje een score:';
+    }
+  }
+
+  var knoppen = [];
+  for (var v = 1; v <= 5; v++) {
+    (function(waarde) {
+      var knop = document.createElement('button');
+      knop.type = 'button';
+      knop.className = 'vork-knop' + (waarde <= eigenStem ? ' gevuld' : '');
+      knop.innerHTML = maakVorkSvg(22);
+      knop.setAttribute('aria-label', waarde + ' van 5 vorkjes');
+
+      knop.addEventListener('mouseenter', function() {
+        knoppen.forEach(function(k, idx) {
+          k.classList.toggle('hover-actief', idx < waarde);
+        });
+        updateVorkTekst(waarde);
+      });
+
+      knop.addEventListener('mouseleave', function() {
+        knoppen.forEach(function(k) {
+          k.classList.remove('hover-actief');
+        });
+        updateVorkTekst(0);
+      });
+
+      knop.addEventListener('click', function() {
+        if (eigenStem === waarde) return;
+        verstuurVorkStem(plek, waarde, function() {
+          eigenStem = waarde;
+          knoppen.forEach(function(k, idx) {
+            k.classList.remove('hover-actief');
+            k.classList.toggle('gevuld', idx < waarde);
+          });
+          updateVorkTekst(0);
+          updateTitelVorkBadge();
+        });
+      });
+
+      knoppen.push(knop);
+      vorkRij.appendChild(knop);
+    })(v);
+  }
+
+  updateVorkTekst(0);
+  vorkBox.appendChild(vorkRij);
+  vorkBox.appendChild(vorkTekst);
+  vorkSectie.appendChild(vorkTitel);
+  vorkSectie.appendChild(vorkBox);
+  details.appendChild(vorkSectie);
+
+    var telSvg = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>';
+  var webSvg = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>';
+  var routeSvg = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 0 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg>';
+  var deelSvg = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>';
+
+  var knoppenGroep = document.createElement('div');
+  knoppenGroep.className = 'actie-knoppen';
+
+  var belKnop = document.createElement('a');
+  belKnop.className = 'actie-knop' + (plek.telefoon ? '' : ' uitgeschakeld');
+  belKnop.href = plek.telefoon ? 'tel:' + plek.telefoon.replace(/\s+/g, '') : '#';
+  belKnop.innerHTML = telSvg + '<span>' + (plek.telefoon ? plek.telefoon : 'Geen telefoon') + '</span>';
+
+    var geldigeWebsite = veiligeUrl(plek.website);
+  var webKnop = document.createElement('a');
+  webKnop.className = 'actie-knop' + (geldigeWebsite ? '' : ' uitgeschakeld');
+  webKnop.href = geldigeWebsite || '#';
+  webKnop.target = '_blank';
+  webKnop.rel = 'noopener noreferrer';
+  webKnop.innerHTML = webSvg + '<span>' + (geldigeWebsite ? 'Website ↗' : 'Geen website') + '</span>';
+
+
+  var routeKnop = document.createElement('a');
+  routeKnop.className = 'actie-knop primair';
+  routeKnop.href = mapsUrl;
+  routeKnop.target = '_blank';
+  routeKnop.rel = 'noopener noreferrer';
+  routeKnop.innerHTML = routeSvg + '<span>Open in Google Maps &amp; route ↗</span>';
+
+  knoppenGroep.appendChild(belKnop);
+  knoppenGroep.appendChild(webKnop);
+  knoppenGroep.appendChild(routeKnop);
+
+  var deelKnop = document.createElement('button');
+  deelKnop.type = 'button';
+  deelKnop.className = 'actie-knop deel-knop';
+  deelKnop.innerHTML = deelSvg + '<span>Deel dit plekje</span>';
+  deelKnop.addEventListener('click', function() {
+    deelRestaurant(plek, deelKnop, deelSvg, vinkSvg);
+  });
+
+  knoppenGroep.appendChild(deelKnop);
+  details.appendChild(knoppenGroep);
+
+
+  document.getElementById('restaurantModal').style.display = 'flex';
+  document.body.style.overflow = 'hidden';
+
+  var sluitKnop = document.getElementById('modalSluitKnop');
+  if (sluitKnop) sluitKnop.focus();
+}
+
+function sluitRestaurantModal() {
+  var modal = document.getElementById('restaurantModal');
+  if (modal.style.display === 'none' || modal.style.display === '') return;
+
+  modal.style.display = 'none';
+  document.body.style.overflow = '';
+
+  if (laatstActiefElement && typeof laatstActiefElement.focus === 'function') {
+    laatstActiefElement.focus();
+  }
+}
+
+document.getElementById('restaurantModal')
+  .addEventListener('click', function(e) {
+    if (e.target === this) {
+      sluitRestaurantModal();
+    }
+  });
+
+
+// =====================================
+// ZOEKACTIE & ZOEKVELD
+// =====================================
+
+function voerZoekactieUit() {
+  var invoerVeld = document.getElementById('zoekGemeente');
+  var tekst = invoerVeld.value.toLowerCase().trim();
+
+  if (tekst !== '') {
+    opgeslagenZoekterm = tekst;
+    invoerVeld.value = '';
+  }
+
+  pasFiltersToe(false);
+
+  document.getElementById('resultaten')
+    .scrollIntoView({
+      behavior: 'smooth',
+      block: 'start'
+    });
+
+  setTimeout(function() {
+    kaart.invalidateSize();
+  }, 500);
+}
+
+
+document.getElementById('zoekGemeente').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') {
+    e.preventDefault();
+    voerZoekactieUit();
+  }
+});
+
+
+// =====================================
+// MOBIELE WEERGAVE WISSELEN
+// =====================================
+
+function wisselMobielWeergave(weergave, knop) {
+  var resultatenSectie = document.getElementById('resultaten');
+
+  document.querySelectorAll('.wissel-knop').forEach(function(b) {
+    b.classList.remove('actief');
+  });
+  knop.classList.add('actief');
+
+  if (weergave === 'lijst') {
+    resultatenSectie.classList.add('toon-lijst');
+  } else {
+    resultatenSectie.classList.remove('toon-lijst');
+    setTimeout(function() {
+      kaart.invalidateSize(true);
+    }, 100);
+  }
+}
+
+
+// =====================================
+// KAART HERSTELLEN BIJ RESIZE
+// =====================================
+
+function herstelKaart() {
+  kaart.invalidateSize(true);
+}
+
+window.addEventListener('resize', herstelKaart);
+
+
+// =====================================
+// KAARTBEWEGINGEN & STARTWEERGAVE
+// =====================================
+
+kaart.on('popupclose', function() {
+  geselecteerdRestaurantNaam = null;
+  document.querySelectorAll('.restaurant-kaart.geselecteerd').forEach(function(kaartje) {
+    kaartje.classList.remove('geselecteerd');
+  });
+});
+
+
+kaart.on('dragend zoomend', function() {
+  if (automatischeKaartBeweging) return;
+  filterOpKaartGebied = true;
+  pasFiltersToe(true);
+});
+
+// Maak een nette URL-slug van een restaurantnaam (bijv. "De Kom" -> "de-kom")
+function maakSlug(naam) {
+  return naam.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+}
+
+// Deel een specifiek restaurant via WhatsApp/deelmenu of klembord
+function deelRestaurant(plek, knop, deelSvg, vinkSvg) {
+  var deelUrl = window.location.origin + window.location.pathname + '#' + maakSlug(plek.naam);
+  var deelTekst = 'Kijk eens naar ' + plek.naam + ' in ' + plek.gemeente + ' (' + plek.type + '):';
+
+  if (navigator.share) {
+    navigator.share({
+      title: plek.naam + ' - Kindvriendelijk Uit Eten',
+      text: deelTekst,
+      url: deelUrl
+    }).catch(function() {});
+  } else if (navigator.clipboard) {
+    navigator.clipboard.writeText(deelUrl).then(function() {
+      if (knop) {
+        knop.innerHTML = (vinkSvg || '') + '<span>Link gekopieerd naar klembord!</span>';
+        setTimeout(function() {
+          knop.innerHTML = (deelSvg || '') + '<span>Deel dit plekje</span>';
+        }, 2500);
+      }
+    });
+  }
+}
+
+
+
+// =====================================
+// SUGGESTIEFORMULIER & MODAL SLUITEN
+// =====================================
+
+function openSuggestieModal() {
+  document.getElementById('suggestieModal').style.display = 'flex';
+  document.body.style.overflow = 'hidden';
+}
+
+function sluitSuggestieModal() {
+  document.getElementById('suggestieModal').style.display = 'none';
+  document.body.style.overflow = '';
+}
+
+// Sluit het suggestievenster door naast het witte vak te klikken
+document.getElementById('suggestieModal')
+  .addEventListener('click', function(e) {
+    if (e.target === this) {
+      sluitSuggestieModal();
+    }
+  });
+
+// Sluit beide vensters met de Escape-toets
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') {
+    sluitRestaurantModal();
+    sluitSuggestieModal();
+    sluitVakantieModal();
+  }
+});
+
+// Verstuur suggestie rechtstreeks op de achtergrond via Web3Forms
+function verstuurSuggestie(e) {
+  e.preventDefault();
+
+  var verzendKnop = e.target.querySelector('button[type="submit"]');
+  var origineleTekst = verzendKnop.textContent;
+  verzendKnop.textContent = 'Bezig met versturen...';
+  verzendKnop.disabled = true;
+
+    var emailInvoer = document.getElementById('sugEmail');
+  var ingevuldEmail = emailInvoer ? emailInvoer.value.trim() : '';
+
+  var gegevens = {
+    access_key: '3f11c7a8-3034-4ac0-85cb-63071f2c0e09',
+    subject: 'Nieuwe tip voor Kindvriendelijk Uit Eten: ' + document.getElementById('sugNaam').value,
+    from_name: 'Kindvriendelijk Uit Eten Website',
+    replyto: ingevuldEmail || undefined,
+    Restaurant: document.getElementById('sugNaam').value,
+    Gemeente: document.getElementById('sugGemeente').value,
+    Type: document.getElementById('sugSpeel').value,
+    Opmerking: document.getElementById('sugOpmerking').value || 'Geen extra opmerking',
+    Email_inzender: ingevuldEmail || 'Niet opgegeven'
+  };
+
+
+  fetch('https://api.web3forms.com/submit', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'Accept': 'application/json'
+    },
+    body: JSON.stringify(gegevens)
+  })
+    .then(function(response) {
+      return response.json();
+    })
+    .then(function(resultaat) {
+      if (resultaat.success) {
+        verzendKnop.textContent = '✓ Bedankt! Tip is verstuurd';
+        setTimeout(function() {
+          sluitSuggestieModal();
+          document.getElementById('suggestieForm').reset();
+          verzendKnop.textContent = origineleTekst;
+          verzendKnop.disabled = false;
+        }, 1800);
+      } else {
+        throw new Error('Verzenden mislukt');
+      }
+    })
+    .catch(function() {
+      verzendKnop.textContent = origineleTekst;
+      verzendKnop.disabled = false;
+      alert('Er ging iets mis bij het versturen. Probeer het later opnieuw.');
+    });
+}
+
+function controleerStartMelding() {
+  var reden = haalVakantieOfFeestdagNaam(new Date());
+  if (!reden) return; // Op gewone dagen niets tonen
+
+  // Toon de pop-up maar 1 keer per browsersessie
+  if (sessionStorage.getItem('vakantieMeldingGetoond') === 'ja') return;
+
+  var titelEl = document.getElementById('vakantieModalTitel');
+  var tekstEl = document.getElementById('vakantieModalTekst');
+  var modalEl = document.getElementById('vakantieModal');
+
+  if (titelEl && tekstEl && modalEl) {
+    titelEl.textContent = 'Let op: ' + reden;
+    tekstEl.innerHTML =
+      'Vandaag is het <strong>' + reden + '</strong>. ' +
+      'De weergegeven openingsuren en de <strong>"Nu open"</strong>-status kunnen hierdoor afwijken van de normale uren.';
+    modalEl.style.display = 'flex';
+    document.body.style.overflow = 'hidden';
+    sessionStorage.setItem('vakantieMeldingGetoond', 'ja');
+  }
+}
+
+function sluitVakantieModal() {
+  var modalEl = document.getElementById('vakantieModal');
+  if (!modalEl) return;
+  modalEl.style.display = 'none';
+  document.body.style.overflow = '';
+}
+
+// Sluit ook bij klikken naast het venster
+var vakantieModalEl = document.getElementById('vakantieModal');
+if (vakantieModalEl) {
+  vakantieModalEl.addEventListener('click', function(e) {
+    if (e.target === this) {
+      sluitVakantieModal();
+    }
+  });
+}
+
+
+laadRestaurantsUitSheet();
+

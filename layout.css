@@ -1,0 +1,1409 @@
+/* =====================================
+   1. BASIS & HEADER
+   ===================================== */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+  margin: 0;
+  background: #f6f7f2;
+  color: #303d38;
+}
+
+.header-wrapper {
+  max-width: 1450px;
+  margin: 18px auto 0;
+  padding: 0 20px;
+}
+
+.site-header {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(135deg, #1b4f4d 0%, #2b7a78 52%, #3a9693 100%);
+  color: white;
+  padding: 46px 24px 72px;
+  text-align: center;
+  border-radius: 26px;
+  box-shadow: 0 10px 30px rgba(27, 79, 77, 0.16);
+}
+
+.site-header::before,
+.site-header::after,
+.header-bollen,
+.header-bollen::before,
+.header-bollen::after {
+  content: '';
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.06);
+  pointer-events: none;
+}
+
+.site-header::before {
+  width: 310px;
+  height: 310px;
+  top: -120px;
+  left: -70px;
+}
+
+.site-header::after {
+  width: 250px;
+  height: 250px;
+  bottom: -95px;
+  right: -45px;
+}
+
+.header-bollen {
+  width: 90px;
+  height: 90px;
+  top: 24px;
+  right: 14%;
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.header-bollen::before {
+  width: 44px;
+  height: 44px;
+  top: 68px;
+  right: -55px;
+  background: rgba(255, 255, 255, 0.09);
+}
+
+.header-bollen::after {
+  width: 115px;
+  height: 115px;
+  top: 135px;
+  left: -58vw;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.header-inner {
+  position: relative;
+  z-index: 1;
+  max-width: 780px;
+  margin: 0 auto;
+}
+
+.header-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #ffffff;
+  color: #1f5c5a;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 6px 15px;
+  border-radius: 20px;
+  margin-bottom: 16px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+}
+
+.site-header h1 {
+  margin: 0 0 14px;
+  font-size: 38px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  line-height: 1.15;
+}
+
+.site-header p {
+  margin: 0 auto 22px;
+  max-width: 620px;
+  font-size: 16.5px;
+  line-height: 1.55;
+  color: rgba(255, 255, 255, 0.93);
+}
+
+.header-highlights {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.header-highlights span {
+  background: rgba(18, 56, 54, 0.42);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  padding: 7px 14px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #f0f9f8;
+}
+
+.container {
+  max-width: 1450px;
+  margin: auto;
+  padding: 20px;
+}
+
+main.container {
+  margin-top: -48px;
+  position: relative;
+  z-index: 2;
+}
+
+
+/* =====================================
+   2. ZOEKPANEEL & INKLAPBARE FILTERS
+   ===================================== */
+.zoek-paneel {
+  max-width: 960px;
+  margin: 0 auto 24px;
+  background: white;
+  padding: 26px 28px;
+  border-radius: 18px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+}
+
+.lijst-header-rij {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.lijst-header-rij h2 {
+  margin: 0 0 4px;
+}
+
+.lijst-header-rij #resultaatAantal {
+  margin: 0;
+}
+
+.filter-toggle-knop {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #f3f5f2;
+  color: #303d38;
+  border: 1px solid #dce3df;
+  border-radius: 20px;
+  padding: 7px 14px;
+  font-size: 13px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.filter-toggle-knop:hover,
+.filter-toggle-knop.open {
+  background: #eaf4f1;
+  border-color: #2b7a78;
+  color: #205e5c;
+}
+
+.filter-teller {
+  background: #2b7a78;
+  color: white;
+  font-size: 11px;
+  padding: 1px 6px;
+  border-radius: 10px;
+}
+
+.uitklap-filters {
+  display: none;
+  position: absolute;
+  top: 66px;
+  left: 14px;
+  right: 14px;
+  z-index: 1100;
+  background: #ffffff;
+  border: 1px solid #cfd8d4;
+  border-radius: 14px;
+  padding: 16px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.16);
+}
+
+.uitklap-filters.open {
+  display: block;
+}
+
+.uitklap-filters h3 {
+  font-size: 13px;
+  margin: 12px 0 8px;
+  color: #58645e;
+}
+
+.uitklap-filters h3:first-child {
+  margin-top: 0;
+}
+
+.zoek-paneel h2 {
+  margin: 0 0 14px;
+}
+
+.zoek-paneel h3 {
+  font-size: 15px;
+  margin: 20px 0 10px;
+}
+
+.zoekbalk {
+  display: flex;
+  gap: 10px;
+  width: 100%;
+}
+
+.zoek-input-wrapper {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+}
+
+.zoek-input-icoon {
+  position: absolute;
+  left: 14px;
+  color: #7c8a83;
+  pointer-events: none;
+  z-index: 3;
+}
+
+#zoekGemeente {
+  width: 100%;
+  padding: 13px 14px 13px 40px;
+  border: 2px solid #dce3df;
+  border-radius: 10px;
+  font-size: 16px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  cursor: text;
+  position: relative;
+  z-index: 2;
+}
+
+#zoekGemeente:focus {
+  outline: none;
+  border-color: #2b7a78;
+  box-shadow: 0 0 0 3px rgba(43, 122, 120, 0.18);
+}
+
+.zoek-knop {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  background: #2b7a78;
+  color: white;
+  border: none;
+  border-radius: 10px;
+  padding: 12px 22px;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background 0.2s;
+  white-space: nowrap;
+}
+
+.zoek-knop:hover {
+  background: #205e5c;
+}
+
+.buurt-knop {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: #eaf4f1;
+  color: #2b7a78;
+  border: 1px solid #b8d8d2;
+  border-radius: 10px;
+  padding: 12px 18px;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background 0.2s;
+  white-space: nowrap;
+}
+
+.buurt-knop:hover {
+  background: #d7ebe6;
+}
+
+
+.status-melding {
+  display: none;
+  margin-top: 10px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-size: 14px;
+  background: #fff8e6;
+  color: #7c5200;
+  border: 1px solid #f0d799;
+}
+
+.status-melding.info {
+  background: #eaf4f1;
+  color: #205e5c;
+  border-color: #b8d8d2;
+}
+
+.filter-groep,
+.voorzieningen {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.filter-knop {
+  border: 1px solid #ddd;
+  background: #f3f5f2;
+  color: #333;
+  padding: 10px 15px;
+  border-radius: 20px;
+  cursor: pointer;
+  font-weight: bold;
+  transition: background 0.2s;
+}
+
+.filter-knop:hover {
+  background: #e4eeea;
+}
+
+.filter-knop.actief {
+  background: #2b7a78;
+  color: white;
+  border-color: #2b7a78;
+}
+
+.voorzieningen label {
+  background: #f3f5f2;
+  border: 1px solid #e0e5e2;
+  padding: 9px 13px;
+  border-radius: 10px;
+  cursor: pointer;
+  font-size: 13.5px;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.voorzieningen label:hover {
+  background: #e4eeea;
+}
+
+.voorzieningen label:has(input:checked) {
+  background: #eaf4f1;
+  border-color: #2b7a78;
+  color: #205e5c;
+  font-weight: bold;
+}
+
+.reset-knop {
+  margin-top: 18px;
+  border: none;
+  background: none;
+  color: #2b7a78;
+  font-weight: bold;
+  cursor: pointer;
+  text-decoration: underline;
+  padding: 0;
+  font-size: 14px;
+}
+
+
+/* =====================================
+   3. ACTIEVE TAGS & MOBIELE WISSELKNOPPEN
+   ===================================== */
+.actieve-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.zoek-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #e4f1ef;
+  color: #205e5c;
+  border: 1px solid #b8d8d2;
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: bold;
+}
+
+.zoek-tag button {
+  background: none;
+  border: none;
+  color: #205e5c;
+  font-weight: bold;
+  font-size: 15px;
+  cursor: pointer;
+  padding: 0;
+  line-height: 1;
+}
+
+.mobiel-wissel {
+  display: none;
+}
+
+.wissel-knop {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid #cfd8d4;
+  background: white;
+  color: #303d38;
+  font-weight: bold;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+
+.wissel-knop.actief {
+  background: #2b7a78;
+  color: white;
+  border-color: #2b7a78;
+}
+
+
+/* =====================================
+   4. RESULTATEN: LIJST & KAART PANELEN
+   ===================================== */
+.resultaten {
+  display: grid;
+  grid-template-columns: 380px minmax(0, 1fr);
+  gap: 20px;
+  align-items: stretch;
+  scroll-margin-top: 20px;
+}
+
+.lijst-paneel,
+.kaart-paneel {
+  position: relative;
+  background: white;
+  padding: 18px;
+  border-radius: 14px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+  min-width: 0;
+}
+
+
+.lijst-paneel h2,
+.kaart-paneel h2 {
+  margin-top: 0;
+  margin-bottom: 10px;
+}
+
+#resultaatAantal {
+  margin-top: 0;
+  margin-bottom: 12px;
+  font-size: 14px;
+  color: #58645e;
+}
+
+#restaurantLijst {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  height: 555px;
+  overflow-y: auto;
+  padding-right: 6px;
+}
+
+#restaurantLijst::-webkit-scrollbar {
+  width: 6px;
+}
+
+#restaurantLijst::-webkit-scrollbar-track {
+  background: #f3f5f2;
+  border-radius: 10px;
+}
+
+#restaurantLijst::-webkit-scrollbar-thumb {
+  background: #c5d6d0;
+  border-radius: 10px;
+}
+
+#restaurantLijst::-webkit-scrollbar-thumb:hover {
+  background: #2b7a78;
+}
+
+
+/* =====================================
+   5. RESTAURANTKAARTJES & BADGES
+   ===================================== */
+.restaurant-kaart {
+  border: 1px solid #e5e9e5;
+  padding: 14px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+}
+
+.restaurant-kaart:hover,
+.restaurant-kaart.geselecteerd {
+  border: 2px solid #2b7a78;
+  background: #f2f9f7;
+  padding: 13px;
+}
+
+.kaart-titel-rij {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.restaurant-kaart h3 {
+  margin: 0;
+  color: #2b7a78;
+  font-size: 16px;
+  line-height: 1.3;
+}
+
+.kaart-meta-rij {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.speel-pill {
+  display: inline-block;
+  background: #eaf4f1;
+  color: #2b7a78;
+  font-size: 11.5px;
+  font-weight: bold;
+  padding: 3px 9px;
+  border-radius: 12px;
+}
+
+.afstand-badge {
+  display: inline-block;
+  background: #eaf6f0;
+  color: #1e6040;
+  border: 1px solid #b7dfc9;
+  font-size: 11.5px;
+  font-weight: bold;
+  padding: 3px 8px;
+  border-radius: 12px;
+  vertical-align: middle;
+}
+
+.status-badge {
+  display: inline-block;
+  font-size: 11.5px;
+  font-weight: bold;
+  padding: 3px 8px;
+  border-radius: 12px;
+  vertical-align: middle;
+}
+
+.status-badge.open {
+  background: #eaf6f0;
+  color: #1e6040;
+  border: 1px solid #b7dfc9;
+}
+
+.status-badge.gesloten {
+  background: #fdf0f0;
+  color: #b83a3a;
+  border: 1px solid #f2c4c4;
+}
+
+.vorkjes-lijst-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 12px;
+  font-weight: bold;
+  color: #8a5a00;
+  background: #fff8e6;
+  border: 1px solid #f2d99b;
+  padding: 2px 8px;
+  border-radius: 12px;
+  vertical-align: middle;
+}
+
+.restaurant-kaart p {
+  font-size: 13px;
+  line-height: 1.45;
+  margin: 4px 0;
+  color: #4a5751;
+}
+
+.restaurant-kaart .kaart-adres {
+  color: #6c7a73;
+  font-size: 12.5px;
+  margin-bottom: 6px;
+}
+
+.restaurant-kaart .kaart-beschrijving {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.lijst-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: 8px 0;
+}
+
+.popup-mini-badge {
+  background: #f5f7f4;
+  border: 1px solid #e5e9e5;
+  color: #303d38;
+  font-size: 11px;
+  padding: 3px 7px;
+  border-radius: 6px;
+}
+
+.lijst-meer-knop {
+  background: none;
+  border: none;
+  padding: 0;
+  margin-top: 8px;
+  color: #2b7a78;
+  font-family: Arial, sans-serif;
+  font-size: 13px;
+  font-weight: bold;
+  cursor: pointer;
+  display: inline-block;
+}
+
+.lijst-meer-knop:hover {
+  text-decoration: underline;
+  color: #205e5c;
+}
+
+.kaart-adres,
+.modal-adres,
+.popup-gemeente {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.tekst-pin-icoon {
+  color: #2b7a78;
+  flex-shrink: 0;
+}
+
+
+
+/* =====================================
+   6. KAART, PINNETJES & KAART POP-UP
+   ===================================== */
+.kaart-wrapper {
+  position: relative;
+}
+
+#kaart {
+  width: 100%;
+  height: 590px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #e0e0e0;
+}
+
+.regio-reset-knop {
+  display: none;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  white-space: nowrap;
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 1000;
+  background: white;
+  color: #2b7a78;
+  border: 2px solid #2b7a78;
+  border-radius: 22px;
+  padding: 7px 14px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.16);
+  transition: background 0.2s, color 0.2s;
+}
+
+.regio-reset-knop svg {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  transition: transform 0.3s ease;
+}
+
+.regio-reset-knop:hover {
+  background: #2b7a78;
+  color: white;
+}
+
+.regio-reset-knop:hover svg {
+  transform: rotate(-180deg);
+}
+
+
+
+.eigen-pin {
+  background: transparent;
+  border: none;
+  color: #2b7a78;
+  width: 28px !important;
+  height: 34px !important;
+  margin-left: -14px !important;
+  margin-top: -34px !important;
+  filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.32));
+  transition: width 0.15s, height 0.15s, margin 0.15s, color 0.15s;
+}
+
+.eigen-pin svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.eigen-pin:hover,
+.eigen-pin.pin-actief {
+  color: #e63946;
+  width: 34px !important;
+  height: 41px !important;
+  margin-left: -17px !important;
+  margin-top: -41px !important;
+  z-index: 900 !important;
+  cursor: pointer;
+}
+
+
+.gebruiker-pin {
+  background: #1d70b8;
+  border: 3px solid white;
+  border-radius: 50%;
+  width: 18px !important;
+  height: 18px !important;
+  box-shadow: 0 0 0 6px rgba(29, 112, 184, 0.25);
+  margin-left: -9px !important;
+  margin-top: -9px !important;
+}
+
+.custom-leaflet-popup .leaflet-popup-content-wrapper {
+  border-radius: 14px;
+  padding: 0;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.16);
+  border: 1px solid #e5e9e5;
+  overflow: hidden;
+}
+
+.custom-leaflet-popup .leaflet-popup-content {
+  margin: 0;
+  width: 280px !important;
+}
+
+.custom-leaflet-popup .leaflet-popup-tip {
+  background: white;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+}
+
+.custom-leaflet-popup a.leaflet-popup-close-button {
+  top: 8px;
+  right: 8px;
+width: 24px;
+height: 24px;
+line-height: 22px;
+border-radius: 50%;
+background: #f0f4f2;
+color: #303d38;
+font-size: 16px;
+text-align: center;
+padding: 0;
+transition: background 0.2s;
+}
+.custom-leaflet-popup a.leaflet-popup-close-button:hover {
+background: #dce6e2;
+color: #2b7a78;
+}
+.kaart-popup {
+font-family: Arial, sans-serif;
+padding: 15px;
+background: white;
+}
+.popup-top {
+border-bottom: 1px solid #eef2ef;
+padding-bottom: 10px;
+margin-bottom: 10px;
+padding-right: 18px;
+}
+.popup-gemeente {
+display: block;
+font-size: 11px;
+font-weight: bold;
+text-transform: uppercase;
+letter-spacing: 0.4px;
+color: #6c7a73;
+margin-bottom: 3px;
+}
+.kaart-popup h3 {
+margin: 0 0 7px;
+font-size: 17px;
+color: #2b7a78;
+line-height: 1.25;
+}
+.popup-speel-badge {
+display: inline-block;
+background: #e4f1ef;
+color: #2b7a78;
+padding: 4px 9px;
+border-radius: 12px;
+font-size: 11px;
+font-weight: bold;
+}
+.popup-info {
+margin: 0 0 12px;
+font-size: 13px;
+line-height: 1.45;
+color: #4a5751;
+display: -webkit-box;
+-webkit-line-clamp: 2;
+line-clamp: 2;
+-webkit-box-orient: vertical;
+overflow: hidden;
+}
+.popup-knop {
+width: 100%;
+background: #2b7a78;
+color: white;
+border: none;
+border-radius: 8px;
+padding: 9px 12px;
+font-size: 13px;
+font-weight: bold;
+cursor: pointer;
+transition: background 0.2s, transform 0.1s;
+}
+.popup-knop:hover {
+background: #205e5c;
+}
+.popup-knop:active {
+transform: scale(0.98);
+}
+/* =====================================
+7. MODALS (DETAILVENSTER, SUGGESTIE & VAKANTIE)
+===================================== */
+.modal-achtergrond {
+display: none;
+position: fixed;
+inset: 0;
+background: rgba(0, 0, 0, 0.6);
+z-index: 2000;
+justify-content: center;
+align-items: center;
+padding: 20px;
+}
+.modal-inhoud {
+background: white;
+width: 100%;
+max-width: 550px;
+max-height: 85vh;
+display: flex;
+flex-direction: column;
+overflow: hidden;
+border-radius: 16px;
+padding: 0;
+position: relative;
+box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+animation: modalOpen 0.25s ease;
+}
+#suggestieModal .modal-inhoud {
+  max-width: 600px;
+  max-height: 95vh;
+}
+
+#suggestieModal .suggestie-scroll {
+  padding: 22px 28px;
+}
+
+@keyframes modalOpen {
+from {
+opacity: 0;
+transform: translateY(15px);
+}
+to {
+opacity: 1;
+transform: translateY(0);
+}
+}
+#restaurantDetails,
+.suggestie-scroll {
+overflow-y: auto;
+padding: 28px;
+}
+#restaurantDetails::-webkit-scrollbar,
+.suggestie-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+
+#restaurantDetails::-webkit-scrollbar-track,
+.suggestie-scroll::-webkit-scrollbar-track {
+  background: #f3f5f2;
+  border-radius: 10px;
+}
+
+#restaurantDetails::-webkit-scrollbar-thumb,
+.suggestie-scroll::-webkit-scrollbar-thumb {
+  background: #c5d6d0;
+  border-radius: 10px;
+}
+
+#restaurantDetails::-webkit-scrollbar-thumb:hover,
+.suggestie-scroll::-webkit-scrollbar-thumb:hover {
+  background: #2b7a78;
+}
+
+.modal-sluiten {
+position: absolute;
+top: 12px;
+right: 16px;
+z-index: 10;
+border: none;
+background: #f0f2f0;
+width: 34px;
+height: 34px;
+border-radius: 50%;
+font-size: 25px;
+cursor: pointer;
+color: #333;
+}
+.modal-inhoud h2 {
+color: #2b7a78;
+margin-top: 5px;
+padding-right: 30px;
+}
+.modal-inhoud p {
+line-height: 1.6;
+}
+.modal-header {
+border-bottom: 1px solid #eef2ef;
+padding-bottom: 14px;
+margin-bottom: 16px;
+}
+.modal-header h2 {
+margin: 0 0 8px;
+font-size: 23px;
+}
+.modal-adres-rij {
+display: flex;
+align-items: center;
+justify-content: space-between;
+gap: 10px;
+flex-wrap: wrap;
+margin-bottom: 12px;
+}
+.modal-adres {
+color: #58645e;
+font-size: 14px;
+margin: 0;
+}
+.kopieer-adres-knop {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: transparent;
+  color: #2b7a78;
+  border: 1px solid #d5e2dd;
+  border-radius: 6px;
+  padding: 5px 9px;
+  font-size: 11.5px;
+  font-weight: bold;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.2s, color 0.2s;
+}
+
+.kopieer-adres-knop:hover {
+background: #eaf4f1;
+}
+.kopieer-adres-knop.gekopieerd {
+background: #eaf6f0;
+color: #1e6040;
+border-color: #b7dfc9;
+}
+.modal-badges {
+display: flex;
+flex-wrap: wrap;
+align-items: center;
+gap: 8px;
+}
+.badge-speel {
+background: #e4f1ef;
+color: #2b7a78;
+font-weight: bold;
+}
+.badge-reviews {
+background: #fff8e6;
+color: #8a5a00;
+border: 1px solid #f2d99b;
+font-weight: bold;
+text-decoration: none;
+}
+.badge-reviews:hover {
+background: #ffefc7;
+}
+.modal-badges .badge-speel,
+.modal-badges .badge-reviews,
+.modal-badges .status-badge {
+font-size: 12.5px;
+padding: 5px 11px;
+border-radius: 20px;
+line-height: 1.2;
+}
+.modal-sectie {
+margin-bottom: 18px;
+}
+.modal-sectie h3 {
+font-size: 13px;
+text-transform: uppercase;
+letter-spacing: 0.5px;
+color: #6c7a73;
+margin: 0 0 8px;
+}
+.voorzieningen-grid {
+display: grid;
+grid-template-columns: repeat(3, 1fr);
+gap: 8px;
+}
+.voorziening-tegel {
+background: #f5f7f4;
+border: 1px solid #e5e9e5;
+border-radius: 10px;
+padding: 10px 8px;
+text-align: center;
+font-size: 13px;
+}
+.voorziening-tegel.aanwezig {
+background: #eaf6f0;
+border-color: #b7dfc9;
+color: #1e6040;
+}
+.voorziening-tegel strong {
+display: block;
+margin: 4px 0 2px;
+}
+/* Openingsuren */
+.openingsuren-lijst {
+background: #f8faf8;
+border: 1px solid #e5e9e5;
+border-radius: 12px;
+padding: 6px 14px;
+}
+.openingsuur-rij {
+display: flex;
+justify-content: space-between;
+align-items: center;
+gap: 12px;
+padding: 8px 4px;
+font-size: 13px;
+color: #303d38;
+border-bottom: 1px solid #eef2ef;
+}
+.openingsuur-rij:last-child {
+border-bottom: none;
+}
+.openingsuur-rij.vandaag {
+background: #eaf4f1;
+color: #205e5c;
+font-weight: bold;
+margin: 2px -8px;
+padding: 8px 12px;
+border-radius: 8px;
+border-bottom: none;
+}
+.uur-dag {
+font-weight: bold;
+}
+.uur-tijd {
+text-align: right;
+}
+.uur-tijd.gesloten {
+color: #b83a3a;
+font-weight: bold;
+}
+.openingsuren-opmerking {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 8px 0 0;
+  font-size: 12px;
+  color: #6c7a73;
+  font-style: italic;
+  line-height: 1.4;
+}
+
+/* Vorkjes beoordelingsbox */
+.vorkjes-box {
+background: #f8faf8;
+border: 1px solid #e5e9e5;
+border-radius: 12px;
+padding: 14px 16px;
+display: flex;
+flex-wrap: wrap;
+align-items: center;
+justify-content: space-between;
+gap: 10px;
+}
+.vorkjes-rij {
+display: inline-flex;
+align-items: center;
+gap: 4px;
+}
+.vork-knop {
+background: none;
+border: none;
+padding: 2px;
+cursor: pointer;
+color: #cfd8d4;
+transition: transform 0.15s, color 0.15s;
+display: inline-flex;
+align-items: center;
+}
+.vork-knop.gevuld,
+.vork-knop.hover-actief {
+color: #e5a93c;
+}
+.vork-knop:not(:disabled):hover {
+transform: scale(1.2);
+}
+.vork-knop:disabled {
+cursor: default;
+}
+.vorkjes-tekst {
+font-size: 13px;
+color: #58645e;
+font-weight: bold;
+}
+/* Actieknoppen onderaan detailvenster */
+.actie-knoppen {
+display: grid;
+grid-template-columns: 1fr 1fr;
+gap: 10px;
+margin-top: 10px;
+}
+.actie-knop {
+display: flex;
+align-items: center;
+justify-content: center;
+gap: 6px;
+padding: 11px 14px;
+border-radius: 10px;
+text-decoration: none;
+font-weight: bold;
+font-size: 14px;
+text-align: center;
+background: #f0f4f2;
+color: #2b7a78;
+border: 1px solid #d5e2dd;
+}
+.actie-knop:hover {
+background: #e2ece8;
+}
+.actie-knop.primair {
+grid-column: span 2;
+background: #2b7a78;
+color: white;
+border-color: #2b7a78;
+}
+.actie-knop.primair:hover {
+background: #205e5c;
+}
+.actie-knop.deel-knop {
+grid-column: span 2;
+background: #fff8e6;
+color: #8a5a00;
+border-color: #f2d99b;
+cursor: pointer;
+}
+.actie-knop.deel-knop:hover {
+background: #ffefc7;
+}
+.actie-knop.uitgeschakeld {
+opacity: 0.5;
+pointer-events: none;
+}
+/* Vakantie & Feestdag start-pop-up */
+.vakantie-modal-inhoud {
+max-width: 440px;
+padding: 32px 28px 28px;
+text-align: center;
+}
+.vakantie-modal-icoon {
+font-size: 38px;
+margin-bottom: 8px;
+}
+.vakantie-modal-inhoud h2 {
+margin: 0 0 12px;
+padding-right: 0;
+color: #2b7a78;
+}
+.vakantie-modal-inhoud p {
+font-size: 15px;
+color: #303d38;
+margin: 0 0 12px;
+}
+.vakantie-modal-sub {
+background: #fff8e6;
+color: #7c5200 !important;
+border: 1px solid #f0d799;
+border-radius: 10px;
+padding: 10px 14px;
+font-size: 13px !important;
+}
+.vakantie-ok-knop {
+width: 100%;
+margin-top: 10px;
+padding: 13px;
+}
+/* =====================================
+8. SUGGESTIEBALK & FORMULIER
+===================================== */
+.suggestie-balk {
+background: white;
+padding: 22px;
+border-radius: 14px;
+box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+display: flex;
+justify-content: space-between;
+align-items: center;
+gap: 16px;
+flex-wrap: wrap;
+}
+.suggestie-balk h3 {
+margin: 0 0 5px;
+color: #2b7a78;
+}
+.suggestie-balk p {
+margin: 0;
+font-size: 14px;
+color: #58645e;
+}
+.form-groep {
+margin-bottom: 14px;
+}
+.form-groep label {
+display: block;
+font-size: 13px;
+font-weight: bold;
+margin-bottom: 5px;
+color: #303d38;
+}
+.form-groep input,
+.form-groep select,
+.form-groep textarea {
+width: 100%;
+padding: 10px 12px;
+border: 1px solid #ddd;
+border-radius: 8px;
+font-family: Arial, sans-serif;
+font-size: 14px;
+}
+/* =====================================
+9. MOBIELE WEERGAVE (RESPONSIVE)
+===================================== */
+@media (max-width: 850px) {
+.mobiel-wissel {
+display: flex;
+gap: 10px;
+margin-bottom: 16px;
+}
+.resultaten {
+grid-template-columns: 1fr;
+}
+.resultaten .lijst-paneel {
+display: none;
+}
+.resultaten .kaart-paneel {
+display: block;
+position: static;
+}
+.resultaten.toon-lijst .lijst-paneel {
+display: block;
+}
+.resultaten.toon-lijst .kaart-paneel {
+display: none;
+}
+#kaart {
+height: 380px;
+min-height: 380px;
+}
+#restaurantLijst {
+height: auto;
+max-height: none;
+overflow-y: visible;
+}
+}
+@media (max-width: 600px) {
+  .zoekbalk {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .zoek-input-wrapper {
+    grid-column: span 2;
+  }
+  .zoek-knop,
+  .buurt-knop {
+    width: 100%;
+    padding: 11px 10px;
+    font-size: 14px;
+  }
+}
+
+@media (max-width: 500px) {
+  .header-wrapper {
+    margin-top: 10px;
+    padding: 0 10px;
+  }
+  .site-header {
+    padding: 32px 16px 54px;
+    border-radius: 20px;
+  }
+  .site-header h1 {
+    font-size: 26px;
+  }
+  .site-header p {
+    font-size: 14.5px;
+  }
+  main.container {
+    margin-top: -34px;
+  }
+.zoek-paneel{
+  padding: 18px;
+}
+
+.filter-knop {
+font-size: 12px;
+padding: 9px 11px;
+}
+.modal-achtergrond {
+padding: 12px;
+}
+.modal-inhoud {
+max-height: 90vh;
+}
+
+#restaurantDetails,
+.suggestie-scroll {
+padding: 20px;
+}
+.voorzieningen-grid {
+grid-template-columns: 1fr;
+}
+
+}
