@@ -301,8 +301,9 @@ function haalOpenStatus(openingsurenTekst) {
     var regex = /(\d{1,2})(?::(\d{2}))?\s*(AM|PM)?\s*(?:-|–|—|tot|to)\s*(\d{1,2})(?::(\d{2}))?\s*(AM|PM)?/gi;
     var m;
     while ((m = regex.exec(tekst)) !== null) {
-      var startAmPm = m[3];
-      var eindAmPm = m[6];
+            var eindAmPm = m[6];
+      var startAmPm = m[3] || eindAmPm;
+
       var startMin = maakTijdInMinuten(m[1], m[2], startAmPm);
       var eindMin = maakTijdInMinuten(m[4], m[5], eindAmPm);
 
@@ -1091,16 +1092,28 @@ function openRestaurantModal(plek) {
     var vandaagKort = dagenKort[new Date().getDay()];
 
     // Zet 12-uurs AM/PM tijden (bijv. 11:30 AM - 10:00 PM) om naar 24-uurs notatie
-    function formatteerTijden(tekst) {
+        function formatteerTijden(tekst) {
       return tekst
-        .replace(/(\d{1,2}):(\d{2})\s*(AM|PM)/gi, function(_, uur, min, dagdeel) {
-          var u = parseInt(uur, 10);
-          if (dagdeel.toUpperCase() === 'PM' && u < 12) u += 12;
-          if (dagdeel.toUpperCase() === 'AM' && u === 12) u = 0;
-          return (u < 10 ? '0' + u : u) + ':' + min;
-        })
+        .replace(/(\d{1,2}):(\d{2})\s*(AM|PM)?\s*(?:-|–|—)\s*(\d{1,2}):(\d{2})\s*(AM|PM)?/gi,
+          function(_, u1, m1, ap1, u2, m2, ap2) {
+            var startUur = parseInt(u1, 10);
+            var eindUur = parseInt(u2, 10);
+            var eindAp = (ap2 || '').toUpperCase();
+            var startAp = (ap1 || eindAp).toUpperCase();
+
+            if (startAp === 'PM' && startUur < 12) startUur += 12;
+            if (startAp === 'AM' && startUur === 12) startUur = 0;
+
+            if (eindAp === 'PM' && eindUur < 12) eindUur += 12;
+            if (eindAp === 'AM' && eindUur === 12) eindUur = 0;
+
+            return (startUur < 10 ? '0' + startUur : startUur) + ':' + m1 + ' - ' +
+                   (eindUur < 10 ? '0' + eindUur : eindUur) + ':' + m2;
+          }
+        )
         .replace(/Open 24 hours/gi, '24 uur geopend');
     }
+
 
     // Maak ruwe JSON-array tekst (zoals ["Monday: ...","Tuesday: ..."]) eerst helemaal schoon
     var ruweTekst = String(plek.openingsuren)
@@ -1432,7 +1445,9 @@ function maakSlug(naam) {
 
 // Deel een specifiek restaurant via WhatsApp/deelmenu of klembord
 function deelRestaurant(plek, knop, deelSvg, vinkSvg) {
-  var deelUrl = window.location.origin + window.location.pathname + '#' + maakSlug(plek.naam);
+    var basisPad = window.location.pathname.replace(/index\.html$/, '');
+  var deelUrl = window.location.origin + basisPad + 'restaurant/' + maakSlug(plek.naam) + '.html';
+
   var deelTekst = 'Kijk eens naar ' + plek.naam + ' in ' + plek.gemeente + ' (' + plek.type + '):';
 
   if (navigator.share) {
