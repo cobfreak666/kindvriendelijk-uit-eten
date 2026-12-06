@@ -589,11 +589,21 @@ function toonLijst(resultaten) {
 
   var fragment = document.createDocumentFragment(); // <-- NIEUW: onzichtbare verzameldoos
 
-  resultaten.forEach(function(plek) {
+    resultaten.forEach(function(plek) {
 
     var kaartje = document.createElement('div');
     kaartje.className = 'restaurant-kaart';
     kaartje.dataset.naam = plek.naam;
+    kaartje.tabIndex = 0;
+    kaartje.setAttribute('role', 'button');
+    kaartje.setAttribute('aria-label', plek.naam + ' in ' + plek.gemeente);
+
+    kaartje.addEventListener('keydown', function(e) {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        kaartje.click();
+      }
+    });
 
     if (geselecteerdRestaurantNaam === plek.naam) {
       kaartje.classList.add('geselecteerd');
@@ -1658,13 +1668,36 @@ document.getElementById('suggestieModal')
     }
   });
 
-// Sluit beide vensters met de Escape-toets
+// Houd focus binnen geopende modals (WCAG focus-trap) & sluit met Escape
 document.addEventListener('keydown', function(e) {
   if (e.key === 'Escape') {
     sluitRestaurantModal();
     sluitSuggestieModal();
     sluitVakantieModal();
     sluitFiltersPaneel();
+    return;
+  }
+
+  if (e.key === 'Tab') {
+    var openModals = ['restaurantModal', 'suggestieModal', 'vakantieModal', 'privacyModal']
+      .map(function(id) { return document.getElementById(id); })
+      .filter(function(el) { return el && el.style.display === 'flex'; });
+
+    if (openModals.length === 0) return;
+    var actieveModal = openModals[openModals.length - 1];
+    var focusbaar = actieveModal.querySelectorAll('button:not([disabled]), [href], input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])');
+    if (focusbaar.length === 0) return;
+
+    var eerste = focusbaar[0];
+    var laatste = focusbaar[focusbaar.length - 1];
+
+    if (e.shiftKey && document.activeElement === eerste) {
+      e.preventDefault();
+      laatste.focus();
+    } else if (!e.shiftKey && document.activeElement === laatste) {
+      e.preventDefault();
+      eerste.focus();
+    }
   }
 });
 
