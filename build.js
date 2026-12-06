@@ -219,17 +219,17 @@ function genereerRestaurantPagina(plek) {
     </article>
   </main>
 
-    <footer class="container" style="max-width: 780px; text-align: center; font-size: 13px; color: #525e58; padding-bottom: 32px;">
+      <footer class="container" style="max-width: 780px; text-align: center; font-size: 13px; color: #525e58; padding-bottom: 32px;">
     <p><strong>Kindvriendelijk Uit Eten België</strong> — Gegevens zijn informatief; controleer bij twijfel vooraf de openingsuren bij de zaak. Overname van gegevens zonder toestemming is niet toegestaan.</p>
     <p>
       <a href="../index.html" style="color: #2b7a78; text-decoration: underline;">Interactieve kaart</a> ·
       <a href="../gemeenten.html" style="color: #2b7a78; text-decoration: underline;">Alle gemeenten (A–Z)</a>
     </p>
+    <p style="font-size: 12px; margin-top: 8px;">&copy; 2026 Kindvriendelijk Uit Eten België — Alle rechten voorbehouden</p>
   </footer>
 </body>
 </html>`;
 }
-
 
 function genereerGemeentePagina(gemeente, plekken) {
   const slug = maakSlug(gemeente);
@@ -278,17 +278,17 @@ function genereerGemeentePagina(gemeente, plekken) {
     </section>
   </main>
 
-  <footer class="container" style="max-width: 820px; text-align: center; font-size: 13px; color: #525e58; padding-bottom: 32px;">
-    <p><strong>Kindvriendelijk Uit Eten België</strong> — De gids voor gezinnen op zoek naar horeca met speeltuin.</p>
+    <footer class="container" style="max-width: 820px; text-align: center; font-size: 13px; color: #525e58; padding-bottom: 32px;">
+    <p><strong>Kindvriendelijk Uit Eten België</strong> — Gegevens zijn informatief; controleer bij twijfel vooraf de openingsuren bij de zaak. Overname van gegevens zonder toestemming is niet toegestaan.</p>
     <p>
       <a href="../index.html" style="color: #2b7a78; text-decoration: underline;">Interactieve kaart</a> ·
       <a href="../gemeenten.html" style="color: #2b7a78; text-decoration: underline;">Alle gemeenten (A–Z)</a>
     </p>
+    <p style="font-size: 12px; margin-top: 8px;">&copy; 2026 Kindvriendelijk Uit Eten België — Alle rechten voorbehouden</p>
   </footer>
 </body>
 </html>`;
 }
-
 
 async function run() {
   console.log('Ophalen van restaurants uit Google Sheets...');
