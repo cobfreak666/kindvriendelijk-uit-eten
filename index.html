@@ -219,32 +219,31 @@
 
 
   <!-- Suggestiebalk & SEO-uitleg onderaan de pagina -->
-  <footer class="container">
-    <div class="suggestie-balk">
-      <div>
-        <h3>Ken jij nog een kindvriendelijk restaurant?</h3>
-        <p>Of klopt er iets niet bij een van de adresjes? Laat het ons weten!</p>
+    <footer class="container">
+    <div class="suggestie-kaart-compleet">
+      <div class="suggestie-boven">
+        <div>
+          <h3>Ken jij nog een kindvriendelijk restaurant?</h3>
+          <p>Of klopt er iets niet bij een van de adresjes? Laat het ons weten!</p>
+        </div>
+        <button type="button" class="zoek-knop" onclick="openSuggestieModal()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+          <span>Adresje doorgeven</span>
+        </button>
       </div>
-      <button type="button" class="zoek-knop" onclick="openSuggestieModal()">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <line x1="12" y1="5" x2="12" y2="19"></line>
-          <line x1="5" y1="12" x2="19" y2="12"></line>
-        </svg>
-        <span>Adresje doorgeven</span>
-      </button>
-    </div>
 
-        <div class="site-footer-info">
-      <p class="footer-omschrijving">
-        <strong>Kindvriendelijk Uit Eten België</strong> helpt gezinnen snel een restaurant, brasserie of café met binnen- of buitenspeeltuin te vinden in heel België.
-      </p>
-      <div class="footer-links">
-        <!-- BUILD:GEMEENTELIJST -->
-        <a href="gemeenten.html">Overzicht per gemeente (A–Z)</a>
-        <a href="#privacy" onclick="document.getElementById('privacyModal').style.display='flex'; return false;">Privacy- &amp; cookieverklaring</a>
-        <a href="#disclaimer" onclick="document.getElementById('disclaimerModal').style.display='flex'; return false;">Disclaimer</a>
+      <div class="suggestie-onder">
+        <span class="footer-copyright">&copy; 2026 Kindvriendelijk Uit Eten België</span>
+        <div class="footer-links">
+          <!-- BUILD:GEMEENTELIJST -->
+          <a href="gemeenten.html">Overzicht per gemeente (A–Z)</a>
+          <a href="#privacy" onclick="document.getElementById('privacyModal').style.display='flex'; return false;">Privacy &amp; cookies</a>
+          <a href="#disclaimer" onclick="document.getElementById('disclaimerModal').style.display='flex'; return false;">Disclaimer</a>
+        </div>
       </div>
-      <p class="footer-copyright">&copy; 2026 Kindvriendelijk Uit Eten België — Alle rechten voorbehouden</p>
     </div>
   </footer>
 
