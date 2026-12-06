@@ -1376,10 +1376,119 @@ document.getElementById('restaurantModal')
 
 
 // =====================================
-// ZOEKACTIE & ZOEKVELD
+// ZOEKACTIE & AUTOCOMPLETE SUGGESTIES
 // =====================================
 
+var geselecteerdeSuggestieIndex = -1;
+
+function sluitZoekSuggesties() {
+  var lijst = document.getElementById('zoekSuggesties');
+  var invoer = document.getElementById('zoekGemeente');
+  if (lijst) {
+    lijst.classList.remove('open');
+    lijst.innerHTML = '';
+  }
+  if (invoer) {
+    invoer.setAttribute('aria-expanded', 'false');
+  }
+  geselecteerdeSuggestieIndex = -1;
+}
+
+function haalZoekSuggesties(zoektekst) {
+  var term = zoektekst.toLowerCase().trim();
+  if (term.length < 2) return [];
+
+  var gemeentenStart = [];
+  var gemeentenBevat = [];
+  var gezieneGemeenten = {};
+
+  adresjes.forEach(function(plek) {
+    var gem = (plek.gemeente || '').trim();
+    if (!gem) return;
+    var laag = gem.toLowerCase();
+    if (gezieneGemeenten[laag]) return;
+    gezieneGemeenten[laag] = true;
+
+    if (laag.startsWith(term)) {
+      gemeentenStart.push({ tekst: gem, type: 'Gemeente' });
+    } else if (laag.includes(term)) {
+      gemeentenBevat.push({ tekst: gem, type: 'Gemeente' });
+    }
+  });
+
+  gemeentenStart.sort(function(a, b) { return a.tekst.localeCompare(b.tekst, 'nl'); });
+  gemeentenBevat.sort(function(a, b) { return a.tekst.localeCompare(b.tekst, 'nl'); });
+
+  var zakenStart = [];
+  var zakenBevat = [];
+  var gezieneZaken = {};
+
+  adresjes.forEach(function(plek) {
+    var naam = (plek.naam || '').trim();
+    if (!naam) return;
+    var laag = naam.toLowerCase();
+    if (gezieneZaken[laag]) return;
+    gezieneZaken[laag] = true;
+
+    if (laag.startsWith(term)) {
+      zakenStart.push({ tekst: naam, type: plek.gemeente || 'Restaurant' });
+    } else if (laag.includes(term)) {
+      zakenBevat.push({ tekst: naam, type: plek.gemeente || 'Restaurant' });
+    }
+  });
+
+  return gemeentenStart
+    .concat(gemeentenBevat)
+    .concat(zakenStart)
+    .concat(zakenBevat)
+    .slice(0, 7);
+}
+
+function toonZoekSuggesties(zoektekst) {
+  var lijst = document.getElementById('zoekSuggesties');
+  var invoer = document.getElementById('zoekGemeente');
+  if (!lijst || !invoer) return;
+
+  var suggesties = haalZoekSuggesties(zoektekst);
+  lijst.innerHTML = '';
+  geselecteerdeSuggestieIndex = -1;
+
+  if (suggesties.length === 0) {
+    sluitZoekSuggesties();
+    return;
+  }
+
+  suggesties.forEach(function(item) {
+    var li = document.createElement('li');
+    li.className = 'zoek-suggestie-item';
+    li.setAttribute('role', 'option');
+
+    var tekstSpan = document.createElement('span');
+    tekstSpan.textContent = item.tekst;
+
+    var labelSpan = document.createElement('span');
+    labelSpan.className = 'zoek-suggestie-label';
+    labelSpan.textContent = item.type;
+
+    li.appendChild(tekstSpan);
+    li.appendChild(labelSpan);
+
+    li.addEventListener('mousedown', function(e) {
+      e.preventDefault();
+      invoer.value = item.tekst;
+      sluitZoekSuggesties();
+      voerZoekactieUit();
+    });
+
+    lijst.appendChild(li);
+  });
+
+  lijst.classList.add('open');
+  invoer.setAttribute('aria-expanded', 'true');
+}
+
 function voerZoekactieUit() {
+  sluitZoekSuggesties();
   var invoerVeld = document.getElementById('zoekGemeente');
   var tekst = invoerVeld.value.toLowerCase().trim();
 
@@ -1401,10 +1510,35 @@ function voerZoekactieUit() {
   }, 500);
 }
 
+var zoekVeldEl = document.getElementById('zoekGemeente');
 
-document.getElementById('zoekGemeente').addEventListener('keydown', function(e) {
-  if (e.key === 'Enter') {
+zoekVeldEl.addEventListener('input', function() {
+  toonZoekSuggesties(this.value);
+});
+
+zoekVeldEl.addEventListener('blur', function() {
+  setTimeout(sluitZoekSuggesties, 150);
+});
+
+zoekVeldEl.addEventListener('keydown', function(e) {
+  var lijst = document.getElementById('zoekSuggesties');
+  var items = lijst ? lijst.querySelectorAll('.zoek-suggestie-item') : [];
+
+  if (e.key === 'ArrowDown' && items.length > 0) {
     e.preventDefault();
+    geselecteerdeSuggestieIndex = (geselecteerdeSuggestieIndex + 1) % items.length;
+    items.forEach(function(el, i) { el.classList.toggle('actief', i === geselecteerdeSuggestieIndex); });
+  } else if (e.key === 'ArrowUp' && items.length > 0) {
+    e.preventDefault();
+    geselecteerdeSuggestieIndex = (geselecteerdeSuggestieIndex - 1 + items.length) % items.length;
+    items.forEach(function(el, i) { el.classList.toggle('actief', i === geselecteerdeSuggestieIndex); });
+  } else if (e.key === 'Escape') {
+    sluitZoekSuggesties();
+  } else if (e.key === 'Enter') {
+    e.preventDefault();
+    if (geselecteerdeSuggestieIndex >= 0 && items[geselecteerdeSuggestieIndex]) {
+      this.value = items[geselecteerdeSuggestieIndex].firstChild.textContent;
+    }
     voerZoekactieUit();
   }
 });
