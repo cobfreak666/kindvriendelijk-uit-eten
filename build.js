@@ -210,7 +210,7 @@ function genereerRestaurantPagina(plek) {
 
       ${formatteerOpeningsurenHtml(plek.openingsuren, plek.status)}
 
-      <div class="actie-knoppen" style="margin-top: 24px;">
+            <div class="actie-knoppen" style="margin-top: 24px;">
         ${plek.telefoon ? `<a class="actie-knop" href="tel:${escapeHtml(plek.telefoon.replace(/\s+/g, ''))}">${telSvg}<span>${escapeHtml(plek.telefoon)}</span></a>` : ''}
         ${websiteUrl ? `<a class="actie-knop" href="${websiteUrl}" target="_blank" rel="noopener noreferrer">${webSvg}<span>Officiële website ↗</span></a>` : ''}
         <a class="actie-knop primair" href="${mapsUrl}" target="_blank" rel="noopener noreferrer">${pinSvg}<span>Google Maps &amp; route ↗</span></a>
@@ -218,9 +218,18 @@ function genereerRestaurantPagina(plek) {
       </div>
     </article>
   </main>
+
+  <footer class="container" style="max-width: 780px; text-align: center; font-size: 13px; color: #525e58; padding-bottom: 32px;">
+    <p><strong>Kindvriendelijk Uit Eten België</strong> — De gids voor gezinnen op zoek naar horeca met speeltuin.</p>
+    <p>
+      <a href="../index.html" style="color: #2b7a78; text-decoration: underline;">Interactieve kaart</a> ·
+      <a href="../gemeenten.html" style="color: #2b7a78; text-decoration: underline;">Alle gemeenten (A–Z)</a>
+    </p>
+  </footer>
 </body>
 </html>`;
 }
+
 
 function genereerGemeentePagina(gemeente, plekken) {
   const slug = maakSlug(gemeente);
@@ -263,14 +272,23 @@ function genereerGemeentePagina(gemeente, plekken) {
     </header>
   </div>
 
-  <main class="container" style="max-width: 820px; margin-top: -24px;">
+    <main class="container" style="max-width: 820px; margin-top: -24px;">
     <section class="zoek-paneel">
       ${kaartjesHtml}
     </section>
   </main>
+
+  <footer class="container" style="max-width: 820px; text-align: center; font-size: 13px; color: #525e58; padding-bottom: 32px;">
+    <p><strong>Kindvriendelijk Uit Eten België</strong> — De gids voor gezinnen op zoek naar horeca met speeltuin.</p>
+    <p>
+      <a href="../index.html" style="color: #2b7a78; text-decoration: underline;">Interactieve kaart</a> ·
+      <a href="../gemeenten.html" style="color: #2b7a78; text-decoration: underline;">Alle gemeenten (A–Z)</a>
+    </p>
+  </footer>
 </body>
 </html>`;
 }
+
 
 async function run() {
   console.log('Ophalen van restaurants uit Google Sheets...');
