@@ -107,7 +107,7 @@ function genereerRestaurantPagina(plek) {
   const gemeenteSlug = maakSlug(plek.gemeente);
   const paginaUrl = `${SITE_URL}/restaurant/${slug}.html`;
   const mapsUrl = veiligeUrl(plek.googleMaps) ||
-    'https://' + 'https://google.com' + encodeURIComponent(plek.naam + ' ' + plek.gemeente);
+    'https://www.google.com/maps/search/' + '?api=1&query=' + encodeURIComponent(plek.naam + ' ' + plek.gemeente);
   const websiteUrl = veiligeUrl(plek.website);
 
   const vinkSvg = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>';
