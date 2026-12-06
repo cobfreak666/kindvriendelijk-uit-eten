@@ -554,10 +554,13 @@ main.container {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  height: 555px;
+  height: calc(100vh - 315px);
+  min-height: 520px;
+  max-height: 820px;
   overflow-y: auto;
   padding-right: 6px;
 }
+
 
 #restaurantLijst::-webkit-scrollbar {
   width: 6px;
@@ -755,11 +758,14 @@ main.container {
 
 #kaart {
   width: 100%;
-  height: 590px;
+  height: calc(100vh - 280px);
+  min-height: 555px;
+  max-height: 855px;
   border-radius: 10px;
   overflow: hidden;
   background: #e0e0e0;
 }
+
 
 .regio-reset-knop {
   display: none;
