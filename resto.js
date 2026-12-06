@@ -869,6 +869,23 @@ function wisselFiltersPaneel() {
   knop.classList.toggle('open');
 }
 
+function sluitFiltersPaneel() {
+  var paneel = document.getElementById('uitklapFilters');
+  var knop = document.getElementById('filterToggleKnop');
+  if (paneel) paneel.classList.remove('open');
+  if (knop) knop.classList.remove('open');
+}
+
+document.addEventListener('click', function(e) {
+  var paneel = document.getElementById('uitklapFilters');
+  var knop = document.getElementById('filterToggleKnop');
+  if (!paneel || !paneel.classList.contains('open')) return;
+
+  if (!paneel.contains(e.target) && (!knop || !knop.contains(e.target))) {
+    sluitFiltersPaneel();
+  }
+});
+
 function updateActieveFilterTeller() {
   var teller = document.getElementById('actieveFilterTeller');
   if (!teller) return;
@@ -1513,6 +1530,7 @@ document.addEventListener('keydown', function(e) {
     sluitRestaurantModal();
     sluitSuggestieModal();
     sluitVakantieModal();
+    sluitFiltersPaneel();
   }
 });
 
