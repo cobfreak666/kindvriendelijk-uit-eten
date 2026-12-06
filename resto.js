@@ -1679,16 +1679,20 @@ document.getElementById('suggestieModal')
 
 // Houd focus binnen geopende modals (WCAG focus-trap) & sluit met Escape
 document.addEventListener('keydown', function(e) {
-  if (e.key === 'Escape') {
+    if (e.key === 'Escape') {
     sluitRestaurantModal();
     sluitSuggestieModal();
     sluitVakantieModal();
     sluitFiltersPaneel();
+    ['privacyModal', 'disclaimerModal'].forEach(function(id) {
+      var m = document.getElementById(id);
+      if (m) m.style.display = 'none';
+    });
     return;
   }
 
   if (e.key === 'Tab') {
-    var openModals = ['restaurantModal', 'suggestieModal', 'vakantieModal', 'privacyModal']
+    var openModals = ['restaurantModal', 'suggestieModal', 'vakantieModal', 'privacyModal', 'disclaimerModal']
       .map(function(id) { return document.getElementById(id); })
       .filter(function(el) { return el && el.style.display === 'flex'; });
 
