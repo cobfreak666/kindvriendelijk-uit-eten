@@ -241,6 +241,7 @@
 
     <p style="margin-top: 12px; font-size: 13px; text-align: center;">
       <a href="#privacy" onclick="document.getElementById('privacyModal').style.display='flex'; return false;" style="color: #2b7a78; text-decoration: underline;">Privacy- &amp; cookieverklaring</a>
+      <a href="#disclaimer" onclick="document.getElementById('disclaimerModal').style.display='flex'; return false;" style="color: #2b7a78; text-decoration: underline;">Disclaimer</a>
     </p>
   </footer>
 
@@ -253,12 +254,27 @@
         <p><strong>Kindvriendelijk Uit Eten België</strong> verwerkt gegevens volgens de Europese AVG/GDPR-wetgeving.</p>
         <p><strong>1. Lokale opslag:</strong> Wij plaatsen geen tracking-cookies. We gebruiken enkel de lokale opslag (<em>localStorage</em>) van je browser om restaurants sneller te laden en je vorkjes-stemmen te onthouden.</p>
         <p><strong>2. Locatiegegevens:</strong> Je locatie bij <em>"In mijn buurt"</em> wordt enkel lokaal in je browser berekend en nooit opgeslagen of verstuurd.</p>
-        <p><strong>3. Suggestieformulier:</strong> Als je vrijwillig je e-mailadres invult, gebruiken we dit uitsluitend om eventueel contact op te nemen over je tip.</p>
+                <p><strong>3. Suggestieformulier:</strong> Als je vrijwillig je e-mailadres invult, gebruiken we dit uitsluitend om eventueel contact op te nemen over je tip.</p>
       </div>
     </div>
   </div>
 
-    <!-- Modal: Tip of wijziging doorgeven -->
+  <!-- Modal: Disclaimer -->
+  <div id="disclaimerModal" class="modal-achtergrond" role="dialog" aria-modal="true" aria-labelledby="disclaimerModalTitel" onclick="if(event.target===this) this.style.display='none'">
+    <div class="modal-inhoud">
+      <button type="button" class="modal-sluiten" onclick="document.getElementById('disclaimerModal').style.display='none'" aria-label="Sluiten">&times;</button>
+      <div class="suggestie-scroll">
+        <h2 id="disclaimerModalTitel">Disclaimer</h2>
+        <p>De informatie op deze website wordt met zorg samengesteld en regelmatig bijgewerkt, maar blijft uitsluitend informatief.</p>
+        <p><strong>1. Openingsuren &amp; aanbod:</strong> Openingsuren, kindermenu's, faciliteiten en speeltoestellen kunnen door de uitbater op elk moment worden gewijzigd. Controleer bij twijfel altijd vooraf de officiële website of neem rechtstreeks contact op met de zaak.</p>
+        <p><strong>2. Veiligheid &amp; toezicht:</strong> Het gebruik van binnen- en buitenspeeltuinen gebeurt steeds onder de verantwoordelijkheid en het toezicht van de ouders of begeleiders.</p>
+        <p><strong>3. Externe links &amp; beoordelingen:</strong> Deze gids bevat verwijzingen naar externe websites en beoordelingen van bezoekers waarover wij geen controle uitoefenen. Zie je een fout? Geef dit gerust door via de knop <em>Adresje doorgeven</em>.</p>
+        <p><strong>4. Intellectuele eigendom &amp; databankrecht:</strong> De samenstelling, structuur en gegevens van deze restaurantdatabank zijn auteursrechtelijk en via het databankrecht beschermd. Het is niet toegestaan om de adresgegevens (geheel of gedeeltelijk, handmatig of geautomatiseerd via scraping) over te nemen, te kopiëren of te herpubliceren zonder voorafgaande schriftelijke toestemming.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Tip of wijziging doorgeven -->
   <div id="suggestieModal" class="modal-achtergrond" role="dialog" aria-modal="true" aria-labelledby="suggestieModalTitel">
     <div class="modal-inhoud">
       <button type="button" class="modal-sluiten" onclick="sluitSuggestieModal()" aria-label="Sluiten">&times;</button>
