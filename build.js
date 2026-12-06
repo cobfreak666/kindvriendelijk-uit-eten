@@ -219,17 +219,22 @@ function genereerRestaurantPagina(plek) {
     </article>
   </main>
 
-      <footer class="container" style="max-width: 780px; text-align: center; font-size: 13px; color: #525e58; padding-bottom: 32px;">
-    <p><strong>Kindvriendelijk Uit Eten België</strong> — Gegevens zijn informatief; controleer bij twijfel vooraf de openingsuren bij de zaak. Overname van gegevens zonder toestemming is niet toegestaan.</p>
-    <p>
-      <a href="../index.html" style="color: #2b7a78; text-decoration: underline;">Interactieve kaart</a> ·
-      <a href="../gemeenten.html" style="color: #2b7a78; text-decoration: underline;">Alle gemeenten (A–Z)</a>
-    </p>
-    <p style="font-size: 12px; margin-top: 8px;">&copy; 2026 Kindvriendelijk Uit Eten België — Alle rechten voorbehouden</p>
+        <footer class="container" style="max-width: 780px; padding-top: 0;">
+    <div class="site-footer-info">
+      <p class="footer-omschrijving">
+        <strong>Kindvriendelijk Uit Eten België</strong> — Gegevens zijn informatief; controleer bij twijfel vooraf de openingsuren bij de zaak. Overname van gegevens zonder toestemming is niet toegestaan.
+      </p>
+      <div class="footer-links">
+        <a href="../index.html">Interactieve kaart</a>
+        <a href="../gemeenten.html">Alle gemeenten (A–Z)</a>
+      </div>
+      <p class="footer-copyright">&copy; 2026 Kindvriendelijk Uit Eten België — Alle rechten voorbehouden</p>
+    </div>
   </footer>
 </body>
 </html>`;
 }
+
 
 function genereerGemeentePagina(gemeente, plekken) {
   const slug = maakSlug(gemeente);
@@ -278,18 +283,21 @@ function genereerGemeentePagina(gemeente, plekken) {
     </section>
   </main>
 
-    <footer class="container" style="max-width: 820px; text-align: center; font-size: 13px; color: #525e58; padding-bottom: 32px;">
-    <p><strong>Kindvriendelijk Uit Eten België</strong> — Gegevens zijn informatief; controleer bij twijfel vooraf de openingsuren bij de zaak. Overname van gegevens zonder toestemming is niet toegestaan.</p>
-    <p>
-      <a href="../index.html" style="color: #2b7a78; text-decoration: underline;">Interactieve kaart</a> ·
-      <a href="../gemeenten.html" style="color: #2b7a78; text-decoration: underline;">Alle gemeenten (A–Z)</a>
-    </p>
-    <p style="font-size: 12px; margin-top: 8px;">&copy; 2026 Kindvriendelijk Uit Eten België — Alle rechten voorbehouden</p>
+      <footer class="container" style="max-width: 820px; padding-top: 0;">
+    <div class="site-footer-info">
+      <p class="footer-omschrijving">
+        <strong>Kindvriendelijk Uit Eten België</strong> — Gegevens zijn informatief; controleer bij twijfel vooraf de openingsuren bij de zaak. Overname van gegevens zonder toestemming is niet toegestaan.
+      </p>
+      <div class="footer-links">
+        <a href="../index.html">Interactieve kaart</a>
+        <a href="../gemeenten.html">Alle gemeenten (A–Z)</a>
+      </div>
+      <p class="footer-copyright">&copy; 2026 Kindvriendelijk Uit Eten België — Alle rechten voorbehouden</p>
+    </div>
   </footer>
 </body>
 </html>`;
 }
-
 async function run() {
   console.log('Ophalen van restaurants uit Google Sheets...');
   const res = await fetch(SHEET_JSON_URL);
@@ -377,26 +385,29 @@ async function run() {
       </div>
     </header>
   </div>
-    <footer class="container" style="max-width: 820px; text-align: center; font-size: 13px; color: #525e58; padding-bottom: 32px;">
-    <p><strong>Kindvriendelijk Uit Eten België</strong> — Gegevens zijn informatief; controleer bij twijfel vooraf de openingsuren bij de zaak. Overname van gegevens zonder toestemming is niet toegestaan.</p>
-    <p>
-      <a href="../index.html" style="color: #2b7a78; text-decoration: underline;">Interactieve kaart</a> ·
-      <a href="../gemeenten.html" style="color: #2b7a78; text-decoration: underline;">Alle gemeenten (A–Z)</a>
-    </p>
+      <footer class="container" style="max-width: 820px; padding-top: 0;">
+    <div class="site-footer-info">
+      <p class="footer-omschrijving">
+        <strong>Kindvriendelijk Uit Eten België</strong> — Gegevens zijn informatief; controleer bij twijfel vooraf de openingsuren bij de zaak. Overname van gegevens zonder toestemming is niet toegestaan.
+      </p>
+      <div class="footer-links">
+        <a href="index.html">Interactieve kaart</a>
+      </div>
+      <p class="footer-copyright">&copy; 2026 Kindvriendelijk Uit Eten België — Alle rechten voorbehouden</p>
+    </div>
   </footer>
 </body>
 </html>`;
+
   fs.writeFileSync('gemeenten.html', overzichtHtml, 'utf8');
   sitemapUrls.push({ loc: `${SITE_URL}/gemeenten.html`, priority: '0.8', changefreq: 'weekly' });
 
-  // Zet op index.html enkel één nette link in de footer
-  const netteFooterLink = `<!-- BUILD:GEMEENTELIJST -->
-    <p style="margin-top: 10px; font-size: 13px; text-align: center;">
-      <a href="gemeenten.html" style="color: #2b7a78; text-decoration: underline;">Overzicht per gemeente (A–Z)</a>
-    </p>`;
+    // Zet op index.html enkel één nette link in de footer
+  const netteFooterLink = `<!-- BUILD:GEMEENTELIJST -->\n        <a href="gemeenten.html">Overzicht per gemeente (A–Z)</a>`;
 
-  indexHtml = indexHtml.replace(/<!-- BUILD:GEMEENTELIJST -->[\s\S]*?(?=\n\s*<p style="margin-top: 12px)/, netteFooterLink);
+  indexHtml = indexHtml.replace(/<!-- BUILD:GEMEENTELIJST -->[\s\S]*?(?=\n\s*<a href="#privacy")/, netteFooterLink);
   fs.writeFileSync('index.html', indexHtml, 'utf8');
+
 
 
   // 4. Schrijf actuele sitemap.xml en robots.txt
