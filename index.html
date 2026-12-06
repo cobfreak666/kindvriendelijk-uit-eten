@@ -94,7 +94,8 @@
             <circle cx="11" cy="11" r="8"></circle>
             <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
           </svg>
-          <input type="text" id="zoekGemeente" placeholder="Zoek op naam, gemeente of straat..." autocomplete="off">
+          <input type="text" id="zoekGemeente" placeholder="Zoek op naam, gemeente of straat..." autocomplete="off" role="combobox" aria-expanded="false" aria-controls="zoekSuggesties" aria-autocomplete="list">
+          <ul id="zoekSuggesties" class="zoek-suggesties" role="listbox"></ul>
         </div>
 
         <button type="button" class="zoek-knop" onclick="voerZoekactieUit()">
