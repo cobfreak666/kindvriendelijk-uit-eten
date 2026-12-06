@@ -92,11 +92,20 @@ function verwerkStartActies() {
   var hash = window.location.hash.replace('#', '');
   var restaurantGeopendViaLink = false;
 
-  if (hash) {
+    if (hash) {
     var gevonden = adresjes.find(function(plek) {
       return maakRestaurantSlug(plek) === hash || maakSlug(plek.naam) === hash;
     });
     if (gevonden) {
+      verplaatsKaartAutomatisch(function() {
+        kaart.setView([gevonden.lat, gevonden.lng], 14);
+      });
+      markeerKaartjeInLijst(gevonden.naam, true);
+      pinnetjesLaag.eachLayer(function(marker) {
+        if (marker.plekNaam === gevonden.naam) {
+          marker.openPopup();
+        }
+      });
       openRestaurantModal(gevonden);
       restaurantGeopendViaLink = true;
     }
