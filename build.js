@@ -370,7 +370,7 @@ async function run() {
   <link rel="stylesheet" href="layout.css">
 </head>
 <body>
-  <div class="header-wrapper">
+     <div class="header-wrapper">
     <header class="site-header" style="padding: 32px 24px 44px;">
       <div class="header-inner">
         <a href="index.html" class="header-badge" style="text-decoration:none;">← Terug naar kaart &amp; zoeken</a>
@@ -379,7 +379,14 @@ async function run() {
       </div>
     </header>
   </div>
-        <footer class="container" style="max-width: 820px; text-align: center; font-size: 12.5px; color: #6c7a73; padding-top: 8px; padding-bottom: 28px;">
+  <main class="container" style="max-width: 820px; margin-top: -24px;">
+    <section class="zoek-paneel">
+      <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px;">
+        ${gesorteerdeGemeenten.map(g => `<a href="gemeente/${maakSlug(g)}.html" style="color: #2b7a78; text-decoration: none; background: #f8faf8; border: 1px solid #e5e9e5; padding: 10px 14px; border-radius: 10px; font-weight: 600; font-size: 14px;">${escapeHtml(g)} <span style="color:#6c7a73; font-weight:400;">(${perGemeente[g].length})</span></a>`).join('\n        ')}
+      </div>
+    </section>
+  </main>
+  <footer class="container" style="max-width: 820px; text-align: center; font-size: 12.5px; color: #6c7a73; padding-top: 8px; padding-bottom: 28px;">
     <div style="border-top: 1px solid #dce3df; padding-top: 16px;">
       <p style="margin: 0 0 6px;">
         <a href="index.html" style="color: #2b7a78; font-weight: 600; text-decoration: none;">Interactieve kaart</a>
