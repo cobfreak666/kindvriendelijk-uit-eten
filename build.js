@@ -219,8 +219,8 @@ function genereerRestaurantPagina(plek) {
     </article>
   </main>
 
-  <footer class="container" style="max-width: 780px; text-align: center; font-size: 13px; color: #525e58; padding-bottom: 32px;">
-    <p><strong>Kindvriendelijk Uit Eten België</strong> — De gids voor gezinnen op zoek naar horeca met speeltuin.</p>
+    <footer class="container" style="max-width: 780px; text-align: center; font-size: 13px; color: #525e58; padding-bottom: 32px;">
+    <p><strong>Kindvriendelijk Uit Eten België</strong> — Gegevens zijn informatief; controleer bij twijfel vooraf de openingsuren bij de zaak. Overname van gegevens zonder toestemming is niet toegestaan.</p>
     <p>
       <a href="../index.html" style="color: #2b7a78; text-decoration: underline;">Interactieve kaart</a> ·
       <a href="../gemeenten.html" style="color: #2b7a78; text-decoration: underline;">Alle gemeenten (A–Z)</a>
@@ -377,15 +377,16 @@ async function run() {
       </div>
     </header>
   </div>
-  <main class="container" style="max-width: 820px; margin-top: -24px;">
-    <section class="zoek-paneel">
-      <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px;">
-        ${gesorteerdeGemeenten.map(g => `<a href="gemeente/${maakSlug(g)}.html" style="color: #2b7a78; text-decoration: none; background: #f8faf8; border: 1px solid #e5e9e5; padding: 10px 14px; border-radius: 10px; font-weight: 600; font-size: 14px;">${escapeHtml(g)} <span style="color:#6c7a73; font-weight:400;">(${perGemeente[g].length})</span></a>`).join('\n        ')}
-      </div>
-    </section>
-  </main>
+    <footer class="container" style="max-width: 820px; text-align: center; font-size: 13px; color: #525e58; padding-bottom: 32px;">
+    <p><strong>Kindvriendelijk Uit Eten België</strong> — Gegevens zijn informatief; controleer bij twijfel vooraf de openingsuren bij de zaak. Overname van gegevens zonder toestemming is niet toegestaan.</p>
+    <p>
+      <a href="../index.html" style="color: #2b7a78; text-decoration: underline;">Interactieve kaart</a> ·
+      <a href="../gemeenten.html" style="color: #2b7a78; text-decoration: underline;">Alle gemeenten (A–Z)</a>
+    </p>
+  </footer>
 </body>
 </html>`;
+}
   fs.writeFileSync('gemeenten.html', overzichtHtml, 'utf8');
   sitemapUrls.push({ loc: `${SITE_URL}/gemeenten.html`, priority: '0.8', changefreq: 'weekly' });
 
