@@ -82,12 +82,19 @@ function verwerkStartActies() {
   if (hashAlAfgehandeld) return;
   hashAlAfgehandeld = true;
 
+  var urlParams = new URLSearchParams(window.location.search);
+  var zoekQuery = urlParams.get('q');
+  if (zoekQuery) {
+    opgeslagenZoekterm = zoekQuery.toLowerCase().trim();
+    pasFiltersToe(false);
+  }
+
   var hash = window.location.hash.replace('#', '');
   var restaurantGeopendViaLink = false;
 
   if (hash) {
     var gevonden = adresjes.find(function(plek) {
-      return maakSlug(plek.naam) === hash;
+      return maakRestaurantSlug(plek) === hash || maakSlug(plek.naam) === hash;
     });
     if (gevonden) {
       openRestaurantModal(gevonden);
@@ -1438,15 +1445,23 @@ kaart.on('dragend zoomend', function() {
   pasFiltersToe(true);
 });
 
-// Maak een nette URL-slug van een restaurantnaam (bijv. "De Kom" -> "de-kom")
-function maakSlug(naam) {
-  return naam.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+// Maak een nette URL-slug van een tekst (ook met accenten zoals é, è, ë)
+function maakSlug(tekst) {
+  return String(tekst || '')
+    .toLowerCase()
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/(^-|-$)/g, '');
+}
+
+function maakRestaurantSlug(plek) {
+  return maakSlug(plek.naam) + '-' + maakSlug(plek.gemeente);
 }
 
 // Deel een specifiek restaurant via WhatsApp/deelmenu of klembord
 function deelRestaurant(plek, knop, deelSvg, vinkSvg) {
-    var basisPad = window.location.pathname.replace(/index\.html$/, '');
-  var deelUrl = window.location.origin + basisPad + 'restaurant/' + maakSlug(plek.naam) + '.html';
+  var basisPad = window.location.pathname.replace(/index\.html$/, '');
+  var deelUrl = window.location.origin + basisPad + 'restaurant/' + maakRestaurantSlug(plek) + '.html';
 
   var deelTekst = 'Kijk eens naar ' + plek.naam + ' in ' + plek.gemeente + ' (' + plek.type + '):';
 
