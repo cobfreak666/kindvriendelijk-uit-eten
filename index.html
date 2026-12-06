@@ -27,7 +27,7 @@
   <meta name="twitter:title" content="Kindvriendelijk Uit Eten België | Restaurants met Speeltuin">
   <meta name="twitter:description" content="Vind snel een brasserie of restaurant met binnen- of buitenspeeltuin, kindermenu en kinderstoelen in heel België.">
 
-  <!-- Structured Data (JSON-LD) zodat Google je kaart en doelgroep direct begrijpt -->
+    <!-- Structured Data (JSON-LD) zodat Google je kaart en zoekfunctie direct begrijpt -->
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -39,9 +39,15 @@
     "areaServed": {
       "@type": "Country",
       "name": "Belgium"
+    },
+    "potentialAction": {
+      "@type": "SearchAction",
+      "target": "https://jouwdomein.be{search_term_string}",
+      "query-input": "required name=search_term_string"
     }
   }
   </script>
+
   <!-- BUILD:ITEMLIST -->
 
   <link rel="preconnect" href="https://google.com" crossorigin>
