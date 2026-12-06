@@ -13,6 +13,10 @@ function maakSlug(tekst) {
     .replace(/(^-|-$)/g, '');
 }
 
+function maakRestaurantSlug(plek) {
+  return `${maakSlug(plek.naam)}-${maakSlug(plek.gemeente)}`;
+}
+
 function escapeHtml(tekst) {
   if (tekst === null || tekst === undefined) return '';
   return String(tekst)
@@ -103,7 +107,7 @@ function formatteerOpeningsurenHtml(ruweUren, status) {
 }
 
 function genereerRestaurantPagina(plek) {
-  const slug = maakSlug(plek.naam);
+  const slug = maakRestaurantSlug(plek);
   const gemeenteSlug = maakSlug(plek.gemeente);
   const paginaUrl = `${SITE_URL}/restaurant/${slug}.html`;
   const mapsUrl = veiligeUrl(plek.googleMaps) ||
@@ -223,7 +227,7 @@ function genereerGemeentePagina(gemeente, plekken) {
   const paginaUrl = `${SITE_URL}/gemeente/${slug}.html`;
 
   const kaartjesHtml = plekken.map(p => {
-    const rSlug = maakSlug(p.naam);
+    const rSlug = maakRestaurantSlug(p);
     return `
       <div class="restaurant-kaart" style="margin-bottom:12px;">
         <div class="kaart-titel-rij">
@@ -283,9 +287,9 @@ async function run() {
     { loc: `${SITE_URL}/`, priority: '1.0', changefreq: 'daily' }
   ];
 
-  // 1. Bouw pagina per restaurant
+    // 1. Bouw pagina per restaurant
   adresjes.forEach(plek => {
-    const slug = maakSlug(plek.naam);
+    const slug = maakRestaurantSlug(plek);
     fs.writeFileSync(path.join('restaurant', `${slug}.html`), genereerRestaurantPagina(plek), 'utf8');
     sitemapUrls.push({ loc: `${SITE_URL}/restaurant/${slug}.html`, priority: '0.8', changefreq: 'weekly' });
 
@@ -318,19 +322,20 @@ async function run() {
         '@type': 'Restaurant',
         name: p.naam,
         description: p.info,
-        address: {
+                address: {
           '@type': 'PostalAddress',
           addressLocality: p.gemeente,
           streetAddress: p.adres || '',
           addressCountry: 'BE'
         },
-        url: `${SITE_URL}/restaurant/${maakSlug(p.naam)}.html`
+        url: `${SITE_URL}/restaurant/${maakRestaurantSlug(p)}.html`
       }
     }))
   };
 
-  const itemListScript = `<script type="application/ld+json">\n${JSON.stringify(itemListJson)}\n</script>`;
+  const itemListScript = `<!-- BUILD:ITEMLIST -->\n<script type="application/ld+json">\n${JSON.stringify(itemListJson)}\n</script>`;
   indexHtml = indexHtml.replace(/<!-- BUILD:ITEMLIST -->[\s\S]*?(?=\n\s*<link|\n\s*<\/head>)/, `${itemListScript}\n`);
+
 
     // 3b. Maak één overzichtelijke A-Z overzichtspagina (gemeenten.html)
   const overzichtHtml = `<!DOCTYPE html>
