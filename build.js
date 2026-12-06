@@ -219,16 +219,13 @@ function genereerRestaurantPagina(plek) {
     </article>
   </main>
 
-        <footer class="container" style="max-width: 780px; padding-top: 0;">
-    <div class="site-footer-info">
-      <p class="footer-omschrijving">
-        <strong>Kindvriendelijk Uit Eten België</strong> — Gegevens zijn informatief; controleer bij twijfel vooraf de openingsuren bij de zaak. Overname van gegevens zonder toestemming is niet toegestaan.
+          <footer class="container" style="max-width: 780px; text-align: center; font-size: 12.5px; color: #6c7a73; padding-top: 8px; padding-bottom: 28px;">
+    <div style="border-top: 1px solid #dce3df; padding-top: 16px;">
+      <p style="margin: 0 0 6px;">
+        <a href="../index.html" style="color: #2b7a78; font-weight: 600; text-decoration: none;">Interactieve kaart</a> ·
+        <a href="../gemeenten.html" style="color: #2b7a78; font-weight: 600; text-decoration: none;">Alle gemeenten (A–Z)</a>
       </p>
-      <div class="footer-links">
-        <a href="../index.html">Interactieve kaart</a>
-        <a href="../gemeenten.html">Alle gemeenten (A–Z)</a>
-      </div>
-      <p class="footer-copyright">&copy; 2026 Kindvriendelijk Uit Eten België — Alle rechten voorbehouden</p>
+      <p style="margin: 0;">&copy; 2026 Kindvriendelijk Uit Eten België — Alle rechten voorbehouden</p>
     </div>
   </footer>
 </body>
@@ -283,16 +280,13 @@ function genereerGemeentePagina(gemeente, plekken) {
     </section>
   </main>
 
-      <footer class="container" style="max-width: 820px; padding-top: 0;">
-    <div class="site-footer-info">
-      <p class="footer-omschrijving">
-        <strong>Kindvriendelijk Uit Eten België</strong> — Gegevens zijn informatief; controleer bij twijfel vooraf de openingsuren bij de zaak. Overname van gegevens zonder toestemming is niet toegestaan.
+        <footer class="container" style="max-width: 820px; text-align: center; font-size: 12.5px; color: #6c7a73; padding-top: 8px; padding-bottom: 28px;">
+    <div style="border-top: 1px solid #dce3df; padding-top: 16px;">
+      <p style="margin: 0 0 6px;">
+        <a href="../index.html" style="color: #2b7a78; font-weight: 600; text-decoration: none;">Interactieve kaart</a> ·
+        <a href="../gemeenten.html" style="color: #2b7a78; font-weight: 600; text-decoration: none;">Alle gemeenten (A–Z)</a>
       </p>
-      <div class="footer-links">
-        <a href="../index.html">Interactieve kaart</a>
-        <a href="../gemeenten.html">Alle gemeenten (A–Z)</a>
-      </div>
-      <p class="footer-copyright">&copy; 2026 Kindvriendelijk Uit Eten België — Alle rechten voorbehouden</p>
+      <p style="margin: 0;">&copy; 2026 Kindvriendelijk Uit Eten België — Alle rechten voorbehouden</p>
     </div>
   </footer>
 </body>
@@ -385,15 +379,12 @@ async function run() {
       </div>
     </header>
   </div>
-      <footer class="container" style="max-width: 820px; padding-top: 0;">
-    <div class="site-footer-info">
-      <p class="footer-omschrijving">
-        <strong>Kindvriendelijk Uit Eten België</strong> — Gegevens zijn informatief; controleer bij twijfel vooraf de openingsuren bij de zaak. Overname van gegevens zonder toestemming is niet toegestaan.
+        <footer class="container" style="max-width: 820px; text-align: center; font-size: 12.5px; color: #6c7a73; padding-top: 8px; padding-bottom: 28px;">
+    <div style="border-top: 1px solid #dce3df; padding-top: 16px;">
+      <p style="margin: 0 0 6px;">
+        <a href="index.html" style="color: #2b7a78; font-weight: 600; text-decoration: none;">Interactieve kaart</a>
       </p>
-      <div class="footer-links">
-        <a href="index.html">Interactieve kaart</a>
-      </div>
-      <p class="footer-copyright">&copy; 2026 Kindvriendelijk Uit Eten België — Alle rechten voorbehouden</p>
+      <p style="margin: 0;">&copy; 2026 Kindvriendelijk Uit Eten België — Alle rechten voorbehouden</p>
     </div>
   </footer>
 </body>
