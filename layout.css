@@ -625,7 +625,7 @@ main.container {
 .speel-pill {
   display: inline-block;
   background: #eaf4f1;
-  color: #2b7a78;
+  color: #1c5553;
   font-size: 11.5px;
   font-weight: bold;
   padding: 3px 9px;
@@ -687,7 +687,7 @@ main.container {
 }
 
 .restaurant-kaart .kaart-adres {
-  color: #6c7a73;
+  color: #525e58;
   font-size: 12.5px;
   margin-bottom: 6px;
 }
@@ -1463,3 +1463,14 @@ grid-template-columns: 1fr;
 }
 
 }
+/* Duidelijke focus-ring bij toetsenbordnavigatie (Tab) */
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+.restaurant-kaart:focus-visible {
+  outline: 3px solid #2b7a78;
+  outline-offset: 2px;
+}
+
