@@ -213,7 +213,7 @@ function updateActieveZoekTags() {
   if (opgeslagenZoekterm !== '') {
     var tag = document.createElement('span');
     tag.className = 'zoek-tag';
-    tag.innerHTML = 'Zoekterm: "' + opgeslagenZoekterm + '" ';
+    tag.textContent = 'Zoekterm: "' + opgeslagenZoekterm + '" ';
 
     var wisKnop = document.createElement('button');
     wisKnop.type = 'button';
@@ -1007,7 +1007,7 @@ function openRestaurantModal(plek) {
   speelBadge.className = 'badge-speel';
   speelBadge.textContent = '🌳 ' + plek.type;
 
-    var mapsUrl = plek.googleMaps ||
+    var mapsUrl = veiligeUrl(plek.googleMaps) ||
     'https://www.google.com/maps/search/' + '?api=1&query=' +
     encodeURIComponent(plek.naam + ' ' + plek.gemeente);
 
