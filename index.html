@@ -210,12 +210,13 @@
   </main>
 
 
-  <div id="restaurantModal" class="modal-achtergrond" role="dialog" aria-modal="true">
+    <div id="restaurantModal" class="modal-achtergrond" role="dialog" aria-modal="true" aria-label="Restaurantdetails">
     <div class="modal-inhoud">
       <button type="button" class="modal-sluiten" id="modalSluitKnop" aria-label="Sluiten" onclick="sluitRestaurantModal()">&times;</button>
       <div id="restaurantDetails"></div>
     </div>
   </div>
+
 
   <!-- Suggestiebalk & SEO-uitleg onderaan de pagina -->
   <footer class="container">
@@ -257,13 +258,13 @@
     </div>
   </div>
 
-  <!-- Modal: Tip of wijziging doorgeven -->
-  <div id="suggestieModal" class="modal-achtergrond" role="dialog" aria-modal="true">
+    <!-- Modal: Tip of wijziging doorgeven -->
+  <div id="suggestieModal" class="modal-achtergrond" role="dialog" aria-modal="true" aria-labelledby="suggestieModalTitel">
     <div class="modal-inhoud">
       <button type="button" class="modal-sluiten" onclick="sluitSuggestieModal()" aria-label="Sluiten">&times;</button>
 
       <div class="suggestie-scroll">
-        <h2>Tip of wijziging doorgeven</h2>
+        <h2 id="suggestieModalTitel">Tip of wijziging doorgeven</h2>
         <p>Help andere ouders door een leuk plekje in België toe te voegen.</p>
         <form id="suggestieForm" onsubmit="verstuurSuggestie(event)">
           <input type="checkbox" name="botcheck" style="display:none;" tabindex="-1" autocomplete="off">
