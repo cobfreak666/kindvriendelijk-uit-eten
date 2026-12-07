@@ -183,7 +183,6 @@ var kleinePinSvg = '<svg class="tekst-pin-icoon" width="13" height="13" viewBox=
   '<path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 0 1 0-5 2.5 2.5 0 0 1 0 5z"/>' +
   '</svg>';
 var iconen = {
-  boom: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px; margin-right:4px;" aria-hidden="true"><path d="M12 22v-7"/><path d="M17 15a5 5 0 0 0-10 0h10z"/><path d="M16 10a4 4 0 0 0-8 0h8z"/></svg>',
   bestek: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px; margin-right:4px;" aria-hidden="true"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>',
   stoel: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px; margin-right:4px;" aria-hidden="true"><path d="M6 19v-8a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8"/><path d="M6 14h12"/><path d="M8 9V4h8v5"/></svg>',
   baby: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px; margin-right:4px;" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M6 20v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/></svg>',
@@ -806,7 +805,7 @@ function toonPinnetjes(resultaten) {
         '<span class="popup-gemeente">' + kleinePinSvg + '<span>' + escapeHtml(plek.gemeente) + '</span>' + afstandHtml + '</span>' +
         '<h3>' + escapeHtml(plek.naam) + vorkjesPopupHtml + '</h3>' +
         '<div style="display:flex; flex-wrap:wrap; gap:5px; align-items:center;">' +
-          '<span class="popup-speel-badge">' + iconen.boom + escapeHtml(plek.type) + '</span>' +
+          '<span class="popup-speel-badge">' + escapeHtml(plek.type) + '</span>' +
           statusHtml +
         '</div>' +
       '</div>' +
@@ -1066,7 +1065,6 @@ function openRestaurantModal(plek) {
 
   var speelBadge = document.createElement('span');
   speelBadge.className = 'badge-speel';
-  speelBadge.innerHTML = iconen.boom + escapeHtml(plek.type);
 
   var mapsUrl = veiligeUrl(plek.googleMaps) ||
     'https://google.com' + '?api=1&query=' +
