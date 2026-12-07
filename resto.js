@@ -182,6 +182,14 @@ async function laadRestaurantsUitSheet() {
 var kleinePinSvg = '<svg class="tekst-pin-icoon" width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">' +
   '<path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 0 1 0-5 2.5 2.5 0 0 1 0 5z"/>' +
   '</svg>';
+var iconen = {
+  boom: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px; margin-right:4px;" aria-hidden="true"><path d="M12 22v-7"/><path d="M17 15a5 5 0 0 0-10 0h10z"/><path d="M16 10a4 4 0 0 0-8 0h8z"/></svg>',
+  bestek: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px; margin-right:4px;" aria-hidden="true"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>',
+  stoel: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px; margin-right:4px;" aria-hidden="true"><path d="M6 19v-8a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8"/><path d="M6 14h12"/><path d="M8 9V4h8v5"/></svg>',
+  baby: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px; margin-right:4px;" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M6 20v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/></svg>',
+  auto: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px; margin-right:4px;" aria-hidden="true"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/></svg>',
+  ster: '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" style="vertical-align:-2px; margin-right:4px;" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>'
+};
 
 function locatieTekst(plek) {
   return kleinePinSvg + '<span>' + escapeHtml(plek.adres || plek.gemeente) + '</span>';
@@ -191,9 +199,9 @@ function locatieTekst(plek) {
 
 function maakVoorzieningenBadgesHtml(plek) {
   var html = '';
-  if (plek.kindermenu === true) html += '<span class="popup-mini-badge">🍽️ Kindermenu</span>';
-  if (plek.kinderstoelen === true) html += '<span class="popup-mini-badge">🪑 Kinderstoel</span>';
-  if (plek.verschoontafel === true) html += '<span class="popup-mini-badge">👶 Verschoontafel</span>';
+  if (plek.kindermenu === true) html += '<span class="popup-mini-badge">' + iconen.bestek + 'Kindermenu</span>';
+  if (plek.kinderstoelen === true) html += '<span class="popup-mini-badge">' + iconen.stoel + 'Kinderstoel</span>';
+  if (plek.verschoontafel === true) html += '<span class="popup-mini-badge">' + iconen.baby + 'Verschoontafel</span>';
   return html;
 }
 
@@ -351,9 +359,12 @@ function haalOpenStatus(openingsurenTekst) {
     isActiefOpDag(huidigeDagIndex, huidigeMinuten) ||
     isActiefOpDag(gisterenDagIndex, huidigeMinuten + 24 * 60);
 
+  var stipKleur = nuOpen ? '#1e8e54' : '#c93b3b';
+  var stipHtml = '<span style="display:inline-block; width:8px; height:8px; border-radius:50%; background:' + stipKleur + '; margin-right:5px; vertical-align:middle;"></span>';
+
   return {
     open: nuOpen,
-    tekst: nuOpen ? '🟢 Nu open' : '🔴 Gesloten'
+    tekst: stipHtml + (nuOpen ? 'Nu open' : 'Gesloten')
   };
 }
 
@@ -661,14 +672,14 @@ function toonLijst(resultaten) {
 
     var speelSpan = document.createElement('span');
     speelSpan.className = 'speel-pill';
-    speelSpan.textContent = '🌳 ' + plek.type;
+    speelSpan.innerHTML = iconen.boom + escapeHtml(plek.type);
     metaRij.appendChild(speelSpan);
 
     if (gebruikerLocatie && plek.afstand !== undefined) {
       var afstandSpan = document.createElement('span');
       afstandSpan.className = 'afstand-badge';
       afstandSpan.style.marginLeft = '0';
-      afstandSpan.textContent = '🚗 ' + plek.afstand.toFixed(1).replace('.', ',') + ' km';
+      afstandSpan.innerHTML = iconen.auto + plek.afstand.toFixed(1).replace('.', ',') + ' km';
       metaRij.appendChild(afstandSpan);
     }
 
@@ -784,18 +795,18 @@ function toonPinnetjes(resultaten) {
 
     var afstandHtml = '';
     if (gebruikerLocatie && plek.afstand !== undefined) {
-      afstandHtml = ' <span class="afstand-badge">🚗 ' + plek.afstand.toFixed(1).replace('.', ',') + ' km</span>';
+      afstandHtml = ' <span class="afstand-badge">' + iconen.auto + plek.afstand.toFixed(1).replace('.', ',') + ' km</span>';
     }
 
     var popupInhoud = document.createElement('div');
     popupInhoud.className = 'kaart-popup';
 
-            popupInhoud.innerHTML =
+    popupInhoud.innerHTML =
       '<div class="popup-top">' +
         '<span class="popup-gemeente">' + kleinePinSvg + '<span>' + escapeHtml(plek.gemeente) + '</span>' + afstandHtml + '</span>' +
         '<h3>' + escapeHtml(plek.naam) + vorkjesPopupHtml + '</h3>' +
         '<div style="display:flex; flex-wrap:wrap; gap:5px; align-items:center;">' +
-          '<span class="popup-speel-badge">🌳 ' + escapeHtml(plek.type) + '</span>' +
+          '<span class="popup-speel-badge">' + iconen.boom + escapeHtml(plek.type) + '</span>' +
           statusHtml +
         '</div>' +
       '</div>' +
@@ -1055,34 +1066,33 @@ function openRestaurantModal(plek) {
 
   var speelBadge = document.createElement('span');
   speelBadge.className = 'badge-speel';
-  speelBadge.textContent = '🌳 ' + plek.type;
+  speelBadge.innerHTML = iconen.boom + escapeHtml(plek.type);
 
-    var mapsUrl = veiligeUrl(plek.googleMaps) ||
-    'https://www.google.com/maps/search/' + '?api=1&query=' +
+  var mapsUrl = veiligeUrl(plek.googleMaps) ||
+    'https://google.com' + '?api=1&query=' +
     encodeURIComponent(plek.naam + ' ' + plek.gemeente);
-
 
   var reviewBadge = document.createElement('a');
   reviewBadge.className = 'badge-reviews';
   reviewBadge.href = mapsUrl;
   reviewBadge.target = '_blank';
   reviewBadge.rel = 'noopener noreferrer';
-  reviewBadge.textContent = '⭐ Google-beoordelingen ↗';
+  reviewBadge.innerHTML = iconen.ster + 'Google-beoordelingen ↗';
 
   badges.appendChild(speelBadge);
 
-    var openStatus = haalOpenStatus(plek.openingsuren);
+  var openStatus = haalOpenStatus(plek.openingsuren);
   if (openStatus) {
     var statusBadge = document.createElement('span');
     statusBadge.className = 'status-badge ' + (openStatus.open ? 'open' : 'gesloten');
-    statusBadge.textContent = openStatus.tekst;
+    statusBadge.innerHTML = openStatus.tekst;
     badges.appendChild(statusBadge);
   }
 
   if (gebruikerLocatie && plek.afstand !== undefined) {
     var afstandBadge = document.createElement('span');
     afstandBadge.className = 'badge-speel';
-    afstandBadge.textContent = '🚗 ' + plek.afstand.toFixed(1).replace('.', ',') + ' km van jou';
+    afstandBadge.innerHTML = iconen.auto + plek.afstand.toFixed(1).replace('.', ',') + ' km van jou';
     badges.appendChild(afstandBadge);
   }
   badges.appendChild(reviewBadge);
@@ -1121,13 +1131,13 @@ function openRestaurantModal(plek) {
     tegel.className = 'voorziening-tegel' + (waarde === true ? ' aanwezig' : '');
 
     var status = waarde === true ? 'Aanwezig' : (waarde === false ? 'Niet aanwezig' : 'Onbekend');
-    tegel.innerHTML = '<span style="font-size:20px;">' + icoon + '</span><strong>' + naam + '</strong><span>' + status + '</span>';
+    tegel.innerHTML = '<span style="color:#2b7a78; display:inline-block; margin-bottom:2px;">' + icoon + '</span><strong>' + naam + '</strong><span>' + status + '</span>';
     return tegel;
   }
 
-  grid.appendChild(maakTegel('🍽️', 'Kindermenu', plek.kindermenu));
-  grid.appendChild(maakTegel('🪑', 'Kinderstoelen', plek.kinderstoelen));
-  grid.appendChild(maakTegel('👶', 'Verschoontafel', plek.verschoontafel));
+  grid.appendChild(maakTegel(iconen.bestek.replace(/13/g, '22').replace('margin-right:4px;', ''), 'Kindermenu', plek.kindermenu));
+  grid.appendChild(maakTegel(iconen.stoel.replace(/13/g, '22').replace('margin-right:4px;', ''), 'Kinderstoelen', plek.kinderstoelen));
+  grid.appendChild(maakTegel(iconen.baby.replace(/13/g, '22').replace('margin-right:4px;', ''), 'Verschoontafel', plek.verschoontafel));
 
 
   voorzSectie.appendChild(voorzTitel);
