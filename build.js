@@ -66,7 +66,8 @@ function naar24Uur(tijdTekst) {
 
 function formatteerOpeningsurenHtml(ruweUren, status) {
   if (status === 'CLOSED_TEMPORARILY') {
-    return '<p style="color:#b45309; background:#fef3c7; padding:10px 14px; border-radius:10px; font-weight:600; font-size:14px;">⚠️ Deze zaak is volgens Google momenteel tijdelijk gesloten.</p>';
+    const waarschuwingSvg = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px; margin-right:6px;" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>';
+    return `<p style="color:#b45309; background:#fef3c7; padding:10px 14px; border-radius:10px; font-weight:600; font-size:14px;">${waarschuwingSvg}Deze zaak is volgens Google momenteel tijdelijk gesloten.</p>`;
   }
   if (!ruweUren) return '';
 
@@ -236,6 +237,8 @@ function genereerRestaurantPagina(plek) {
 function genereerGemeentePagina(gemeente, plekken) {
   const slug = maakSlug(gemeente);
   const paginaUrl = `${SITE_URL}/gemeente/${slug}.html`;
+  const boomSvg = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px; margin-right:4px;" aria-hidden="true"><path d="M12 22v-7"/><path d="M17 15a5 5 0 0 0-10 0h10z"/><path d="M16 10a4 4 0 0 0-8 0h8z"/></svg>';
+  const pinSvg = '<svg class="tekst-pin-icoon" width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 0 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg>';
 
   const kaartjesHtml = plekken.map(p => {
     const rSlug = maakRestaurantSlug(p);
@@ -243,9 +246,9 @@ function genereerGemeentePagina(gemeente, plekken) {
       <div class="restaurant-kaart" style="margin-bottom:12px;">
         <div class="kaart-titel-rij">
           <h3><a href="../restaurant/${rSlug}.html" style="color:#2b7a78; text-decoration:none;">${escapeHtml(p.naam)}</a></h3>
-          <span class="speel-pill">🌳 ${escapeHtml(p.type)}</span>
+          <span class="speel-pill">${boomSvg}${escapeHtml(p.type)}</span>
         </div>
-        <p class="kaart-adres">📍 ${escapeHtml(p.adres || p.gemeente)}</p>
+        <p class="kaart-adres">${pinSvg}<span>${escapeHtml(p.adres || p.gemeente)}</span></p>
         <p>${escapeHtml(p.info)}</p>
         <a href="../restaurant/${rSlug}.html" class="lijst-meer-knop" style="text-decoration:none;">Bekijk alle details &amp; openingsuren →</a>
       </div>`;
