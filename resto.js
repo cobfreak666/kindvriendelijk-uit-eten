@@ -1063,8 +1063,9 @@ function openRestaurantModal(plek) {
   var badges = document.createElement('div');
   badges.className = 'modal-badges';
 
-  var speelBadge = document.createElement('span');
+  vvar speelBadge = document.createElement('span');
   speelBadge.className = 'badge-speel';
+  speelBadge.textContent = plek.type;
 
   var mapsUrl = veiligeUrl(plek.googleMaps) ||
     'https://google.com' + '?api=1&query=' +
