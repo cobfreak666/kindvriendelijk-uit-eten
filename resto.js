@@ -42,7 +42,20 @@ var speeltuinIcoon = L.divIcon({
 });
 
 
-var pinnetjesLaag = L.layerGroup().addTo(kaart);
+var pinnetjesLaag = L.markerClusterGroup({
+  showCoverageOnHover: false,
+  maxClusterRadius: 45,
+  spiderfyOnMaxZoom: true,
+  iconCreateFunction: function(cluster) {
+    var aantal = cluster.getChildCount();
+    return L.divIcon({
+      html: '<div><span>' + aantal + '</span></div>',
+      className: 'eigen-cluster',
+      iconSize: L.point(38, 38)
+    });
+  }
+}).addTo(kaart);
+
 var gebruikerLaag = L.layerGroup().addTo(kaart);
 
 var gekozenSpeelFilter = 'alles';
@@ -710,7 +723,7 @@ function toonLijst(resultaten) {
       });
     });
 
-            // Klikken op het kaartje: op mobiel direct het detailvenster, op desktop naar het pinnetje op de kaart
+            // Klikken op het kaartje: op mobiel direct het detailvenster, op desktop naar het pinnetje (en cluster openen)
     kaartje.addEventListener('click', function() {
       markeerKaartjeInLijst(plek.naam, false);
 
@@ -719,16 +732,17 @@ function toonLijst(resultaten) {
         return;
       }
 
-      verplaatsKaartAutomatisch(function() {
-        kaart.panTo([plek.lat, plek.lng]); // Verschuift rustig naar het pinnetje zonder in te zoomen
-      });
-
       pinnetjesLaag.eachLayer(function(marker) {
         if (marker.plekNaam === plek.naam) {
-          marker.openPopup();
+          verplaatsKaartAutomatisch(function() {
+            pinnetjesLaag.zoomToShowLayer(marker, function() {
+              marker.openPopup();
+            });
+          });
         }
       });
     });
+
 
 
 
