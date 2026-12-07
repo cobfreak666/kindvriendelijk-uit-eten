@@ -672,7 +672,7 @@ function toonLijst(resultaten) {
 
     var speelSpan = document.createElement('span');
     speelSpan.className = 'speel-pill';
-    speelSpan.innerHTML = iconen.boom + escapeHtml(plek.type);
+    speelSpan.textContent = plek.type;
     metaRij.appendChild(speelSpan);
 
     if (gebruikerLocatie && plek.afstand !== undefined) {
