@@ -246,7 +246,7 @@ function genereerGemeentePagina(gemeente, plekken) {
       <div class="restaurant-kaart" style="margin-bottom:12px;">
         <div class="kaart-titel-rij">
           <h3><a href="../restaurant/${rSlug}.html" style="color:#2b7a78; text-decoration:none;">${escapeHtml(p.naam)}</a></h3>
-          <span class="speel-pill">${boomSvg}${escapeHtml(p.type)}</span>
+          <span class="speel-pill">${escapeHtml(p.type)}</span>
         </div>
         <p class="kaart-adres">${pinSvg}<span>${escapeHtml(p.adres || p.gemeente)}</span></p>
         <p>${escapeHtml(p.info)}</p>
