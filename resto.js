@@ -1063,7 +1063,7 @@ function openRestaurantModal(plek) {
   var badges = document.createElement('div');
   badges.className = 'modal-badges';
 
-  vvar speelBadge = document.createElement('span');
+  var speelBadge = document.createElement('span');
   speelBadge.className = 'badge-speel';
   speelBadge.textContent = plek.type;
 
