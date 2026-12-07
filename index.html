@@ -80,9 +80,18 @@
         <p>Ontdek de leukste restaurants, brasserieën en cafés met binnen- of buitenspeeltuin waar jij rustig tafelt en je kinderen veilig spelen.</p>
         
         <div class="header-highlights">
-          <span>🌳 Binnen- &amp; buitenspeeltuinen</span>
-          <span>🍽️ Kindermenu &amp; faciliteiten</span>
-          <span>🟢 Actuele openingsuren</span>
+          <span>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px; margin-right:5px;" aria-hidden="true"><path d="M12 22v-7"/><path d="M17 15a5 5 0 0 0-10 0h10z"/><path d="M16 10a4 4 0 0 0-8 0h8z"/><path d="M15 5a3 3 0 0 0-6 0h6z"/></svg>
+            Binnen- &amp; buitenspeeltuinen
+          </span>
+          <span>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px; margin-right:5px;" aria-hidden="true"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>
+            Kindermenu &amp; faciliteiten
+          </span>
+          <span>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px; margin-right:5px;" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            Actuele openingsuren
+          </span>
         </div>
       </div>
     </header>
@@ -174,17 +183,31 @@
           <h3>Speelmogelijkheden</h3>
           <div class="filter-groep">
             <button type="button" class="filter-knop actief" onclick="wijzigSpeelFilter('alles', this)">Alles</button>
-            <button type="button" class="filter-knop" onclick="wijzigSpeelFilter('buiten', this)">🌳 Buiten</button>
-            <button type="button" class="filter-knop" onclick="wijzigSpeelFilter('binnen', this)">🧸 Binnen</button>
-            <button type="button" class="filter-knop" onclick="wijzigSpeelFilter('beide', this)">🏡 Binnen &amp; buiten</button>
+            <button type="button" class="filter-knop" onclick="wijzigSpeelFilter('buiten', this)">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px; margin-right:4px;" aria-hidden="true"><path d="M12 22v-7"/><path d="M17 15a5 5 0 0 0-10 0h10z"/><path d="M16 10a4 4 0 0 0-8 0h8z"/></svg>Buiten
+            </button>
+            <button type="button" class="filter-knop" onclick="wijzigSpeelFilter('binnen', this)">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px; margin-right:4px;" aria-hidden="true"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>Binnen
+            </button>
+            <button type="button" class="filter-knop" onclick="wijzigSpeelFilter('beide', this)">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px; margin-right:4px;" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/></svg>Binnen &amp; buiten
+            </button>
           </div>
 
           <h3>Kindvriendelijke voorzieningen</h3>
           <div class="voorzieningen">
-            <label><input type="checkbox" id="kindermenu" onchange="pasFiltersToe()"> 🍽️ Kindermenu</label>
-            <label><input type="checkbox" id="kinderstoelen" onchange="pasFiltersToe()"> 🪑 Kinderstoelen</label>
-            <label><input type="checkbox" id="verschoontafel" onchange="pasFiltersToe()"> 👶 Verschoontafel</label>
-            <label class="nu-open-filter"><input type="checkbox" id="nuOpen" onchange="pasFiltersToe(true)"> 🟢 Nu geopend</label>
+            <label><input type="checkbox" id="kindermenu" onchange="pasFiltersToe()">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px; margin:0 4px;" aria-hidden="true"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>Kindermenu
+            </label>
+            <label><input type="checkbox" id="kinderstoelen" onchange="pasFiltersToe()">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px; margin:0 4px;" aria-hidden="true"><path d="M6 19v-8a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8"/><path d="M6 14h12"/><path d="M8 9V4h8v5"/></svg>Kinderstoelen
+            </label>
+            <label><input type="checkbox" id="verschoontafel" onchange="pasFiltersToe()">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px; margin:0 4px;" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M6 20v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/></svg>Verschoontafel
+            </label>
+            <label class="nu-open-filter"><input type="checkbox" id="nuOpen" onchange="pasFiltersToe(true)">
+              <span class="status-stip open" style="display:inline-block; width:8px; height:8px; border-radius:50%; background:#1e8e54; margin:0 4px 0 3px;"></span>Nu geopend
+            </label>
           </div>
 
           <button type="button" class="reset-knop" onclick="resetFilters()">Filters wissen</button>
@@ -301,10 +324,10 @@
           <div class="form-groep">
             <label for="sugSpeel">Speelmogelijkheid</label>
             <select id="sugSpeel">
-              <option value="Buitenspeeltuin">🌳 Buitenspeeltuin</option>
-              <option value="Binnenspeeltuin">🧸 Binnenspeeltuin</option>
-              <option value="Binnen- & buitenspeeltuin">🏡 Binnen- &amp; buitenspeeltuin</option>
-              <option value="Wijziging bestaande locatie">✏️ Wijziging bestaande locatie</option>
+              <option value="Buitenspeeltuin">Buitenspeeltuin</option>
+              <option value="Binnenspeeltuin">Binnenspeeltuin</option>
+              <option value="Binnen- & buitenspeeltuin">Binnen- &amp; buitenspeeltuin</option>
+              <option value="Wijziging bestaande locatie">Wijziging bestaande locatie</option>
             </select>
           </div>
           <div class="form-groep">
@@ -325,7 +348,9 @@
   <div id="vakantieModal" class="modal-achtergrond" role="dialog" aria-modal="true">
     <div class="modal-inhoud vakantie-modal-inhoud">
       <button type="button" class="modal-sluiten" onclick="sluitVakantieModal()" aria-label="Sluiten">&times;</button>
-      <div class="vakantie-modal-icoon">📅</div>
+      <div class="vakantie-modal-icoon" style="color:#2b7a78;">
+        <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      </div>
       <h2 id="vakantieModalTitel">Let op: afwijkende openingsuren</h2>
       <p id="vakantieModalTekst"></p>
       <p class="vakantie-modal-sub">Tip: controleer bij twijfel even de website of bel vooraf naar de zaak.</p>
