@@ -1412,6 +1412,47 @@ font-family: Arial, sans-serif;
 font-size: 14px;
 }
 /* =====================================
+   OPENINGSUREN TABEL (RESTAURANTPAGINA)
+   ===================================== */
+.uren-tabel {
+  width: 100%;
+  border-collapse: collapse;
+  background: #f8faf8;
+  border: 1px solid #e5e9e5;
+  border-radius: 12px;
+  overflow: hidden;
+  font-size: 13.5px;
+  margin-top: 8px;
+}
+
+.uren-tabel tr {
+  border-bottom: 1px solid #eef2ef;
+}
+
+.uren-tabel tr:last-child {
+  border-bottom: none;
+}
+
+.uren-tabel td {
+  padding: 9px 14px;
+  color: #303d38;
+}
+
+.uren-tabel .dag-naam {
+  font-weight: 700;
+  width: 35%;
+}
+
+.uren-tabel td:last-child {
+  text-align: right;
+}
+
+.uren-tabel .gesloten-tekst {
+  color: #b83a3a;
+  font-weight: 700;
+}
+
+/* =====================================
 9. MOBIELE WEERGAVE (RESPONSIVE)
 ===================================== */
 @media (max-width: 850px) {
