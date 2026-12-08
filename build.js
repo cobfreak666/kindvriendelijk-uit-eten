@@ -64,50 +64,7 @@ function naar24Uur(tijdTekst) {
   );
 }
 
-function formatteerOpeningsurenHtml(ruweUren, status) {
-  if (status === 'CLOSED_TEMPORARILY') {
-    const waarschuwingSvg = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px; margin-right:6px;" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>';
-    return `<p style="color:#b45309; background:#fef3c7; padding:10px 14px; border-radius:10px; font-weight:600; font-size:14px;">${waarschuwingSvg}Deze zaak is volgens Google momenteel tijdelijk gesloten.</p>`;
-  }
-  if (!ruweUren) return '';
-
-  let lijst = [];
-  if (Array.isArray(ruweUren)) {
-    lijst = ruweUren;
-  } else {
-    try {
-      const geparsed = JSON.parse(ruweUren);
-      if (Array.isArray(geparsed)) lijst = geparsed;
-    } catch (e) {
-      lijst = String(ruweUren).replace(/[\[\]"]/g, '').split(',');
-    }
-  }
-
-  const dagenVertaling = {
-    Monday: 'Maandag', Tuesday: 'Dinsdag', Wednesday: 'Woensdag',
-    Thursday: 'Donderdag', Friday: 'Vrijdag', Saturday: 'Zaterdag', Sunday: 'Zondag'
-  };
-
-  const rijen = lijst.map(regel => {
-    const delen = String(regel).trim().split(': ');
-    if (delen.length < 2) return '';
-    const dagNl = dagenVertaling[delen[0].trim()] || delen[0].trim();
-    let urenNl = delen.slice(1).join(': ').trim()
-      .replace(/Closed/gi, 'Gesloten')
-      .replace(/Open 24 hours/gi, '24 uur geopend');
-    urenNl = naar24Uur(urenNl);
-    const isGesloten = /gesloten/i.test(urenNl);
-    return `<tr>
-      <td class="dag-naam">${escapeHtml(dagNl)}</td>
-      <td class="${isGesloten ? 'gesloten-tekst' : ''}">${escapeHtml(urenNl)}</td>
-    </tr>`;
-  }).filter(Boolean).join('');
-
-  if (!rijen) return '';
-  return `<h3>Openingsuren</h3><table class="uren-tabel"><tbody>${rijen}</tbody></table>`;
-}
 function maakBroodkruimel(stappen) {
-  // stappen is een array van { naam: '...', url: '...' } (laatste item zonder url)
   const htmlItems = stappen.map((stap, i) => {
     const isLaatste = i === stappen.length - 1;
     if (isLaatste) {
@@ -142,20 +99,78 @@ function maakBroodkruimel(stappen) {
   };
 }
 
+function formatteerOpeningsurenHtml(ruweUren, status) {
+  if (status === 'CLOSED_TEMPORARILY') {
+    const waarschuwingSvg = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px; margin-right:6px;" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>';
+    return `<p style="color:#b45309; background:#fef3c7; padding:10px 14px; border-radius:10px; font-weight:600; font-size:14px;">${waarschuwingSvg}Deze zaak is volgens Google momenteel tijdelijk gesloten.</p>`;
+  }
+  if (!ruweUren) return '';
+
+  let lijst = [];
+  if (Array.isArray(ruweUren)) {
+    lijst = ruweUren;
+  } else {
+    try {
+      const geparsed = JSON.parse(ruweUren);
+      if (Array.isArray(geparsed)) lijst = geparsed;
+    } catch (e) {
+      lijst = String(ruweUren).replace(/[\[\]"]/g, '').split(',');
+    }
+  }
+
+  const dagenVertaling = {
+    Monday: 'Maandag', Tuesday: 'Dinsdag', Wednesday: 'Woensdag',
+    Thursday: 'Donderdag', Friday: 'Vrijdag', Saturday: 'Zaterdag', Sunday: 'Zondag'
+  };
+
+  const rijen = lijst.map(regel => {
+    const delen = String(regel).trim().split(': ');
+    if (delen.length < 2) return '';
+    const dagNl = dagenVertaling[delen[0].trim()] || delen[0].trim();
+    let urenNl = delen.slice(1).join(': ').trim()
+      .replace(/Closed/gi, 'Gesloten')
+      .replace(/Open 24 hours/gi, '24 uur geopend');
+    urenNl = naar24Uur(urenNl);
+    const isGesloten = /gesloten/i.test(urenNl);
+    return `<tr data-dag="${escapeHtml(dagNl.toLowerCase())}">
+      <td class="dag-naam">${escapeHtml(dagNl)}</td>
+      <td class="${isGesloten ? 'gesloten-tekst' : ''}">${escapeHtml(urenNl)}</td>
+    </tr>`;
+  }).filter(Boolean).join('');
+
+  if (!rijen) return '';
+
+  const infoSvg = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#2b7a78" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0; margin-top:1px;" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>';
+
+  return `<h3>Openingsuren</h3>
+    <table class="uren-tabel"><tbody>${rijen}</tbody></table>
+    <p class="openingsuren-opmerking">${infoSvg}<span>Opgelet: tijdens schoolvakanties en op feestdagen kunnen de openingsuren afwijken.</span></p>`;
+}
 
 function genereerRestaurantPagina(plek) {
   const slug = maakRestaurantSlug(plek);
   const gemeenteSlug = maakSlug(plek.gemeente);
   const paginaUrl = `${SITE_URL}/restaurant/${slug}.html`;
   const mapsUrl = veiligeUrl(plek.googleMaps) ||
-    'https://www.google.com/maps/search/' + '?api=1&query=' + encodeURIComponent(plek.naam + ' ' + plek.gemeente);
+    'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(plek.naam + ' ' + plek.gemeente);
   const websiteUrl = veiligeUrl(plek.website);
+
+  const broodkruimel = maakBroodkruimel([
+    { naam: 'Home', url: '../index.html', volledigeUrl: `${SITE_URL}/` },
+    { naam: 'Gemeenten', url: '../gemeenten.html', volledigeUrl: `${SITE_URL}/gemeenten.html` },
+    { naam: plek.gemeente, url: `../gemeente/${gemeenteSlug}.html`, volledigeUrl: `${SITE_URL}/gemeente/${gemeenteSlug}.html` },
+    { naam: plek.naam }
+  ]);
 
   const vinkSvg = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>';
   const kruisSvg = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>';
   const telSvg = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>';
   const webSvg = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>';
   const pinSvg = '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 0 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg>';
+  const sterSvg = '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" style="vertical-align:-2px; margin-right:4px;" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>';
+  const kopieerSvg = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>';
+  const deelSvg = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>';
+  const vorkSvg = '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11 9H9V2H7v7H5V2H3v7c0 2.12 1.66 3.84 3.75 3.97V22h2.5v-9.03C11.34 12.84 13 11.12 13 9V2h-2v7zm5-3v8h2.5v8H21V2c-2.76 0-5 2.24-5 4z"/></svg>';
 
   const jsonLd = {
     '@context': 'https://' + 'schema.org',
@@ -186,12 +201,18 @@ function genereerRestaurantPagina(plek) {
       worstRating: '1'
     };
   }
-  const broodkruimel = maakBroodkruimel([
-    { naam: 'Home', url: '../index.html', volledigeUrl: `${SITE_URL}/` },
-    { naam: 'Gemeenten', url: '../gemeenten.html', volledigeUrl: `${SITE_URL}/gemeenten.html` },
-    { naam: plek.gemeente, url: `../gemeente/${gemeenteSlug}.html`, volledigeUrl: `${SITE_URL}/gemeente/${gemeenteSlug}.html` },
-    { naam: plek.naam }
-  ]);
+
+  const paginaData = {
+    naam: plek.naam,
+    gemeente: plek.gemeente,
+    type: plek.type || 'Speeltuin',
+    adres: plek.adres || plek.gemeente,
+    openingsuren: plek.openingsuren || '',
+    vorkjesGemiddelde: Number(plek.vorkjesGemiddelde) || 0,
+    vorkjesAantal: Number(plek.vorkjesAantal) || 0,
+    sheetUrl: SHEET_JSON_URL,
+    paginaUrl: paginaUrl
+  };
 
   return `<!DOCTYPE html>
 <html lang="nl-BE">
@@ -224,11 +245,23 @@ function genereerRestaurantPagina(plek) {
 
   <main class="container" style="max-width: 780px; margin-top: -24px;">
     <article class="zoek-paneel">
-    ${broodkruimel.html}
-      <div class="modal-badges" style="margin-bottom: 16px;">
+      ${broodkruimel.html}
+
+      <div class="modal-adres-rij">
+        <p class="modal-adres">${pinSvg}<span>${escapeHtml(plek.adres || plek.gemeente)}</span></p>
+        <button type="button" id="kopieerAdresKnop" class="kopieer-adres-knop" title="Kopieer adres voor Waze of gps">
+          ${kopieerSvg}<span>Kopieer adres</span>
+        </button>
+      </div>
+
+      <div class="modal-badges" style="margin-bottom: 18px;">
         <span class="badge-speel">${escapeHtml(plek.type || 'Speeltuin')}</span>
+        <span id="liveOpenStatus"></span>
         <a href="../gemeente/${gemeenteSlug}.html" class="badge-speel" style="text-decoration:none;">Meer in ${escapeHtml(plek.gemeente)}</a>
-        ${plek.vorkjesAantal > 0 ? `<span class="vorkjes-lijst-badge">${Number(plek.vorkjesGemiddelde).toFixed(1).replace('.', ',')} / 5 (${plek.vorkjesAantal} beoordelingen)</span>` : ''}
+        <span id="titelVorkBadge" class="vorkjes-lijst-badge" style="${plek.vorkjesAantal > 0 ? '' : 'display:none;'}">
+          ${vorkSvg} ${Number(plek.vorkjesGemiddelde).toFixed(1).replace('.', ',')} (${plek.vorkjesAantal})
+        </span>
+        <a class="badge-reviews" href="${mapsUrl}" target="_blank" rel="noopener noreferrer">${sterSvg}Google-beoordelingen ↗</a>
       </div>
 
       <h2>Over ${escapeHtml(plek.naam)}</h2>
@@ -255,16 +288,25 @@ function genereerRestaurantPagina(plek) {
 
       ${formatteerOpeningsurenHtml(plek.openingsuren, plek.status)}
 
-            <div class="actie-knoppen" style="margin-top: 24px;">
-        ${plek.telefoon ? `<a class="actie-knop" href="tel:${escapeHtml(plek.telefoon.replace(/\s+/g, ''))}">${telSvg}<span>${escapeHtml(plek.telefoon)}</span></a>` : ''}
-        ${websiteUrl ? `<a class="actie-knop" href="${websiteUrl}" target="_blank" rel="noopener noreferrer">${webSvg}<span>Officiële website ↗</span></a>` : ''}
-        <a class="actie-knop primair" href="${mapsUrl}" target="_blank" rel="noopener noreferrer">${pinSvg}<span>Google Maps &amp; route ↗</span></a>
-        <a class="actie-knop deel-knop" href="../index.html#${slug}" style="text-decoration:none;">Bekijk op de kaart</a>
+      <div class="modal-sectie" style="margin-top: 22px;">
+        <h3>Jouw ervaring</h3>
+        <div class="vorkjes-box">
+          <div id="vorkjesRij" class="vorkjes-rij"></div>
+          <span id="vorkjesTekst" class="vorkjes-tekst">Geef dit plekje een score:</span>
+        </div>
+      </div>
+
+      <div class="actie-knoppen" style="margin-top: 24px;">
+        ${plek.telefoon ? `<a class="actie-knop" href="tel:${escapeHtml(plek.telefoon.replace(/\s+/g, ''))}">${telSvg}<span>${escapeHtml(plek.telefoon)}</span></a>` : `<span class="actie-knop uitgeschakeld">${telSvg}<span>Geen telefoon</span></span>`}
+        ${websiteUrl ? `<a class="actie-knop" href="${websiteUrl}" target="_blank" rel="noopener noreferrer">${webSvg}<span>Officiële website ↗</span></a>` : `<span class="actie-knop uitgeschakeld">${webSvg}<span>Geen website</span></span>`}
+        <a class="actie-knop primair" href="${mapsUrl}" target="_blank" rel="noopener noreferrer">${pinSvg}<span>Open in Google Maps &amp; route ↗</span></a>
+        <a class="actie-knop" href="../index.html#${slug}" style="text-decoration:none; grid-column: span 2;">Bekijk op de kaart</a>
+        <button type="button" id="deelPlekjeKnop" class="actie-knop deel-knop">${deelSvg}<span>Deel dit plekje</span></button>
       </div>
     </article>
   </main>
 
-          <footer class="container" style="max-width: 780px; text-align: center; font-size: 12.5px; color: #6c7a73; padding-top: 8px; padding-bottom: 28px;">
+  <footer class="container" style="max-width: 780px; text-align: center; font-size: 12.5px; color: #6c7a73; padding-top: 8px; padding-bottom: 28px;">
     <div style="border-top: 1px solid #dce3df; padding-top: 16px;">
       <p style="margin: 0 0 6px;">
         <a href="../index.html" style="color: #2b7a78; font-weight: 600; text-decoration: none;">Interactieve kaart</a> ·
@@ -273,13 +315,229 @@ function genereerRestaurantPagina(plek) {
       <p style="margin: 0;">&copy; 2026 Kindvriendelijk Uit Eten België — Alle rechten voorbehouden</p>
     </div>
   </footer>
+
+  <script>
+    (function() {
+      var plek = ${JSON.stringify(paginaData).replace(/</g, '\u003c')};
+
+      // 1. Adres kopiëren
+      var kopieerKnop = document.getElementById('kopieerAdresKnop');
+      if (kopieerKnop && navigator.clipboard) {
+        var origHtml = kopieerKnop.innerHTML;
+        kopieerKnop.addEventListener('click', function() {
+          navigator.clipboard.writeText(plek.adres).then(function() {
+            kopieerKnop.innerHTML = '✓ Gekopieerd';
+            kopieerKnop.classList.add('gekopieerd');
+            setTimeout(function() {
+              kopieerKnop.innerHTML = origHtml;
+              kopieerKnop.classList.remove('gekopieerd');
+            }, 2000);
+          });
+        });
+      }
+
+      // 2. Deel-knop
+      var deelKnop = document.getElementById('deelPlekjeKnop');
+      if (deelKnop) {
+        var origDeelHtml = deelKnop.innerHTML;
+        deelKnop.addEventListener('click', function() {
+          var tekst = 'Kijk eens naar ' + plek.naam + ' in ' + plek.gemeente + ' (' + plek.type + '):';
+          if (navigator.share) {
+            navigator.share({ title: plek.naam + ' - Kindvriendelijk Uit Eten', text: tekst, url: plek.paginaUrl }).catch(function() {});
+          } else if (navigator.clipboard) {
+            navigator.clipboard.writeText(plek.paginaUrl).then(function() {
+              deelKnop.innerHTML = '✓ Link gekopieerd naar klembord!';
+              setTimeout(function() { deelKnop.innerHTML = origDeelHtml; }, 2500);
+            });
+          }
+        });
+      }
+
+      // 3. Markeer vandaag in tabel + live Nu open / Gesloten status
+      var dagenVol = ['zondag', 'maandag', 'dinsdag', 'woensdag', 'donderdag', 'vrijdag', 'zaterdag'];
+      var vandaagNaam = dagenVol[new Date().getDay()];
+      var vandaagRij = document.querySelector('.uren-tabel tr[data-dag="' + vandaagNaam + '"]');
+      if (vandaagRij) {
+        vandaagRij.style.background = '#eaf4f1';
+        vandaagRij.style.color = '#205e5c';
+        vandaagRij.style.fontWeight = 'bold';
+      }
+
+      function toonLiveOpenStatus() {
+        var statusEl = document.getElementById('liveOpenStatus');
+        if (!statusEl || !plek.openingsuren) return;
+
+        var nu = new Date();
+        var dagIdx = nu.getDay();
+        var gisterenIdx = (dagIdx + 6) % 7;
+        var nuMin = nu.getHours() * 60 + nu.getMinutes();
+
+        var dagMap = {
+          sun: 0, sunday: 0, zo: 0, zondag: 0,
+          mon: 1, monday: 1, ma: 1, maandag: 1,
+          tue: 2, tuesday: 2, di: 2, dinsdag: 2,
+          wed: 3, wednesday: 3, wo: 3, woensdag: 3,
+          thu: 4, thursday: 4, do: 4, donderdag: 4,
+          fri: 5, friday: 5, vr: 5, vrijdag: 5,
+          sat: 6, saturday: 6, za: 6, zaterdag: 6
+        };
+
+        var ruw = Array.isArray(plek.openingsuren) ? plek.openingsuren.join('\n') : String(plek.openingsuren).replace(/^\[|\]$/g, '').replace(/"\s*,\s*"/g, '\n').replace(/"/g, '');
+        var regels = ruw.split(/\n|;/);
+        var urenPerDag = {};
+
+        regels.forEach(function(r) {
+          var m = r.trim().match(/^([a-zA-Z]+)\s*:\s*(.*)$/);
+          if (m && dagMap[m[1].toLowerCase()] !== undefined) {
+            urenPerDag[dagMap[m[1].toLowerCase()]] = m[2].trim();
+          }
+        });
+
+        if (Object.keys(urenPerDag).length === 0) return;
+
+        function naarMin(u, m, ap) {
+          var uur = parseInt(u, 10);
+          var min = parseInt(m || '0', 10);
+          if (ap) {
+            var d = ap.toUpperCase();
+            if (d === 'PM' && uur < 12) uur += 12;
+            if (d === 'AM' && uur === 12) uur = 0;
+          }
+          return uur * 60 + min;
+        }
+
+        function checkDag(idx, tijdMin) {
+          var txt = (urenPerDag[idx] || '').toLowerCase();
+          if (!txt || txt.includes('closed') || txt.includes('gesloten')) return false;
+          if (txt.includes('24 hours') || txt.includes('24 uur')) return true;
+
+          var re = /(\d{1,2})(?::(\d{2}))?\s*(AM|PM)?\s*(?:-|–|—)\s*(\d{1,2})(?::(\d{2}))?\s*(AM|PM)?/gi;
+          var match;
+          while ((match = re.exec(txt)) !== null) {
+            var eindAp = match[6];
+            var startAp = match[3] || eindAp;
+            var s = naarMin(match[1], match[2], startAp);
+            var e = naarMin(match[4], match[5], eindAp);
+            if (e <= s) e += 24 * 60;
+            if (tijdMin >= s && tijdMin < e) return true;
+          }
+          return false;
+        }
+
+        var isOpen = checkDag(dagIdx, nuMin) || checkDag(gisterenIdx, nuMin + 24 * 60);
+        var stip = '<span style="display:inline-block; width:8px; height:8px; border-radius:50%; background:' + (isOpen ? '#1e8e54' : '#c93b3b') + '; margin-right:5px; vertical-align:middle;"></span>';
+        statusEl.className = 'status-badge ' + (isOpen ? 'open' : 'gesloten');
+        statusEl.innerHTML = stip + (isOpen ? 'Nu open' : 'Gesloten');
+      }
+      toonLiveOpenStatus();
+
+      // 4. Interactieve vorkjes-stemfunctie
+      var vorkSvgGroot = '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11 9H9V2H7v7H5V2H3v7c0 2.12 1.66 3.84 3.75 3.97V22h2.5v-9.03C11.34 12.84 13 11.12 13 9V2h-2v7zm5-3v8h2.5v8H21V2c-2.76 0-5 2.24-5 4z"/></svg>';
+      var vorkSvgKlein = '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11 9H9V2H7v7H5V2H3v7c0 2.12 1.66 3.84 3.75 3.97V22h2.5v-9.03C11.34 12.84 13 11.12 13 9V2h-2v7zm5-3v8h2.5v8H21V2c-2.76 0-5 2.24-5 4z"/></svg>';
+
+      function haalEigenStem() {
+        try {
+          return JSON.parse(localStorage.getItem('mijnVorkStemmen') || '{}')[plek.naam] || 0;
+        } catch (e) { return 0; }
+      }
+
+      function slaEigenStemOp(score) {
+        try {
+          var map = JSON.parse(localStorage.getItem('mijnVorkStemmen') || '{}');
+          map[plek.naam] = score;
+          localStorage.setItem('mijnVorkStemmen', JSON.stringify(map));
+        } catch (e) {}
+      }
+
+      var eigenStem = haalEigenStem();
+      var vorkRij = document.getElementById('vorkjesRij');
+      var vorkTekst = document.getElementById('vorkjesTekst');
+      var titelBadge = document.getElementById('titelVorkBadge');
+      var knoppen = [];
+
+      function updateTekst(hover) {
+        if (hover) {
+          var labels = ['', '1 vorkje (Matig)', '2 vorkjes (Oké)', '3 vorkjes (Goed)', '4 vorkjes (Heel goed)', '5 vorkjes (Topplek!)'];
+          vorkTekst.textContent = labels[hover];
+        } else if (eigenStem > 0) {
+          vorkTekst.textContent = 'Jouw score: ' + eigenStem + '/5 (klik om te wijzigen)';
+        } else {
+          vorkTekst.textContent = 'Geef dit plekje een score:';
+        }
+      }
+
+      if (vorkRij && vorkTekst) {
+        for (var v = 1; v <= 5; v++) {
+          (function(waarde) {
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'vork-knop' + (waarde <= eigenStem ? ' gevuld' : '');
+            btn.innerHTML = vorkSvgGroot;
+            btn.setAttribute('aria-label', waarde + ' van 5 vorkjes');
+
+            btn.addEventListener('mouseenter', function() {
+              knoppen.forEach(function(k, idx) { k.classList.toggle('hover-actief', idx < waarde); });
+              updateTekst(waarde);
+            });
+            btn.addEventListener('mouseleave', function() {
+              knoppen.forEach(function(k) { k.classList.remove('hover-actief'); });
+              updateTekst(0);
+            });
+            btn.addEventListener('click', function() {
+              if (eigenStem === waarde) return;
+              var vorige = eigenStem;
+              var oudTotaal = plek.vorkjesGemiddelde * plek.vorkjesAantal;
+              var nieuwAantal = (vorige > 0 && plek.vorkjesAantal > 0) ? plek.vorkjesAantal : plek.vorkjesAantal + 1;
+              var nieuwTotaal = (vorige > 0 && plek.vorkjesAantal > 0) ? (oudTotaal - vorige + waarde) : (oudTotaal + waarde);
+
+              plek.vorkjesAantal = nieuwAantal;
+              plek.vorkjesGemiddelde = Math.round((nieuwTotaal / nieuwAantal) * 10) / 10;
+              eigenStem = waarde;
+              slaEigenStemOp(waarde);
+
+              knoppen.forEach(function(k, idx) {
+                k.classList.remove('hover-actief');
+                k.classList.toggle('gevuld', idx < waarde);
+              });
+              updateTekst(0);
+
+              if (titelBadge) {
+                titelBadge.style.display = 'inline-flex';
+                titelBadge.innerHTML = vorkSvgKlein + ' ' + plek.vorkjesGemiddelde.toFixed(1).replace('.', ',') + ' (' + plek.vorkjesAantal + ')';
+              }
+
+              fetch(plek.sheetUrl, {
+                method: 'POST',
+                mode: 'no-cors',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify({ restaurant: plek.naam, vorkjes: waarde, oudeVorkjes: vorige })
+              }).catch(function() {});
+            });
+
+            knoppen.push(btn);
+            vorkRij.appendChild(btn);
+          })(v);
+        }
+        updateTekst(0);
+      }
+    })();
+  </script>
 </body>
 </html>`;
 }
 
-
 function genereerGemeentePagina(gemeente, plekken) {
-    const voorbeeldNamen = plekken.slice(0, 3).map(p => p.naam);
+  const slug = maakSlug(gemeente);
+  const paginaUrl = `${SITE_URL}/gemeente/${slug}.html`;
+  const pinSvg = '<svg class="tekst-pin-icoon" width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 0 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg>';
+
+  const broodkruimel = maakBroodkruimel([
+    { naam: 'Home', url: '../index.html', volledigeUrl: `${SITE_URL}/` },
+    { naam: 'Gemeenten', url: '../gemeenten.html', volledigeUrl: `${SITE_URL}/gemeenten.html` },
+    { naam: gemeente }
+  ]);
+
+  const voorbeeldNamen = plekken.slice(0, 3).map(p => p.naam);
   let namenTekst = '';
   if (voorbeeldNamen.length === 1) {
     namenTekst = `, waaronder ${voorbeeldNamen[0]}`;
@@ -294,10 +552,6 @@ function genereerGemeentePagina(gemeente, plekken) {
 
   const metaBeschrijving = `Ontdek ${aantalTekst} in ${gemeente}${namenTekst}. Bekijk openingsuren, voorzieningen en kaart.`;
 
-  const slug = maakSlug(gemeente);
-  const paginaUrl = `${SITE_URL}/gemeente/${slug}.html`;
-  const pinSvg = '<svg class="tekst-pin-icoon" width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 0 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg>';
-
   const kaartjesHtml = plekken.map(p => {
     const rSlug = maakRestaurantSlug(p);
     return `
@@ -311,11 +565,6 @@ function genereerGemeentePagina(gemeente, plekken) {
         <a href="../restaurant/${rSlug}.html" class="lijst-meer-knop" style="text-decoration:none;">Bekijk alle details &amp; openingsuren →</a>
       </div>`;
   }).join('\n');
-  const broodkruimel = maakBroodkruimel([
-    { naam: 'Home', url: '../index.html', volledigeUrl: `${SITE_URL}/` },
-    { naam: 'Gemeenten', url: '../gemeenten.html', volledigeUrl: `${SITE_URL}/gemeenten.html` },
-    { naam: gemeente }
-  ]);
 
   return `<!DOCTYPE html>
 <html lang="nl-BE">
@@ -323,7 +572,7 @@ function genereerGemeentePagina(gemeente, plekken) {
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Kindvriendelijk Uit Eten in ${escapeHtml(gemeente)} | Restaurants met Speeltuin</title>
-  <meta name="description" content="Op zoek naar een kindvriendelijk restaurant, brasserie of café met speeltuin in ${escapeHtml(gemeente)}? Bekijk alle ${plekken.length} adresjes op een rij.">
+  <meta name="description" content="${escapeHtml(metaBeschrijving)}">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="${paginaUrl}">
   <link rel="icon" type="image/svg+xml" href="../favicon.svg?v=3">
@@ -341,14 +590,14 @@ function genereerGemeentePagina(gemeente, plekken) {
     </header>
   </div>
 
-    <main class="container" style="max-width: 820px; margin-top: -24px;">
+  <main class="container" style="max-width: 820px; margin-top: -24px;">
     <section class="zoek-paneel">
       ${broodkruimel.html}
       ${kaartjesHtml}
     </section>
   </main>
 
-        <footer class="container" style="max-width: 820px; text-align: center; font-size: 12.5px; color: #6c7a73; padding-top: 8px; padding-bottom: 28px;">
+  <footer class="container" style="max-width: 820px; text-align: center; font-size: 12.5px; color: #6c7a73; padding-top: 8px; padding-bottom: 28px;">
     <div style="border-top: 1px solid #dce3df; padding-top: 16px;">
       <p style="margin: 0 0 6px;">
         <a href="../index.html" style="color: #2b7a78; font-weight: 600; text-decoration: none;">Interactieve kaart</a> ·
@@ -360,6 +609,7 @@ function genereerGemeentePagina(gemeente, plekken) {
 </body>
 </html>`;
 }
+
 async function run() {
   console.log('Ophalen van restaurants uit Google Sheets...');
   const res = await fetch(SHEET_JSON_URL);
@@ -375,7 +625,7 @@ async function run() {
     { loc: `${SITE_URL}/`, priority: '1.0', changefreq: 'daily' }
   ];
 
-    // 1. Bouw pagina per restaurant
+  // 1. Bouw pagina per restaurant
   adresjes.forEach(plek => {
     const slug = maakRestaurantSlug(plek);
     fs.writeFileSync(path.join('restaurant', `${slug}.html`), genereerRestaurantPagina(plek), 'utf8');
@@ -410,7 +660,7 @@ async function run() {
         '@type': 'Restaurant',
         name: p.naam,
         description: p.info,
-                address: {
+        address: {
           '@type': 'PostalAddress',
           addressLocality: p.gemeente,
           streetAddress: p.adres || '',
@@ -424,8 +674,7 @@ async function run() {
   const itemListScript = `<!-- BUILD:ITEMLIST -->\n<script type="application/ld+json">\n${JSON.stringify(itemListJson)}\n</script>`;
   indexHtml = indexHtml.replace(/<!-- BUILD:ITEMLIST -->[\s\S]*?(?=\n\s*<link|\n\s*<\/head>)/, `${itemListScript}\n`);
 
-
-      // 3b. Maak één overzichtelijke A-Z overzichtspagina (gemeenten.html)
+  // 3b. Maak één overzichtelijke A-Z overzichtspagina (gemeenten.html)
   const overzichtBroodkruimel = maakBroodkruimel([
     { naam: 'Home', url: 'index.html', volledigeUrl: `${SITE_URL}/` },
     { naam: 'Alle gemeenten (A–Z)' }
@@ -472,17 +721,14 @@ async function run() {
 </body>
 </html>`;
 
-
   fs.writeFileSync('gemeenten.html', overzichtHtml, 'utf8');
   sitemapUrls.push({ loc: `${SITE_URL}/gemeenten.html`, priority: '0.8', changefreq: 'weekly' });
 
-    // Zet op index.html enkel één nette link in de footer
+  // Zet op index.html enkel één nette link in de footer
   const netteFooterLink = `<!-- BUILD:GEMEENTELIJST -->\n        <a href="gemeenten.html">Overzicht per gemeente (A–Z)</a>`;
 
   indexHtml = indexHtml.replace(/<!-- BUILD:GEMEENTELIJST -->[\s\S]*?(?=\n\s*<a href="#privacy")/, netteFooterLink);
   fs.writeFileSync('index.html', indexHtml, 'utf8');
-
-
 
   // 4. Schrijf actuele sitemap.xml en robots.txt
   const vandaag = new Date().toISOString().split('T')[0];
