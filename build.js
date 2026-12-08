@@ -410,7 +410,12 @@ async function run() {
   indexHtml = indexHtml.replace(/<!-- BUILD:ITEMLIST -->[\s\S]*?(?=\n\s*<link|\n\s*<\/head>)/, `${itemListScript}\n`);
 
 
-    // 3b. Maak één overzichtelijke A-Z overzichtspagina (gemeenten.html)
+      // 3b. Maak één overzichtelijke A-Z overzichtspagina (gemeenten.html)
+  const overzichtBroodkruimel = maakBroodkruimel([
+    { naam: 'Home', url: 'index.html', volledigeUrl: `${SITE_URL}/` },
+    { naam: 'Alle gemeenten (A–Z)' }
+  ]);
+
   const overzichtHtml = `<!DOCTYPE html>
 <html lang="nl-BE">
 <head>
@@ -421,9 +426,10 @@ async function run() {
   <link rel="canonical" href="${SITE_URL}/gemeenten.html">
   <link rel="icon" type="image/svg+xml" href="favicon.svg?v=3">
   <link rel="stylesheet" href="layout.css">
+  ${overzichtBroodkruimel.schemaScript}
 </head>
 <body>
-     <div class="header-wrapper">
+  <div class="header-wrapper">
     <header class="site-header" style="padding: 32px 24px 44px;">
       <div class="header-inner">
         <a href="index.html" class="header-badge" style="text-decoration:none;">← Terug naar kaart &amp; zoeken</a>
@@ -434,6 +440,7 @@ async function run() {
   </div>
   <main class="container" style="max-width: 820px; margin-top: -24px;">
     <section class="zoek-paneel">
+      ${overzichtBroodkruimel.html}
       <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px;">
         ${gesorteerdeGemeenten.map(g => `<a href="gemeente/${maakSlug(g)}.html" style="color: #2b7a78; text-decoration: none; background: #f8faf8; border: 1px solid #e5e9e5; padding: 10px 14px; border-radius: 10px; font-weight: 600; font-size: 14px;">${escapeHtml(g)} <span style="color:#6c7a73; font-weight:400;">(${perGemeente[g].length})</span></a>`).join('\n        ')}
       </div>
@@ -449,6 +456,7 @@ async function run() {
   </footer>
 </body>
 </html>`;
+
 
   fs.writeFileSync('gemeenten.html', overzichtHtml, 'utf8');
   sitemapUrls.push({ loc: `${SITE_URL}/gemeenten.html`, priority: '0.8', changefreq: 'weekly' });
