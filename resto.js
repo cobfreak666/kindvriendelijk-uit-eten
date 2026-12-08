@@ -44,7 +44,8 @@ var speeltuinIcoon = L.divIcon({
 
 var pinnetjesLaag = L.markerClusterGroup({
   showCoverageOnHover: false,
-  maxClusterRadius: 45,
+  maxClusterRadius: 30,          // Was 45: kleinere straal (in pixels) zodat pinnetjes minder snel samensmelten
+  disableClusteringAtZoom: 13,   // Nieuw: vanaf zoomniveau 13 (gemeente-/dorpsniveau) altijd losse pinnetjes tonen
   spiderfyOnMaxZoom: true,
   iconCreateFunction: function(cluster) {
     var aantal = cluster.getChildCount();
