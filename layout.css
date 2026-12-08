@@ -908,11 +908,16 @@ color: #6c7a73;
 margin-bottom: 3px;
 }
 .kaart-popup h3 {
-margin: 0 0 7px;
-font-size: 17px;
-color: #2b7a78;
-line-height: 1.25;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  margin: 0 0 7px;
+  font-size: 17px;
+  color: #2b7a78;
+  line-height: 1.25;
 }
+
 .popup-speel-badge {
 display: inline-block;
 background: #e4f1ef;
@@ -1052,9 +1057,14 @@ padding-bottom: 14px;
 margin-bottom: 16px;
 }
 .modal-header h2 {
-margin: 0 0 8px;
-font-size: 23px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  margin: 0 0 8px;
+  font-size: 23px;
 }
+
 .modal-adres-rij {
 display: flex;
 align-items: center;
