@@ -1068,7 +1068,7 @@ function openRestaurantModal(plek) {
   speelBadge.textContent = plek.type;
 
   var mapsUrl = veiligeUrl(plek.googleMaps) ||
-    'https://google.com' + '?api=1&query=' +
+    'https://google.com/maps/search/' + '?api=1&query=' +
     encodeURIComponent(plek.naam + ' ' + plek.gemeente);
 
   var reviewBadge = document.createElement('a');
