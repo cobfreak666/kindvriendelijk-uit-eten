@@ -226,6 +226,8 @@ function genereerRestaurantPagina(plek) {
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="${paginaUrl}">
   <link rel="icon" type="image/svg+xml" href="../favicon.svg?v=3">
+  <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
+
   <meta property="og:type" content="restaurant">
   <meta property="og:title" content="${escapeHtml(plek.naam)} - Kindvriendelijk Uit Eten in ${escapeHtml(plek.gemeente)}">
   <meta property="og:description" content="${escapeHtml(plek.info || '')}">
@@ -578,6 +580,7 @@ function genereerGemeentePagina(gemeente, plekken) {
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="${paginaUrl}">
   <link rel="icon" type="image/svg+xml" href="../favicon.svg?v=3">
+  <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
   <link rel="stylesheet" href="../layout.css">
   ${broodkruimel.schemaScript}
 </head>
@@ -691,6 +694,7 @@ async function run() {
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="${SITE_URL}/gemeenten.html">
   <link rel="icon" type="image/svg+xml" href="favicon.svg?v=3">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
   <link rel="stylesheet" href="layout.css">
   ${overzichtBroodkruimel.schemaScript}
 </head>
