@@ -279,6 +279,21 @@ function genereerRestaurantPagina(plek) {
 
 
 function genereerGemeentePagina(gemeente, plekken) {
+    const voorbeeldNamen = plekken.slice(0, 3).map(p => p.naam);
+  let namenTekst = '';
+  if (voorbeeldNamen.length === 1) {
+    namenTekst = `, waaronder ${voorbeeldNamen[0]}`;
+  } else if (voorbeeldNamen.length > 1) {
+    const laatsteNaam = voorbeeldNamen.pop();
+    namenTekst = `, waaronder ${voorbeeldNamen.join(', ')} en ${laatsteNaam}`;
+  }
+
+  const aantalTekst = plekken.length === 1
+    ? '1 kindvriendelijk restaurant of café met speeltuin'
+    : `${plekken.length} kindvriendelijke restaurants en cafés met speeltuin`;
+
+  const metaBeschrijving = `Ontdek ${aantalTekst} in ${gemeente}${namenTekst}. Bekijk openingsuren, voorzieningen en kaart.`;
+
   const slug = maakSlug(gemeente);
   const paginaUrl = `${SITE_URL}/gemeente/${slug}.html`;
   const pinSvg = '<svg class="tekst-pin-icoon" width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 0 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg>';
