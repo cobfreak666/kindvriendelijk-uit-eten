@@ -440,19 +440,6 @@ main.container {
   font-weight: bold;
 }
 
-.reset-knop {
-  margin-top: 18px;
-  border: none;
-  background: none;
-  color: #2b7a78;
-  font-weight: bold;
-  cursor: pointer;
-  text-decoration: underline;
-  padding: 0;
-  font-size: 14px;
-}
-
-
 /* =====================================
    3. ACTIEVE TAGS & MOBIELE WISSELKNOPPEN
    ===================================== */
@@ -476,17 +463,6 @@ main.container {
   font-weight: bold;
 }
 
-.zoek-tag button {
-  background: none;
-  border: none;
-  color: #205e5c;
-  font-weight: bold;
-  font-size: 15px;
-  cursor: pointer;
-  padding: 0;
-  line-height: 1;
-}
-
 .mobiel-wissel {
   display: none;
 }
@@ -505,6 +481,7 @@ main.container {
   font-weight: bold;
   font-size: 14px;
   cursor: pointer;
+  transition: background 0.2s, border-color 0.2s;
 }
 
 
@@ -514,6 +491,10 @@ main.container {
   border-color: #2b7a78;
 }
 
+.wissel-knop:not(.actief):hover {
+  background: #f3f7f5;
+  border-color: #2b7a78;
+}
 
 /* =====================================
    4. RESULTATEN: LIJST & KAART PANELEN
@@ -1029,20 +1010,90 @@ padding: 28px;
   background: #2b7a78;
 }
 
+/* =====================================
+   ONTBREKENDE HOVER-EFFECTEN
+   ===================================== */
+
+/* 1. Sluitkruisje van alle modals (suggestie, detail, vakantie, privacy, disclaimer) */
 .modal-sluiten {
-position: absolute;
-top: 12px;
-right: 16px;
-z-index: 10;
-border: none;
-background: #f0f2f0;
-width: 34px;
-height: 34px;
-border-radius: 50%;
-font-size: 25px;
-cursor: pointer;
-color: #333;
+  position: absolute;
+  top: 12px;
+  right: 16px;
+  z-index: 10;
+  border: none;
+  background: #f0f2f0;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  font-size: 22px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: #303d38;
+  transition: background 0.2s, color 0.2s, transform 0.15s;
 }
+
+.modal-sluiten:hover {
+  background: #dce6e2;
+  color: #1b4f4d;
+  transform: scale(1.06);
+}
+
+/* 2. Wis-kruisje in actieve zoektag */
+.zoek-tag button {
+  background: none;
+  border: none;
+  color: #205e5c;
+  font-weight: bold;
+  font-size: 14px;
+  cursor: pointer;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  line-height: 1;
+  transition: background 0.2s, color 0.2s;
+}
+
+.zoek-tag button:hover {
+  background: #cde3de;
+  color: #153f3d;
+}
+
+/* 3. "Filters wissen" knop */
+.reset-knop {
+  margin-top: 18px;
+  border: none;
+  background: none;
+  color: #2b7a78;
+  font-weight: bold;
+  cursor: pointer;
+  text-decoration: underline;
+  padding: 0;
+  font-size: 14px;
+  transition: color 0.2s;
+}
+
+.reset-knop:hover {
+  color: #1b4f4d;
+}
+
+/* 5. Terug-pil in header op subpagina's */
+a.header-badge {
+  transition: background 0.2s, transform 0.15s, box-shadow 0.2s;
+}
+
+a.header-badge:hover {
+  background: #eaf4f1;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.16);
+}
+
 .modal-inhoud h2 {
 color: #2b7a78;
 margin-top: 5px;
