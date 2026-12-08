@@ -162,8 +162,10 @@ function genereerRestaurantPagina(plek) {
     { naam: plek.naam }
   ]);
 
-  const vinkSvg = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>';
-  const kruisSvg = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>';
+  const bestekSvg = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>';
+  const stoelSvg = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 19v-8a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8"/><path d="M6 14h12"/><path d="M8 9V4h8v5"/></svg>';
+  const babySvg = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M6 20v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/></svg>';
+
   const telSvg = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>';
   const webSvg = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>';
   const pinSvg = '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 0 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg>';
@@ -270,19 +272,19 @@ function genereerRestaurantPagina(plek) {
       <h3>Kindvriendelijke voorzieningen</h3>
       <div class="voorzieningen-grid" style="margin-bottom: 20px;">
         <div class="voorziening-tegel ${plek.kindermenu ? 'aanwezig' : ''}">
-          ${plek.kindermenu ? vinkSvg : kruisSvg}
+          <span style="color:#2b7a78; display:inline-block; margin-bottom:2px;">${bestekSvg}</span>
           <strong>Kindermenu</strong>
-          <span>${plek.kindermenu ? 'Aanwezig' : 'Nee / onbekend'}</span>
+          <span>${plek.kindermenu ? 'Aanwezig' : 'Niet aanwezig'}</span>
         </div>
         <div class="voorziening-tegel ${plek.kinderstoelen ? 'aanwezig' : ''}">
-          ${plek.kinderstoelen ? vinkSvg : kruisSvg}
+          <span style="color:#2b7a78; display:inline-block; margin-bottom:2px;">${stoelSvg}</span>
           <strong>Kinderstoelen</strong>
-          <span>${plek.kinderstoelen ? 'Aanwezig' : 'Nee / onbekend'}</span>
+          <span>${plek.kinderstoelen ? 'Aanwezig' : 'Niet aanwezig'}</span>
         </div>
         <div class="voorziening-tegel ${plek.verschoontafel ? 'aanwezig' : ''}">
-          ${plek.verschoontafel ? vinkSvg : kruisSvg}
+          <span style="color:#2b7a78; display:inline-block; margin-bottom:2px;">${babySvg}</span>
           <strong>Verschoontafel</strong>
-          <span>${plek.verschoontafel ? 'Aanwezig' : 'Nee / onbekend'}</span>
+          <span>${plek.verschoontafel ? 'Aanwezig' : 'Niet aanwezig'}</span>
         </div>
       </div>
 
