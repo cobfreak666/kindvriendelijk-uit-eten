@@ -320,7 +320,7 @@ function genereerRestaurantPagina(plek) {
 
   <script>
     (function() {
-      var plek = ${JSON.stringify(paginaData).replace(/</g, '\u003c')};
+      var plek = ${JSON.stringify(paginaData).replace(/</g, '\\u003c')};
 
       // 1. Adres kopiëren
       var kopieerKnop = document.getElementById('kopieerAdresKnop');
@@ -384,12 +384,12 @@ function genereerRestaurantPagina(plek) {
           sat: 6, saturday: 6, za: 6, zaterdag: 6
         };
 
-        var ruw = Array.isArray(plek.openingsuren) ? plek.openingsuren.join('\n') : String(plek.openingsuren).replace(/^\[|\]$/g, '').replace(/"\s*,\s*"/g, '\n').replace(/"/g, '');
-        var regels = ruw.split(/\n|;/);
+        var ruw = Array.isArray(plek.openingsuren) ? plek.openingsuren.join('\\n') : String(plek.openingsuren).replace(/^\\[|\\]$/g, '').replace(/"\\s*,\\s*"/g, '\\n').replace(/"/g, '');
+        var regels = ruw.split(/\\n|;/);
         var urenPerDag = {};
 
         regels.forEach(function(r) {
-          var m = r.trim().match(/^([a-zA-Z]+)\s*:\s*(.*)$/);
+          var m = r.trim().match(/^([a-zA-Z]+)\\s*:\\s*(.*)$/);
           if (m && dagMap[m[1].toLowerCase()] !== undefined) {
             urenPerDag[dagMap[m[1].toLowerCase()]] = m[2].trim();
           }
@@ -413,7 +413,7 @@ function genereerRestaurantPagina(plek) {
           if (!txt || txt.includes('closed') || txt.includes('gesloten')) return false;
           if (txt.includes('24 hours') || txt.includes('24 uur')) return true;
 
-          var re = /(\d{1,2})(?::(\d{2}))?\s*(AM|PM)?\s*(?:-|–|—)\s*(\d{1,2})(?::(\d{2}))?\s*(AM|PM)?/gi;
+          var re = /(\\d{1,2})(?::(\\d{2}))?\\s*(AM|PM)?\\s*(?:-|–|—)\\s*(\\d{1,2})(?::(\\d{2}))?\\s*(AM|PM)?/gi;
           var match;
           while ((match = re.exec(txt)) !== null) {
             var eindAp = match[6];
