@@ -209,6 +209,7 @@ function genereerRestaurantPagina(plek) {
   <meta property="og:url" content="${paginaUrl}">
   <link rel="stylesheet" href="../layout.css">
   <script type="application/ld+json">${JSON.stringify(jsonLd)}</script>
+  ${broodkruimel.schemaScript}
 </head>
 <body>
   <div class="header-wrapper">
@@ -223,6 +224,7 @@ function genereerRestaurantPagina(plek) {
 
   <main class="container" style="max-width: 780px; margin-top: -24px;">
     <article class="zoek-paneel">
+    ${broodkruimel.html}
       <div class="modal-badges" style="margin-bottom: 16px;">
         <span class="badge-speel">${escapeHtml(plek.type || 'Speeltuin')}</span>
         <a href="../gemeente/${gemeenteSlug}.html" class="badge-speel" style="text-decoration:none;">Meer in ${escapeHtml(plek.gemeente)}</a>
@@ -311,6 +313,7 @@ function genereerGemeentePagina(gemeente, plekken) {
   <link rel="canonical" href="${paginaUrl}">
   <link rel="icon" type="image/svg+xml" href="../favicon.svg?v=3">
   <link rel="stylesheet" href="../layout.css">
+  ${broodkruimel.schemaScript}
 </head>
 <body>
   <div class="header-wrapper">
@@ -325,6 +328,7 @@ function genereerGemeentePagina(gemeente, plekken) {
 
     <main class="container" style="max-width: 820px; margin-top: -24px;">
     <section class="zoek-paneel">
+      ${broodkruimel.html}
       ${kaartjesHtml}
     </section>
   </main>
