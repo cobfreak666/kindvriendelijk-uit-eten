@@ -106,6 +106,42 @@ function formatteerOpeningsurenHtml(ruweUren, status) {
   if (!rijen) return '';
   return `<h3>Openingsuren</h3><table class="uren-tabel"><tbody>${rijen}</tbody></table>`;
 }
+function maakBroodkruimel(stappen) {
+  // stappen is een array van { naam: '...', url: '...' } (laatste item zonder url)
+  const htmlItems = stappen.map((stap, i) => {
+    const isLaatste = i === stappen.length - 1;
+    if (isLaatste) {
+      return `<li aria-current="page">${escapeHtml(stap.naam)}</li>`;
+    }
+    return `<li><a href="${stap.url}">${escapeHtml(stap.naam)}</a></li>`;
+  }).join('\n      ');
+
+  const jsonLd = {
+    '@context': 'https://' + 'schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: stappen.map((stap, i) => {
+      const item = {
+        '@type': 'ListItem',
+        position: i + 1,
+        name: stap.naam
+      };
+      if (stap.volledigeUrl) {
+        item.item = stap.volledigeUrl;
+      }
+      return item;
+    })
+  };
+
+  return {
+    html: `<nav aria-label="Broodkruimelpad" class="broodkruimel">
+    <ol>
+      ${htmlItems}
+    </ol>
+  </nav>`,
+    schemaScript: `<script type="application/ld+json">${JSON.stringify(jsonLd)}</script>`
+  };
+}
+
 
 function genereerRestaurantPagina(plek) {
   const slug = maakRestaurantSlug(plek);
@@ -150,6 +186,12 @@ function genereerRestaurantPagina(plek) {
       worstRating: '1'
     };
   }
+  const broodkruimel = maakBroodkruimel([
+    { naam: 'Home', url: '../index.html', volledigeUrl: `${SITE_URL}/` },
+    { naam: 'Gemeenten', url: '../gemeenten.html', volledigeUrl: `${SITE_URL}/gemeenten.html` },
+    { naam: plek.gemeente, url: `../gemeente/${gemeenteSlug}.html`, volledigeUrl: `${SITE_URL}/gemeente/${gemeenteSlug}.html` },
+    { naam: plek.naam }
+  ]);
 
   return `<!DOCTYPE html>
 <html lang="nl-BE">
@@ -252,6 +294,11 @@ function genereerGemeentePagina(gemeente, plekken) {
         <a href="../restaurant/${rSlug}.html" class="lijst-meer-knop" style="text-decoration:none;">Bekijk alle details &amp; openingsuren →</a>
       </div>`;
   }).join('\n');
+  const broodkruimel = maakBroodkruimel([
+    { naam: 'Home', url: '../index.html', volledigeUrl: `${SITE_URL}/` },
+    { naam: 'Gemeenten', url: '../gemeenten.html', volledigeUrl: `${SITE_URL}/gemeenten.html` },
+    { naam: gemeente }
+  ]);
 
   return `<!DOCTYPE html>
 <html lang="nl-BE">
