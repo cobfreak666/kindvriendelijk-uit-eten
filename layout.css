@@ -828,6 +828,19 @@ main.container {
   transition: width 0.15s, height 0.15s, margin 0.15s, color 0.15s;
 }
 
+.eigen-pin.pin-buiten {
+  color: #2b7a78; /* Zeegroen */
+}
+
+.eigen-pin.pin-binnen {
+  color: #8b5cf6; /* Lila/paars uit logo */
+}
+
+.eigen-pin.pin-beide {
+  color: #e59819; /* Warm goudgeel uit logo */
+}
+
+
 .eigen-pin svg {
   width: 100%;
   height: 100%;
