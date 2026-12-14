@@ -31,16 +31,18 @@ L.tileLayer(
 // SPEELTUIN-ICOON & STATUSVARIABELEN
 // =====================================
 
-var speeltuinIcoon = L.divIcon({
-  className: 'eigen-pin',
-  iconSize: L.point(28, 34),
-  iconAnchor: L.point(14, 34),
-  popupAnchor: L.point(0, -32),
-  html: '<svg viewBox="0 0 24 28" width="28" height="34" aria-hidden="true">' +
-    '<path d="M12 1.5C7.3 1.5 3.5 5.3 3.5 10c0 6.3 8.5 15.8 8.5 15.8S20.5 16.3 20.5 10c0-4.7-3.8-8.5-8.5-8.5zm0 11.5a3 3 0 1 1 0-6 3 3 0 0 1 0 6z" fill="currentColor" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>' +
-    '</svg>'
-});
-
+function maakSpeeltuinIcoon(categorie) {
+  var catKlasse = 'pin-' + (categorie || 'buiten');
+  return L.divIcon({
+    className: 'eigen-pin ' + catKlasse,
+    iconSize: L.point(28, 34),
+    iconAnchor: L.point(14, 34),
+    popupAnchor: L.point(0, -32),
+    html: '<svg viewBox="0 0 24 28" width="28" height="34" aria-hidden="true">' +
+      '<path d="M12 1.5C7.3 1.5 3.5 5.3 3.5 10c0 6.3 8.5 15.8 8.5 15.8S20.5 16.3 20.5 10c0-4.7-3.8-8.5-8.5-8.5zm0 11.5a3 3 0 1 1 0-6 3 3 0 0 1 0 6z" fill="currentColor" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>' +
+      '</svg>'
+  });
+}
 
 var pinnetjesLaag = L.markerClusterGroup({
   showCoverageOnHover: false,
@@ -774,10 +776,10 @@ function toonPinnetjes(resultaten) {
   pinnetjesLaag.clearLayers();
 
   resultaten.forEach(function(plek) {
-    var marker = L.marker(
+        var marker = L.marker(
       [plek.lat, plek.lng],
       {
-        icon: speeltuinIcoon
+        icon: maakSpeeltuinIcoon(plek.categorie)
       }
     );
 
