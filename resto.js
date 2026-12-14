@@ -671,9 +671,9 @@ function toonLijst(resultaten) {
     }
 
     var speelSpan = document.createElement('span');
-    speelSpan.className = 'speel-pill';
-    speelSpan.textContent = plek.type;
-    metaRij.appendChild(speelSpan);
+speelSpan.className = 'speel-pill speel-' + (plek.categorie || 'buiten');
+speelSpan.textContent = plek.type;
+metaRij.appendChild(speelSpan);
 
     if (gebruikerLocatie && plek.afstand !== undefined) {
       var afstandSpan = document.createElement('span');
@@ -806,7 +806,7 @@ function toonPinnetjes(resultaten) {
         '<span class="popup-gemeente">' + kleinePinSvg + '<span>' + escapeHtml(plek.gemeente) + '</span>' + afstandHtml + '</span>' +
         '<h3>' + escapeHtml(plek.naam) + vorkjesPopupHtml + '</h3>' +
         '<div style="display:flex; flex-wrap:wrap; gap:5px; align-items:center;">' +
-          '<span class="popup-speel-badge">' + escapeHtml(plek.type) + '</span>' +
+          '<span class="popup-speel-badge speel-' + escapeHtml(plek.categorie || 'buiten') + '">' + escapeHtml(plek.type) + '</span>' +
           statusHtml +
         '</div>' +
       '</div>' +
@@ -1065,8 +1065,8 @@ function openRestaurantModal(plek) {
   badges.className = 'modal-badges';
 
   var speelBadge = document.createElement('span');
-  speelBadge.className = 'badge-speel';
-  speelBadge.textContent = plek.type;
+speelBadge.className = 'badge-speel speel-' + (plek.categorie || 'buiten');
+speelBadge.textContent = plek.type;
 
   var mapsUrl = veiligeUrl(plek.googleMaps) ||
     'https://google.com/maps/search/' + '?api=1&query=' +
