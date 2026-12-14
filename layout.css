@@ -197,7 +197,7 @@ main.container {
 }
 
 .filter-teller {
-  background: #2b7a78;
+  background: #f46b8a;
   color: white;
   font-size: 11px;
   padding: 1px 6px;
@@ -336,7 +336,7 @@ main.container {
   align-items: center;
   justify-content: center;
   gap: 7px;
-  background: #2b7a78;
+  background: #f46b8a;
   color: white;
   border: none;
   border-radius: 10px;
@@ -344,13 +344,16 @@ main.container {
   font-size: 15px;
   font-weight: bold;
   cursor: pointer;
-  transition: background 0.2s;
+  transition: background 0.2s, transform 0.1s;
   white-space: nowrap;
+  box-shadow: 0 4px 12px rgba(244, 107, 138, 0.25);
 }
 
 .zoek-knop:hover {
-  background: #205e5c;
+  background: #df5373;
+  transform: translateY(-1px);
 }
+
 
 .buurt-knop {
   display: inline-flex;
@@ -603,7 +606,9 @@ main.container {
   margin-bottom: 8px;
 }
 
-.speel-pill {
+.speel-pill,
+.badge-speel,
+.popup-speel-badge {
   display: inline-block;
   background: #eaf4f1;
   color: #1c5553;
@@ -612,6 +617,26 @@ main.container {
   padding: 3px 9px;
   border-radius: 12px;
 }
+
+/* Kleurvarianten op basis van je glijbaan-logo */
+.speel-buiten {
+  background: #e4f8f0 !important;
+  color: #156b4c !important;
+  border: 1px solid #b5ebd6;
+}
+
+.speel-binnen {
+  background: #f2ebfe !important;
+  color: #5b32a8 !important;
+  border: 1px solid #dccbfb;
+}
+
+.speel-beide {
+  background: #fff3db !important;
+  color: #8f4d00 !important;
+  border: 1px solid #f7dc9c;
+}
+
 
 .afstand-badge {
   display: inline-block;
@@ -811,7 +836,7 @@ main.container {
 
 .eigen-pin:hover,
 .eigen-pin.pin-actief {
-  color: #e63946;
+  color: #f46b8a;
   width: 34px !important;
   height: 41px !important;
   margin-left: -17px !important;
@@ -819,8 +844,6 @@ main.container {
   z-index: 900 !important;
   cursor: pointer;
 }
-
-
 .gebruiker-pin {
   background: #1d70b8;
   border: 3px solid white;
@@ -1332,13 +1355,15 @@ border: 1px solid #d5e2dd;
 background: #e2ece8;
 }
 .actie-knop.primair {
-grid-column: span 2;
-background: #2b7a78;
-color: white;
-border-color: #2b7a78;
+  grid-column: span 2;
+  background: #f46b8a;
+  color: white;
+  border-color: #f46b8a;
+  box-shadow: 0 4px 12px rgba(244, 107, 138, 0.25);
 }
 .actie-knop.primair:hover {
-background: #205e5c;
+  background: #df5373;
+  border-color: #df5373;
 }
 .actie-knop.deel-knop {
 grid-column: span 2;
