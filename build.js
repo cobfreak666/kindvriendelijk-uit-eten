@@ -259,7 +259,7 @@ function genereerRestaurantPagina(plek) {
       </div>
 
       <div class="modal-badges" style="margin-bottom: 18px;">
-        <span class="badge-speel">${escapeHtml(plek.type || 'Speeltuin')}</span>
+        <span class="badge-speel speel-${escapeHtml(plek.categorie || 'buiten')}">${escapeHtml(plek.type || 'Speeltuin')}</span>
         <span id="liveOpenStatus"></span>
         <a href="../gemeente/${gemeenteSlug}.html" class="badge-speel" style="text-decoration:none;">Meer in ${escapeHtml(plek.gemeente)}</a>
         <span id="titelVorkBadge" class="vorkjes-lijst-badge" style="${plek.vorkjesAantal > 0 ? '' : 'display:none;'}">
@@ -562,7 +562,7 @@ function genereerGemeentePagina(gemeente, plekken) {
       <div class="restaurant-kaart" style="margin-bottom:12px;">
         <div class="kaart-titel-rij">
           <h3><a href="../restaurant/${rSlug}.html" style="color:#2b7a78; text-decoration:none;">${escapeHtml(p.naam)}</a></h3>
-          <span class="speel-pill">${escapeHtml(p.type)}</span>
+          <span class="speel-pill speel-${escapeHtml(p.categorie || 'buiten')}">${escapeHtml(p.type)}</span>
         </div>
         <p class="kaart-adres">${pinSvg}<span>${escapeHtml(p.adres || p.gemeente)}</span></p>
         <p>${escapeHtml(p.info)}</p>
