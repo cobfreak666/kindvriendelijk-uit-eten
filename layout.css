@@ -651,6 +651,29 @@ main.container {
   margin-top: 2px;
 }
 
+.kaart-titel-rij {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.kaart-adres {
+  color: #525e58;
+  font-size: 13px;
+  margin: 4px 0 6px;
+}
+
+.lijst-meer-knop {
+  color: #2b7a78;
+  font-size: 13px;
+  font-weight: bold;
+  display: inline-block;
+  margin-top: 6px;
+}
+
+
 /* Rechterkolom: Swipebare fotocarrousel */
 .kaart-media-box {
   position: relative;
