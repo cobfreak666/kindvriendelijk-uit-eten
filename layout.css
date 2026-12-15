@@ -751,6 +751,54 @@ main.container {
   background: #ffffff;
   transform: scale(1.2);
 }
+/* Pijltjes op de foto voor desktop */
+.foto-pijl {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255, 255, 255, 0.9);
+  color: #1f2e29;
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  opacity: 0;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22);
+  transition: opacity 0.2s, background 0.2s, transform 0.15s;
+  z-index: 3;
+}
+
+.foto-pijl.vorige {
+  left: 6px;
+}
+
+.foto-pijl.volgende {
+  right: 6px;
+}
+
+.kaart-media-box:hover .foto-pijl,
+.foto-pijl:focus-visible {
+  opacity: 1;
+}
+
+.foto-pijl:hover {
+  background: #ffffff;
+  color: #2b7a78;
+  transform: translateY(-50%) scale(1.08);
+}
+
+@media (hover: none) {
+  .foto-pijl {
+    display: none;
+  }
+}
 
 /* Foto's in kaart pop-up en detailvenster */
 .popup-foto {
