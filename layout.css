@@ -570,42 +570,195 @@ main.container {
    5. RESTAURANTKAARTJES & BADGES
    ===================================== */
 .restaurant-kaart {
-  border: 1px solid #e5e9e5;
-  padding: 14px;
-  border-radius: 10px;
-  cursor: pointer;
-  transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
-}
-
-.restaurant-kaart:hover,
-.restaurant-kaart.geselecteerd {
-  border: 2px solid #2b7a78;
-  background: #f2f9f7;
-  padding: 13px;
-}
-
-.kaart-titel-rij {
   display: flex;
   justify-content: space-between;
-  align-items: flex-start;
-  gap: 8px;
-  margin-bottom: 6px;
+  align-items: stretch;
+  gap: 14px;
+  background: #ffffff;
+  border: 1px solid #e5e9e5;
+  padding: 15px;
+  border-radius: 16px;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s, box-shadow 0.2s, transform 0.15s;
+}
+
+.restaurant-kaart:hover {
+  border-color: #b8d8d2;
+  box-shadow: 0 6px 18px rgba(27, 79, 77, 0.08);
+}
+
+.restaurant-kaart.geselecteerd {
+  border: 2px solid #2b7a78;
+  background: #f4faf8;
+  padding: 14px;
+}
+
+.kaart-info-kolom {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 7px;
 }
 
 .restaurant-kaart h3 {
   margin: 0;
-  color: #2b7a78;
-  font-size: 16px;
-  line-height: 1.3;
+  color: #1f2e29;
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1.25;
 }
 
-.kaart-meta-rij {
+.kaart-sub-rij {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
-  margin-bottom: 8px;
+  gap: 8px;
+  font-size: 13px;
+  color: #525e58;
 }
+
+.kaart-score {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-weight: 800;
+  color: #8a5a00;
+}
+
+.kaart-score svg {
+  color: #e5a93c;
+}
+
+.kaart-score .score-aantal {
+  font-weight: 500;
+  color: #6c7a73;
+}
+
+.kaart-gemeente-tekst {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-weight: 600;
+}
+
+.kaart-badges-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  margin-top: 2px;
+}
+
+/* Rechterkolom: Swipebare fotocarrousel */
+.kaart-media-box {
+  position: relative;
+  width: 124px;
+  min-height: 116px;
+  border-radius: 12px;
+  overflow: hidden;
+  flex-shrink: 0;
+  background: #eaf4f1;
+}
+
+.kaart-foto-slider {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.kaart-foto-slider::-webkit-scrollbar {
+  display: none;
+}
+
+.kaart-slide-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  flex-shrink: 0;
+  scroll-snap-align: start;
+}
+
+/* Witte pil met afstand onderaan in de foto */
+.foto-afstand-pil {
+  position: absolute;
+  bottom: 7px;
+  right: 7px;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  background: rgba(255, 255, 255, 0.94);
+  color: #205e5c;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 3px 8px;
+  border-radius: 999px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+  pointer-events: none;
+}
+
+/* Bolletjes bovenaan bij meerdere foto's */
+.foto-dots {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  display: flex;
+  gap: 4px;
+  background: rgba(0, 0, 0, 0.35);
+  padding: 3px 6px;
+  border-radius: 999px;
+  pointer-events: none;
+}
+
+.foto-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.55);
+  transition: background 0.2s, transform 0.2s;
+}
+
+.foto-dot.actief {
+  background: #ffffff;
+  transform: scale(1.2);
+}
+
+/* Foto's in kaart pop-up en detailvenster */
+.popup-foto {
+  width: 100%;
+  height: 130px;
+  object-fit: cover;
+  display: block;
+  background: #eaf4f1;
+}
+
+.modal-foto {
+  width: calc(100% + 56px);
+  margin: -28px -28px 18px -28px;
+  height: 220px;
+  object-fit: cover;
+  display: block;
+  background: #eaf4f1;
+}
+
+@media (max-width: 500px) {
+  .kaart-media-box {
+    width: 112px;
+    min-height: 108px;
+  }
+  .modal-foto {
+    width: calc(100% + 40px);
+    margin: -20px -20px 16px -20px;
+    height: 180px;
+  }
+}
+
 
 .speel-pill,
 .badge-speel,
@@ -684,61 +837,6 @@ main.container {
   padding: 2px 8px;
   border-radius: 12px;
   vertical-align: middle;
-}
-
-.restaurant-kaart p {
-  font-size: 13px;
-  line-height: 1.45;
-  margin: 4px 0;
-  color: #4a5751;
-}
-
-.restaurant-kaart .kaart-adres {
-  color: #525e58;
-  font-size: 12.5px;
-  margin-bottom: 6px;
-}
-
-.restaurant-kaart .kaart-beschrijving {
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
-.lijst-badges {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 5px;
-  margin: 8px 0;
-}
-
-.popup-mini-badge {
-  background: #f5f7f4;
-  border: 1px solid #e5e9e5;
-  color: #303d38;
-  font-size: 11px;
-  padding: 3px 7px;
-  border-radius: 6px;
-}
-
-.lijst-meer-knop {
-  background: none;
-  border: none;
-  padding: 0;
-  margin-top: 8px;
-  color: #2b7a78;
-  font-family: Arial, sans-serif;
-  font-size: 13px;
-  font-weight: bold;
-  cursor: pointer;
-  display: inline-block;
-}
-
-.lijst-meer-knop:hover {
-  text-decoration: underline;
-  color: #205e5c;
 }
 
 .kaart-adres,
