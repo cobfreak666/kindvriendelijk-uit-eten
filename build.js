@@ -41,8 +41,10 @@ function verwerkData(data) {
     kindermenu: rij.kindermenu === true || String(rij.kindermenu).toUpperCase() === 'TRUE',
     kinderstoelen: rij.kinderstoelen === true || String(rij.kinderstoelen).toUpperCase() === 'TRUE',
     verschoontafel: rij.verschoontafel === true || String(rij.verschoontafel).toUpperCase() === 'TRUE',
-    telefoon: rij.telefoon ? String(rij.telefoon) : ''
+    telefoon: rij.telefoon ? String(rij.telefoon) : '',
+    foto: veiligeUrl(rij.foto)
   })).filter(p => !isNaN(p.lat) && !isNaN(p.lng) && p.naam);
+
 }
 
 function naar24Uur(tijdTekst) {
@@ -193,7 +195,8 @@ function genereerRestaurantPagina(plek) {
     url: paginaUrl
   };
 
-  if (plek.telefoon) jsonLd.telephone = plek.telefoon;
+    if (plek.telefoon) jsonLd.telephone = plek.telefoon;
+  if (plek.foto) jsonLd.image = plek.foto;
   if (plek.vorkjesAantal > 0) {
     jsonLd.aggregateRating = {
       '@type': 'AggregateRating',
@@ -248,10 +251,12 @@ function genereerRestaurantPagina(plek) {
   </div>
 
   <main class="container" style="max-width: 780px; margin-top: -24px;">
-    <article class="zoek-paneel">
+      <article class="zoek-paneel">
       ${broodkruimel.html}
+      ${plek.foto ? `<img src="${escapeHtml(plek.foto)}" alt="Foto van ${escapeHtml(plek.naam)}" class="modal-foto" style="width:100%; margin:0 0 18px 0; border-radius:12px;" loading="lazy" onerror="this.remove()">` : ''}
 
       <div class="modal-adres-rij">
+
         <p class="modal-adres">${pinSvg}<span>${escapeHtml(plek.adres || plek.gemeente)}</span></p>
         <button type="button" id="kopieerAdresKnop" class="kopieer-adres-knop" title="Kopieer adres voor Waze of gps">
           ${kopieerSvg}<span>Kopieer adres</span>
@@ -556,19 +561,26 @@ function genereerGemeentePagina(gemeente, plekken) {
 
   const metaBeschrijving = `Ontdek ${aantalTekst} in ${gemeente}${namenTekst}. Bekijk openingsuren, voorzieningen en kaart.`;
 
-  const kaartjesHtml = plekken.map(p => {
+    const kaartjesHtml = plekken.map(p => {
     const rSlug = maakRestaurantSlug(p);
+    const fotoHtml = p.foto
+      ? `<img src="${escapeHtml(p.foto)}" alt="Foto van ${escapeHtml(p.naam)}" class="kaart-foto" loading="lazy" onerror="this.remove(); this.parentElement.classList.remove('met-foto');">`
+      : '';
     return `
-      <div class="restaurant-kaart" style="margin-bottom:12px;">
-        <div class="kaart-titel-rij">
-          <h3><a href="../restaurant/${rSlug}.html" style="color:#2b7a78; text-decoration:none;">${escapeHtml(p.naam)}</a></h3>
-          <span class="speel-pill speel-${escapeHtml(p.categorie || 'buiten')}">${escapeHtml(p.type)}</span>
+      <div class="restaurant-kaart${p.foto ? ' met-foto' : ''}" style="margin-bottom:12px;">
+        ${fotoHtml}
+        <div class="kaart-inhoud">
+          <div class="kaart-titel-rij">
+            <h3><a href="../restaurant/${rSlug}.html" style="color:#2b7a78; text-decoration:none;">${escapeHtml(p.naam)}</a></h3>
+            <span class="speel-pill speel-${escapeHtml(p.categorie || 'buiten')}">${escapeHtml(p.type)}</span>
+          </div>
+          <p class="kaart-adres">${pinSvg}<span>${escapeHtml(p.adres || p.gemeente)}</span></p>
+          <p>${escapeHtml(p.info)}</p>
+          <a href="../restaurant/${rSlug}.html" class="lijst-meer-knop" style="text-decoration:none;">Bekijk alle details &amp; openingsuren →</a>
         </div>
-        <p class="kaart-adres">${pinSvg}<span>${escapeHtml(p.adres || p.gemeente)}</span></p>
-        <p>${escapeHtml(p.info)}</p>
-        <a href="../restaurant/${rSlug}.html" class="lijst-meer-knop" style="text-decoration:none;">Bekijk alle details &amp; openingsuren →</a>
       </div>`;
   }).join('\n');
+
 
   return `<!DOCTYPE html>
 <html lang="nl-BE">
