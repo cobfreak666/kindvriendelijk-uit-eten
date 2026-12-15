@@ -86,8 +86,9 @@ function verwerkRuweData(data) {
       lng: parseFloat(String(rij.lng).replace(',', '.')),
       kindermenu: rij.kindermenu === true || String(rij.kindermenu).toUpperCase() === 'TRUE',
       kinderstoelen: rij.kinderstoelen === true || String(rij.kinderstoelen).toUpperCase() === 'TRUE',
-      verschoontafel: rij.verschoontafel === true || String(rij.verschoontafel).toUpperCase() === 'TRUE',
-      telefoon: rij.telefoon ? String(rij.telefoon) : ''
+            verschoontafel: rij.verschoontafel === true || String(rij.verschoontafel).toUpperCase() === 'TRUE',
+      telefoon: rij.telefoon ? String(rij.telefoon) : '',
+      foto: veiligeUrl(rij.foto)
     };
   }).filter(function(plek) {
     return !isNaN(plek.lat) && !isNaN(plek.lng);
@@ -622,10 +623,9 @@ function toonLijst(resultaten) {
     return;
   }
 
-  var fragment = document.createDocumentFragment(); // <-- NIEUW: onzichtbare verzameldoos
+  var fragment = document.createDocumentFragment();
 
-    resultaten.forEach(function(plek) {
-
+  resultaten.forEach(function(plek) {
     var kaartje = document.createElement('div');
     kaartje.className = 'restaurant-kaart';
     kaartje.dataset.naam = plek.naam;
@@ -644,7 +644,25 @@ function toonLijst(resultaten) {
       kaartje.classList.add('geselecteerd');
     }
 
-        // 1. Bovenste rij: Titel links, vorkjes-score rechts
+    // Foto toevoegen indien aanwezig
+    if (plek.foto) {
+      kaartje.classList.add('met-foto');
+      var thumb = document.createElement('img');
+      thumb.src = plek.foto;
+      thumb.alt = 'Foto van ' + plek.naam;
+      thumb.className = 'kaart-foto';
+      thumb.loading = 'lazy';
+      thumb.onerror = function() {
+        this.remove();
+        kaartje.classList.remove('met-foto');
+      };
+      kaartje.appendChild(thumb);
+    }
+
+    var inhoudWrapper = document.createElement('div');
+    inhoudWrapper.className = 'kaart-inhoud';
+
+    // 1. Bovenste rij: Titel links, vorkjes-score rechts
     var titelRij = document.createElement('div');
     titelRij.className = 'kaart-titel-rij';
 
@@ -661,7 +679,7 @@ function toonLijst(resultaten) {
       titelRij.appendChild(vorkSpan);
     }
 
-    kaartje.appendChild(titelRij);
+    inhoudWrapper.appendChild(titelRij);
 
     // 2. Tweede rij: Open/gesloten status + Speeltype + Afstand op één lijn
     var metaRij = document.createElement('div');
@@ -673,9 +691,9 @@ function toonLijst(resultaten) {
     }
 
     var speelSpan = document.createElement('span');
-speelSpan.className = 'speel-pill speel-' + (plek.categorie || 'buiten');
-speelSpan.textContent = plek.type;
-metaRij.appendChild(speelSpan);
+    speelSpan.className = 'speel-pill speel-' + (plek.categorie || 'buiten');
+    speelSpan.textContent = plek.type;
+    metaRij.appendChild(speelSpan);
 
     if (gebruikerLocatie && plek.afstand !== undefined) {
       var afstandSpan = document.createElement('span');
@@ -685,40 +703,40 @@ metaRij.appendChild(speelSpan);
       metaRij.appendChild(afstandSpan);
     }
 
-    kaartje.appendChild(metaRij);
+    inhoudWrapper.appendChild(metaRij);
 
     // 3. Derde rij: Adres + compacte omschrijving (max 2 regels)
     var gemeente = document.createElement('p');
     gemeente.className = 'kaart-adres';
     gemeente.innerHTML = locatieTekst(plek);
 
-
     var info = document.createElement('p');
     info.className = 'kaart-beschrijving';
     info.textContent = plek.info;
 
-    kaartje.appendChild(gemeente);
-    kaartje.appendChild(info);
-
+    inhoudWrapper.appendChild(gemeente);
+    inhoudWrapper.appendChild(info);
 
     var badgesHtml = maakVoorzieningenBadgesHtml(plek);
     if (badgesHtml) {
       var badgesDiv = document.createElement('div');
       badgesDiv.className = 'lijst-badges';
       badgesDiv.innerHTML = badgesHtml;
-      kaartje.appendChild(badgesDiv);
+      inhoudWrapper.appendChild(badgesDiv);
     }
 
-        var meer = document.createElement('button');
+    var meer = document.createElement('button');
     meer.type = 'button';
     meer.className = 'lijst-meer-knop';
     meer.textContent = 'Meer informatie →';
     meer.addEventListener('click', function(e) {
-      e.stopPropagation(); // Voorkomt dat ook de klik op het kaartje zelf wordt uitgevoerd
+      e.stopPropagation();
       markeerKaartjeInLijst(plek.naam, false);
       openRestaurantModal(plek);
     });
-    kaartje.appendChild(meer);
+    inhoudWrapper.appendChild(meer);
+
+    kaartje.appendChild(inhoudWrapper);
 
     kaartje.addEventListener('mouseenter', function() {
       pinnetjesLaag.eachLayer(function(marker) {
@@ -736,7 +754,7 @@ metaRij.appendChild(speelSpan);
       });
     });
 
-            // Klikken op het kaartje: op mobiel direct het detailvenster, op desktop naar het pinnetje (en cluster openen)
+    // Klikken op het kaartje: op mobiel direct het detailvenster, op desktop naar het pinnetje
     kaartje.addEventListener('click', function() {
       markeerKaartjeInLijst(plek.naam, false);
 
@@ -756,17 +774,11 @@ metaRij.appendChild(speelSpan);
       });
     });
 
-
-
-
-        fragment.appendChild(kaartje); // <-- AANGEPAST: eerst in de verzameldoos
-
+    fragment.appendChild(kaartje);
   });
 
-  lijst.appendChild(fragment); // <-- NIEUW: in 1 keer op de pagina zetten
+  lijst.appendChild(fragment);
 }
-
-
 
 // =====================================
 // PINNETJES OP DE KAART
@@ -776,7 +788,7 @@ function toonPinnetjes(resultaten) {
   pinnetjesLaag.clearLayers();
 
   resultaten.forEach(function(plek) {
-        var marker = L.marker(
+    var marker = L.marker(
       [plek.lat, plek.lng],
       {
         icon: maakSpeeltuinIcoon(plek.categorie)
@@ -785,7 +797,6 @@ function toonPinnetjes(resultaten) {
 
     marker.plekNaam = plek.naam;
 
-                var badgesHtml = maakVoorzieningenBadgesHtml(plek);
     var statusHtml = maakStatusBadgeHtml(plek);
 
     var vorkjesPopupHtml = '';
@@ -803,7 +814,20 @@ function toonPinnetjes(resultaten) {
     var popupInhoud = document.createElement('div');
     popupInhoud.className = 'kaart-popup';
 
-    popupInhoud.innerHTML =
+    if (plek.foto) {
+      var popupImg = document.createElement('img');
+      popupImg.src = plek.foto;
+      popupImg.alt = 'Foto van ' + plek.naam;
+      popupImg.className = 'popup-foto';
+      popupImg.loading = 'lazy';
+      popupImg.onerror = function() { this.remove(); };
+      popupInhoud.appendChild(popupImg);
+    }
+
+    var popupBody = document.createElement('div');
+    popupBody.className = 'popup-body';
+
+    popupBody.innerHTML =
       '<div class="popup-top">' +
         '<span class="popup-gemeente">' + kleinePinSvg + '<span>' + escapeHtml(plek.gemeente) + '</span>' + afstandHtml + '</span>' +
         '<h3>' + escapeHtml(plek.naam) + vorkjesPopupHtml + '</h3>' +
@@ -814,10 +838,6 @@ function toonPinnetjes(resultaten) {
       '</div>' +
       '<p class="popup-info">' + escapeHtml(plek.info) + '</p>';
 
-
-
-
-
     var infoKnop = document.createElement('button');
     infoKnop.type = 'button';
     infoKnop.className = 'popup-knop';
@@ -826,13 +846,13 @@ function toonPinnetjes(resultaten) {
       openRestaurantModal(plek);
     });
 
-    popupInhoud.appendChild(infoKnop);
+    popupBody.appendChild(infoKnop);
+    popupInhoud.appendChild(popupBody);
 
-        marker.bindPopup(popupInhoud, {
+    marker.bindPopup(popupInhoud, {
       maxWidth: 295,
       className: 'custom-leaflet-popup'
     });
-
 
     marker.on('click', function() {
       markeerKaartjeInLijst(plek.naam, true);
@@ -841,8 +861,6 @@ function toonPinnetjes(resultaten) {
     marker.addTo(pinnetjesLaag);
   });
 }
-
-
 
 // =====================================
 // IN MIJN BUURT (GPS) & HEEL DE REGIO
@@ -1003,11 +1021,19 @@ function resetFilters() {
 function openRestaurantModal(plek) {
   laatstActiefElement = document.activeElement;
 
-  var details = document.getElementById('restaurantDetails');
+    var details = document.getElementById('restaurantDetails');
   details.innerHTML = '';
 
+  if (plek.foto) {
+    var modalImg = document.createElement('img');
+    modalImg.src = plek.foto;
+    modalImg.alt = 'Foto van ' + plek.naam;
+    modalImg.className = 'modal-foto';
+    modalImg.onerror = function() { this.remove(); };
+    details.appendChild(modalImg);
+  }
+
   var header = document.createElement('div');
-  header.className = 'modal-header';
 
     var titel = document.createElement('h2');
   titel.textContent = plek.naam;
