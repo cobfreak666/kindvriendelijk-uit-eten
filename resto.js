@@ -727,7 +727,7 @@ function toonLijst(resultaten) {
 
       mediaBox.appendChild(slider);
 
-      // Bolletjes-indicator als er meerdere foto's zijn
+            // Bolletjes + klikbare pijltjes (‹ en ›) voor op desktop
       if (geldigeFotos.length > 1) {
         var dots = document.createElement('div');
         dots.className = 'foto-dots';
@@ -737,6 +737,32 @@ function toonLijst(resultaten) {
           dots.appendChild(dot);
         });
         mediaBox.appendChild(dots);
+
+        var vorigeKnop = document.createElement('button');
+        vorigeKnop.type = 'button';
+        vorigeKnop.className = 'foto-pijl vorige';
+        vorigeKnop.setAttribute('aria-label', 'Vorige foto');
+        vorigeKnop.innerHTML = '&#8249;';
+
+        var volgendeKnop = document.createElement('button');
+        volgendeKnop.type = 'button';
+        volgendeKnop.className = 'foto-pijl volgende';
+        volgendeKnop.setAttribute('aria-label', 'Volgende foto');
+        volgendeKnop.innerHTML = '&#8250;';
+
+        function bladerFoto(richting, e) {
+          e.stopPropagation();
+          var breedte = slider.clientWidth || 1;
+          var huidig = Math.round(slider.scrollLeft / breedte);
+          var nieuw = (huidig + richting + geldigeFotos.length) % geldigeFotos.length;
+          slider.scrollTo({ left: nieuw * breedte, behavior: 'smooth' });
+        }
+
+        vorigeKnop.addEventListener('click', function(e) { bladerFoto(-1, e); });
+        volgendeKnop.addEventListener('click', function(e) { bladerFoto(1, e); });
+
+        mediaBox.appendChild(vorigeKnop);
+        mediaBox.appendChild(volgendeKnop);
 
         slider.addEventListener('scroll', function() {
           var breedte = slider.clientWidth || 1;
