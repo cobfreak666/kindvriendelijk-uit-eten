@@ -86,10 +86,14 @@ function verwerkRuweData(data) {
       lng: parseFloat(String(rij.lng).replace(',', '.')),
       kindermenu: rij.kindermenu === true || String(rij.kindermenu).toUpperCase() === 'TRUE',
       kinderstoelen: rij.kinderstoelen === true || String(rij.kinderstoelen).toUpperCase() === 'TRUE',
-            verschoontafel: rij.verschoontafel === true || String(rij.verschoontafel).toUpperCase() === 'TRUE',
+      verschoontafel: rij.verschoontafel === true || String(rij.verschoontafel).toUpperCase() === 'TRUE',
       telefoon: rij.telefoon ? String(rij.telefoon) : '',
-      foto: veiligeUrl(rij.foto)
+      fotos: String(rij.foto || '')
+        .split(/[\n,]+/)
+        .map(function(u) { return veiligeUrl(u); })
+        .filter(Boolean)
     };
+
   }).filter(function(plek) {
     return !isNaN(plek.lat) && !isNaN(plek.lng);
   });
@@ -644,100 +648,117 @@ function toonLijst(resultaten) {
       kaartje.classList.add('geselecteerd');
     }
 
-    // Foto toevoegen indien aanwezig
-    if (plek.foto) {
-      kaartje.classList.add('met-foto');
-      var thumb = document.createElement('img');
-      thumb.src = plek.foto;
-      thumb.alt = 'Foto van ' + plek.naam;
-      thumb.className = 'kaart-foto';
-      thumb.loading = 'lazy';
-      thumb.onerror = function() {
-        this.remove();
-        kaartje.classList.remove('met-foto');
-      };
-      kaartje.appendChild(thumb);
-    }
-
-    var inhoudWrapper = document.createElement('div');
-    inhoudWrapper.className = 'kaart-inhoud';
-
-    // 1. Bovenste rij: Titel links, vorkjes-score rechts
-    var titelRij = document.createElement('div');
-    titelRij.className = 'kaart-titel-rij';
+    // 1. LINKERKOLOM: Rustige, beperkte gegevens
+    var infoKolom = document.createElement('div');
+    infoKolom.className = 'kaart-info-kolom';
 
     var titel = document.createElement('h3');
     titel.textContent = plek.naam;
-    titelRij.appendChild(titel);
+    infoKolom.appendChild(titel);
+
+    // Rij met vorkjes-score + gemeente
+    var subRij = document.createElement('div');
+    subRij.className = 'kaart-sub-rij';
 
     if (plek.vorkjesAantal > 0) {
       var vorkSpan = document.createElement('span');
-      vorkSpan.className = 'vorkjes-lijst-badge';
-      vorkSpan.style.marginLeft = '0';
-      vorkSpan.style.flexShrink = '0';
-      vorkSpan.innerHTML = maakVorkSvg(13) + ' ' + plek.vorkjesGemiddelde.toFixed(1).replace('.', ',') + ' (' + plek.vorkjesAantal + ')';
-      titelRij.appendChild(vorkSpan);
+      vorkSpan.className = 'kaart-score';
+      vorkSpan.innerHTML = maakVorkSvg(13) + ' ' + plek.vorkjesGemiddelde.toFixed(1).replace('.', ',') + ' <span class="score-aantal">(' + plek.vorkjesAantal + ')</span>';
+      subRij.appendChild(vorkSpan);
     }
 
-    inhoudWrapper.appendChild(titelRij);
+    var gemSpan = document.createElement('span');
+    gemSpan.className = 'kaart-gemeente-tekst';
+    gemSpan.innerHTML = kleinePinSvg + '<span>' + escapeHtml(plek.gemeente) + '</span>';
+    subRij.appendChild(gemSpan);
 
-    // 2. Tweede rij: Open/gesloten status + Speeltype + Afstand op één lijn
-    var metaRij = document.createElement('div');
-    metaRij.className = 'kaart-meta-rij';
+    infoKolom.appendChild(subRij);
 
-    var statusHtml = maakStatusBadgeHtml(plek);
-    if (statusHtml) {
-      metaRij.innerHTML += statusHtml;
-    }
+    // Badges onder elkaar (Speeltype + Nu open)
+    var badgesKolom = document.createElement('div');
+    badgesKolom.className = 'kaart-badges-stack';
 
     var speelSpan = document.createElement('span');
     speelSpan.className = 'speel-pill speel-' + (plek.categorie || 'buiten');
     speelSpan.textContent = plek.type;
-    metaRij.appendChild(speelSpan);
+    badgesKolom.appendChild(speelSpan);
 
-    if (gebruikerLocatie && plek.afstand !== undefined) {
-      var afstandSpan = document.createElement('span');
-      afstandSpan.className = 'afstand-badge';
-      afstandSpan.style.marginLeft = '0';
-      afstandSpan.innerHTML = iconen.auto + plek.afstand.toFixed(1).replace('.', ',') + ' km';
-      metaRij.appendChild(afstandSpan);
+    var statusHtml = maakStatusBadgeHtml(plek);
+    if (statusHtml) {
+      badgesKolom.insertAdjacentHTML('beforeend', statusHtml);
     }
 
-    inhoudWrapper.appendChild(metaRij);
+    infoKolom.appendChild(badgesKolom);
+    kaartje.appendChild(infoKolom);
 
-    // 3. Derde rij: Adres + compacte omschrijving (max 2 regels)
-    var gemeente = document.createElement('p');
-    gemeente.className = 'kaart-adres';
-    gemeente.innerHTML = locatieTekst(plek);
+    // 2. RECHTERKOLOM: Swipebare fotocarrousel + afstand-pil
+    var geldigeFotos = plek.fotos || [];
+    if (geldigeFotos.length > 0) {
+      kaartje.classList.add('met-foto-rechts');
 
-    var info = document.createElement('p');
-    info.className = 'kaart-beschrijving';
-    info.textContent = plek.info;
+      var mediaBox = document.createElement('div');
+      mediaBox.className = 'kaart-media-box';
 
-    inhoudWrapper.appendChild(gemeente);
-    inhoudWrapper.appendChild(info);
+      var slider = document.createElement('div');
+      slider.className = 'kaart-foto-slider';
 
-    var badgesHtml = maakVoorzieningenBadgesHtml(plek);
-    if (badgesHtml) {
-      var badgesDiv = document.createElement('div');
-      badgesDiv.className = 'lijst-badges';
-      badgesDiv.innerHTML = badgesHtml;
-      inhoudWrapper.appendChild(badgesDiv);
+      geldigeFotos.forEach(function(fotoUrl, index) {
+        var img = document.createElement('img');
+        img.src = fotoUrl;
+        img.alt = plek.naam + ' foto ' + (index + 1);
+        img.className = 'kaart-slide-img';
+        img.loading = 'lazy';
+        img.onerror = function() {
+          this.remove();
+          if (slider.children.length === 0) {
+            mediaBox.remove();
+            kaartje.classList.remove('met-foto-rechts');
+          }
+        };
+        slider.appendChild(img);
+      });
+
+      // Voorkom dat swipen/slepen op de foto het kaartje opent
+      slider.addEventListener('click', function(e) {
+        if (geldigeFotos.length > 1) {
+          e.stopPropagation();
+        }
+      });
+
+      mediaBox.appendChild(slider);
+
+      // Bolletjes-indicator als er meerdere foto's zijn
+      if (geldigeFotos.length > 1) {
+        var dots = document.createElement('div');
+        dots.className = 'foto-dots';
+        geldigeFotos.forEach(function(_, idx) {
+          var dot = document.createElement('span');
+          dot.className = 'foto-dot' + (idx === 0 ? ' actief' : '');
+          dots.appendChild(dot);
+        });
+        mediaBox.appendChild(dots);
+
+        slider.addEventListener('scroll', function() {
+          var breedte = slider.clientWidth || 1;
+          var actiefIdx = Math.round(slider.scrollLeft / breedte);
+          dots.querySelectorAll('.foto-dot').forEach(function(d, i) {
+            d.classList.toggle('actief', i === actiefIdx);
+          });
+        }, { passive: true });
+      }
+
+      // Witte afstand-pil onderaan rechts in de foto
+      if (gebruikerLocatie && plek.afstand !== undefined) {
+        var afstandPil = document.createElement('span');
+        afstandPil.className = 'foto-afstand-pil';
+        afstandPil.innerHTML = kleinePinSvg + ' ' + plek.afstand.toFixed(1).replace('.', ',') + ' km';
+        mediaBox.appendChild(afstandPil);
+      }
+
+      kaartje.appendChild(mediaBox);
     }
 
-    var meer = document.createElement('button');
-    meer.type = 'button';
-    meer.className = 'lijst-meer-knop';
-    meer.textContent = 'Meer informatie →';
-    meer.addEventListener('click', function(e) {
-      e.stopPropagation();
-      markeerKaartjeInLijst(plek.naam, false);
-      openRestaurantModal(plek);
-    });
-    inhoudWrapper.appendChild(meer);
-
-    kaartje.appendChild(inhoudWrapper);
-
+    // Hover & Klik interactie
     kaartje.addEventListener('mouseenter', function() {
       pinnetjesLaag.eachLayer(function(marker) {
         if (marker.plekNaam === plek.naam && marker._icon) {
@@ -754,7 +775,6 @@ function toonLijst(resultaten) {
       });
     });
 
-    // Klikken op het kaartje: op mobiel direct het detailvenster, op desktop naar het pinnetje
     kaartje.addEventListener('click', function() {
       markeerKaartjeInLijst(plek.naam, false);
 
