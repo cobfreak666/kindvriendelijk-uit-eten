@@ -834,15 +834,16 @@ function toonPinnetjes(resultaten) {
     var popupInhoud = document.createElement('div');
     popupInhoud.className = 'kaart-popup';
 
-    if (plek.foto) {
+      if (plek.fotos && plek.fotos.length > 0) {
       var popupImg = document.createElement('img');
-      popupImg.src = plek.foto;
+      popupImg.src = plek.fotos[0];
       popupImg.alt = 'Foto van ' + plek.naam;
       popupImg.className = 'popup-foto';
       popupImg.loading = 'lazy';
       popupImg.onerror = function() { this.remove(); };
       popupInhoud.appendChild(popupImg);
     }
+
 
     var popupBody = document.createElement('div');
     popupBody.className = 'popup-body';
@@ -1044,14 +1045,15 @@ function openRestaurantModal(plek) {
     var details = document.getElementById('restaurantDetails');
   details.innerHTML = '';
 
-  if (plek.foto) {
+    if (plek.fotos && plek.fotos.length > 0) {
     var modalImg = document.createElement('img');
-    modalImg.src = plek.foto;
+    modalImg.src = plek.fotos[0];
     modalImg.alt = 'Foto van ' + plek.naam;
     modalImg.className = 'modal-foto';
     modalImg.onerror = function() { this.remove(); };
     details.appendChild(modalImg);
   }
+
 
   var header = document.createElement('div');
 
