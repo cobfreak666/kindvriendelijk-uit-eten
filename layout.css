@@ -906,10 +906,14 @@ background: #dce6e2;
 color: #2b7a78;
 }
 .kaart-popup {
-font-family: Arial, sans-serif;
-padding: 15px;
-background: white;
+  font-family: inherit;
+  background: white;
 }
+
+.popup-body {
+  padding: 15px;
+}
+
 .popup-top {
 border-bottom: 1px solid #eef2ef;
 padding-bottom: 10px;
@@ -1762,4 +1766,57 @@ textarea:focus-visible,
 h1, h2, h3, .header-badge {
   font-family: 'Nunito', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 }
+
+/* =====================================
+   AFBEELDINGEN (LIJST, POP-UP & MODAL)
+   ===================================== */
+.restaurant-kaart.met-foto {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+}
+
+.kaart-foto {
+  width: 96px;
+  height: 112px;
+  object-fit: cover;
+  border-radius: 8px;
+  flex-shrink: 0;
+  background: #eaf4f1;
+}
+
+.kaart-inhoud {
+  flex: 1;
+  min-width: 0;
+}
+
+.popup-foto {
+  width: 100%;
+  height: 130px;
+  object-fit: cover;
+  display: block;
+  background: #eaf4f1;
+}
+
+.modal-foto {
+  width: calc(100% + 56px);
+  margin: -28px -28px 18px -28px;
+  height: 220px;
+  object-fit: cover;
+  display: block;
+  background: #eaf4f1;
+}
+
+@media (max-width: 500px) {
+  .kaart-foto {
+    width: 82px;
+    height: 100px;
+  }
+  .modal-foto {
+    width: calc(100% + 40px);
+    margin: -20px -20px 16px -20px;
+    height: 180px;
+  }
+}
+
 
