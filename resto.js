@@ -1895,10 +1895,14 @@ document.addEventListener('keydown', function(e) {
     sluitSuggestieModal();
     sluitVakantieModal();
     sluitFiltersPaneel();
-    ['privacyModal', 'disclaimerModal'].forEach(function(id) {
+      ['privacyModal', 'disclaimerModal'].forEach(function(id) {
       var m = document.getElementById(id);
-      if (m) m.style.display = 'none';
+      if (m && m.style.display === 'flex') {
+        m.style.display = 'none';
+        document.body.style.overflow = '';
+      }
     });
+
     return;
   }
 
