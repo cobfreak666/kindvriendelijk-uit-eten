@@ -604,17 +604,13 @@ function markeerKaartjeInLijst(restaurantNaam, scrollNaarKaartje) {
   document.querySelectorAll('.restaurant-kaart').forEach(function(kaartje) {
     if (kaartje.dataset.naam === restaurantNaam) {
       kaartje.classList.add('geselecteerd');
-      if (scrollNaarKaarjeCheck(scrollNaarKaartje)) {
+      if (scrollNaarKaartje === true) {
         kaartje.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       }
     } else {
       kaartje.classList.remove('geselecteerd');
     }
   });
-}
-
-function scrollNaarKaarjeCheck(waarde) {
-  return waarde === true;
 }
 
 function toonLijst(resultaten) {
@@ -1097,15 +1093,75 @@ function openRestaurantModal(plek) {
     var details = document.getElementById('restaurantDetails');
   details.innerHTML = '';
 
-    if (plek.fotos && plek.fotos.length > 0) {
-    var modalImg = document.createElement('img');
-    modalImg.src = plek.fotos[0];
-    modalImg.alt = 'Foto van ' + plek.naam;
-    modalImg.className = 'modal-foto';
-    modalImg.onerror = function() { this.remove(); };
-    details.appendChild(modalImg);
-  }
+      if (plek.fotos && plek.fotos.length > 0) {
+    var modalMediaBox = document.createElement('div');
+    modalMediaBox.className = 'modal-media-box';
 
+    var modalSlider = document.createElement('div');
+    modalSlider.className = 'kaart-foto-slider';
+
+    plek.fotos.forEach(function(fotoUrl, index) {
+      var modalImg = document.createElement('img');
+      modalImg.src = fotoUrl;
+      modalImg.alt = 'Foto ' + (index + 1) + ' van ' + plek.naam;
+      modalImg.className = 'kaart-slide-img';
+      modalImg.onerror = function() {
+        this.remove();
+        if (modalSlider.children.length === 0) {
+          modalMediaBox.remove();
+        }
+      };
+      modalSlider.appendChild(modalImg);
+    });
+
+    modalMediaBox.appendChild(modalSlider);
+
+    if (plek.fotos.length > 1) {
+      var modalDots = document.createElement('div');
+      modalDots.className = 'foto-dots';
+      plek.fotos.forEach(function(_, idx) {
+        var dot = document.createElement('span');
+        dot.className = 'foto-dot' + (idx === 0 ? ' actief' : '');
+        modalDots.appendChild(dot);
+      });
+      modalMediaBox.appendChild(modalDots);
+
+      var modalVorige = document.createElement('button');
+      modalVorige.type = 'button';
+      modalVorige.className = 'foto-pijl vorige';
+      modalVorige.setAttribute('aria-label', 'Vorige foto');
+      modalVorige.innerHTML = '&#8249;';
+
+      var modalVolgende = document.createElement('button');
+      modalVolgende.type = 'button';
+      modalVolgende.className = 'foto-pijl volgende';
+      modalVolgende.setAttribute('aria-label', 'Volgende foto');
+      modalVolgende.innerHTML = '&#8250;';
+
+      function bladerModalFoto(richting) {
+        var breedte = modalSlider.clientWidth || 1;
+        var huidig = Math.round(modalSlider.scrollLeft / breedte);
+        var nieuw = (huidig + richting + plek.fotos.length) % plek.fotos.length;
+        modalSlider.scrollTo({ left: nieuw * breedte, behavior: 'smooth' });
+      }
+
+      modalVorige.addEventListener('click', function() { bladerModalFoto(-1); });
+      modalVolgende.addEventListener('click', function() { bladerModalFoto(1); });
+
+      modalMediaBox.appendChild(modalVorige);
+      modalMediaBox.appendChild(modalVolgende);
+
+      modalSlider.addEventListener('scroll', function() {
+        var breedte = modalSlider.clientWidth || 1;
+        var actiefIdx = Math.round(modalSlider.scrollLeft / breedte);
+        modalDots.querySelectorAll('.foto-dot').forEach(function(d, i) {
+          d.classList.toggle('actief', i === actiefIdx);
+        });
+      }, { passive: true });
+    }
+
+    details.appendChild(modalMediaBox);
+  }
 
   var header = document.createElement('div');
 
@@ -1795,13 +1851,25 @@ function deelRestaurant(plek, knop, deelSvg, vinkSvg) {
 // =====================================
 
 function openSuggestieModal() {
-  document.getElementById('suggestieModal').style.display = 'flex';
+  laatstActiefElement = document.activeElement;
+  var modal = document.getElementById('suggestieModal');
+  modal.style.display = 'flex';
   document.body.style.overflow = 'hidden';
+
+  var eersteVeld = document.getElementById('sugNaam');
+  if (eersteVeld) eersteVeld.focus();
 }
 
 function sluitSuggestieModal() {
-  document.getElementById('suggestieModal').style.display = 'none';
+  var modal = document.getElementById('suggestieModal');
+  if (!modal || modal.style.display === 'none' || modal.style.display === '') return;
+
+  modal.style.display = 'none';
   document.body.style.overflow = '';
+
+  if (laatstActiefElement && typeof laatstActiefElement.focus === 'function') {
+    laatstActiefElement.focus();
+  }
 }
 
 // Sluit het suggestievenster door naast het witte vak te klikken
@@ -1916,7 +1984,8 @@ function controleerStartMelding() {
   var tekstEl = document.getElementById('vakantieModalTekst');
   var modalEl = document.getElementById('vakantieModal');
 
-  if (titelEl && tekstEl && modalEl) {
+    if (titelEl && tekstEl && modalEl) {
+    laatstActiefElement = document.activeElement;
     titelEl.textContent = 'Let op: ' + reden;
     tekstEl.innerHTML =
       'Vandaag is het <strong>' + reden + '</strong>. ' +
@@ -1924,14 +1993,22 @@ function controleerStartMelding() {
     modalEl.style.display = 'flex';
     document.body.style.overflow = 'hidden';
     sessionStorage.setItem('vakantieMeldingGetoond', 'ja');
+
+    var okKnop = modalEl.querySelector('.vakantie-ok-knop');
+    if (okKnop) okKnop.focus();
   }
 }
 
 function sluitVakantieModal() {
   var modalEl = document.getElementById('vakantieModal');
-  if (!modalEl) return;
+  if (!modalEl || modalEl.style.display === 'none' || modalEl.style.display === '') return;
+
   modalEl.style.display = 'none';
   document.body.style.overflow = '';
+
+  if (laatstActiefElement && typeof laatstActiefElement.focus === 'function') {
+    laatstActiefElement.focus();
+  }
 }
 
 // Sluit ook bij klikken naast het venster
