@@ -1865,8 +1865,8 @@ display: block;
 display: none;
 }
 #kaart {
-height: 380px;
-min-height: 380px;
+  height: calc(100dvh - 260px);
+  min-height: 360px;
 }
 #restaurantLijst {
 height: auto;
