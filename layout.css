@@ -1948,8 +1948,8 @@ h1, h2, h3, .header-badge {
 }
 
 .kaart-foto {
-  width: 96px;
-  height: 112px;
+  width: 172px;
+  height: 114px;
   object-fit: cover;
   border-radius: 8px;
   flex-shrink: 0;
@@ -1980,8 +1980,8 @@ h1, h2, h3, .header-badge {
 
 @media (max-width: 500px) {
   .kaart-foto {
-    width: 82px;
-    height: 100px;
+    width: 140px;
+    height: 94px;
   }
   .modal-foto {
     width: calc(100% + 40px);
