@@ -827,7 +827,9 @@ main.container {
 @media (max-width: 500px) {
   .kaart-media-box {
     width: 140px;
+    height: auto;
     min-height: 94px;
+    align-self: stretch;
   }
   .modal-foto {
     width: calc(100% + 40px);
