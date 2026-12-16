@@ -34,18 +34,26 @@ function veiligeUrl(url) {
 }
 
 function verwerkData(data) {
-  return data.map(rij => ({
-    ...rij,
-    lat: parseFloat(String(rij.lat).replace(',', '.')),
-    lng: parseFloat(String(rij.lng).replace(',', '.')),
-    kindermenu: rij.kindermenu === true || String(rij.kindermenu).toUpperCase() === 'TRUE',
-    kinderstoelen: rij.kinderstoelen === true || String(rij.kinderstoelen).toUpperCase() === 'TRUE',
-    verschoontafel: rij.verschoontafel === true || String(rij.verschoontafel).toUpperCase() === 'TRUE',
-    telefoon: rij.telefoon ? String(rij.telefoon) : '',
-    foto: veiligeUrl(rij.foto)
-  })).filter(p => !isNaN(p.lat) && !isNaN(p.lng) && p.naam);
+  return data.map(rij => {
+    const fotos = String(rij.foto || '')
+      .split(/[\n,]+/)
+      .map(u => veiligeUrl(u))
+      .filter(Boolean);
 
+    return {
+      ...rij,
+      lat: parseFloat(String(rij.lat).replace(',', '.')),
+      lng: parseFloat(String(rij.lng).replace(',', '.')),
+      kindermenu: rij.kindermenu === true || String(rij.kindermenu).toUpperCase() === 'TRUE',
+      kinderstoelen: rij.kinderstoelen === true || String(rij.kinderstoelen).toUpperCase() === 'TRUE',
+      verschoontafel: rij.verschoontafel === true || String(rij.verschoontafel).toUpperCase() === 'TRUE',
+      telefoon: rij.telefoon ? String(rij.telefoon) : '',
+      fotos,
+      foto: fotos[0] || ''
+    };
+  }).filter(p => !isNaN(p.lat) && !isNaN(p.lng) && p.naam);
 }
+
 
 function naar24Uur(tijdTekst) {
   return String(tijdTekst).replace(/(\d{1,2}):(\d{2})\s*(AM|PM)?\s*[–-]\s*(\d{1,2}):(\d{2})\s*(AM|PM)?/gi,
