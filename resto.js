@@ -831,7 +831,9 @@ function toonLijst(resultaten) {
 // =====================================
 
 function toonPinnetjes(resultaten) {
+  markersWordenVerverst = true;
   pinnetjesLaag.clearLayers();
+  markersWordenVerverst = false;
 
   resultaten.forEach(function(plek) {
     var marker = L.marker(
@@ -1713,7 +1715,10 @@ window.addEventListener('resize', herstelKaart);
 // KAARTBEWEGINGEN & STARTWEERGAVE
 // =====================================
 
+var markersWordenVerverst = false;
+
 kaart.on('popupclose', function() {
+  if (markersWordenVerverst) return;
   geselecteerdRestaurantNaam = null;
   document.querySelectorAll('.restaurant-kaart.geselecteerd').forEach(function(kaartje) {
     kaartje.classList.remove('geselecteerd');
