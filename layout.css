@@ -505,7 +505,7 @@ main.container {
    ===================================== */
 .resultaten {
   display: grid;
-  grid-template-columns: 380px minmax(0, 1fr);
+  grid-template-columns: 440px minmax(0, 1fr);
   gap: 20px;
   align-items: stretch;
   scroll-margin-top: 20px;
@@ -677,8 +677,8 @@ main.container {
 /* Rechterkolom: Swipebare fotocarrousel */
 .kaart-media-box {
   position: relative;
-  width: 124px;
-  min-height: 116px;
+  width: 172px;
+  min-height: 114px;
   border-radius: 12px;
   overflow: hidden;
   flex-shrink: 0;
@@ -822,8 +822,8 @@ main.container {
 
 @media (max-width: 500px) {
   .kaart-media-box {
-    width: 112px;
-    min-height: 108px;
+    width: 140px;
+    min-height: 94px;
   }
   .modal-foto {
     width: calc(100% + 40px);
