@@ -898,7 +898,7 @@ function toonPinnetjes(resultaten) {
 
         marker.bindPopup(popupInhoud, {
       maxWidth: window.innerWidth <= 500 ? 235 : 295,
-      autoPanPaddingTopLeft: L.point(16, 16),
+      autoPanPaddingTopLeft: L.point(16, 56),
       autoPanPaddingBottomRight: L.point(16, 16),
       className: 'custom-leaflet-popup'
     });
