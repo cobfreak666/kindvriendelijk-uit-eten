@@ -33,6 +33,15 @@ function veiligeUrl(url) {
   return /^https?:\/\//i.test(schoon) ? schoon : '';
 }
 
+function parseOptioneleBool(waarde) {
+  if (waarde === true) return true;
+  if (waarde === false) return false;
+  const tekst = String(waarde ?? '').trim().toUpperCase();
+  if (tekst === 'TRUE') return true;
+  if (tekst === 'FALSE') return false;
+  return null;
+}
+
 function verwerkData(data) {
   return data.map(rij => {
     const fotos = String(rij.foto || '')
@@ -44,9 +53,9 @@ function verwerkData(data) {
       ...rij,
       lat: parseFloat(String(rij.lat).replace(',', '.')),
       lng: parseFloat(String(rij.lng).replace(',', '.')),
-      kindermenu: rij.kindermenu === true || String(rij.kindermenu).toUpperCase() === 'TRUE',
-      kinderstoelen: rij.kinderstoelen === true || String(rij.kinderstoelen).toUpperCase() === 'TRUE',
-      verschoontafel: rij.verschoontafel === true || String(rij.verschoontafel).toUpperCase() === 'TRUE',
+      kindermenu: parseOptioneleBool(rij.kindermenu),
+      kinderstoelen: parseOptioneleBool(rij.kinderstoelen),
+      verschoontafel: parseOptioneleBool(rij.verschoontafel),
       telefoon: rij.telefoon ? String(rij.telefoon) : '',
       fotos,
       foto: fotos[0] || ''
@@ -284,22 +293,22 @@ function genereerRestaurantPagina(plek) {
       <h2>Over ${escapeHtml(plek.naam)}</h2>
       <p style="line-height:1.6;">${escapeHtml(plek.info)}</p>
 
-      <h3>Kindvriendelijke voorzieningen</h3>
+            <h3>Kindvriendelijke voorzieningen</h3>
       <div class="voorzieningen-grid" style="margin-bottom: 20px;">
-        <div class="voorziening-tegel ${plek.kindermenu ? 'aanwezig' : ''}">
+        <div class="voorziening-tegel ${plek.kindermenu === true ? 'aanwezig' : ''}">
           <span style="color:#2b7a78; display:inline-block; margin-bottom:2px;">${bestekSvg}</span>
           <strong>Kindermenu</strong>
-          <span>${plek.kindermenu ? 'Aanwezig' : 'Niet aanwezig'}</span>
+          <span>${plek.kindermenu === true ? 'Aanwezig' : (plek.kindermenu === false ? 'Niet aanwezig' : 'Onbekend')}</span>
         </div>
-        <div class="voorziening-tegel ${plek.kinderstoelen ? 'aanwezig' : ''}">
+        <div class="voorziening-tegel ${plek.kinderstoelen === true ? 'aanwezig' : ''}">
           <span style="color:#2b7a78; display:inline-block; margin-bottom:2px;">${stoelSvg}</span>
           <strong>Kinderstoelen</strong>
-          <span>${plek.kinderstoelen ? 'Aanwezig' : 'Niet aanwezig'}</span>
+          <span>${plek.kinderstoelen === true ? 'Aanwezig' : (plek.kinderstoelen === false ? 'Niet aanwezig' : 'Onbekend')}</span>
         </div>
-        <div class="voorziening-tegel ${plek.verschoontafel ? 'aanwezig' : ''}">
+        <div class="voorziening-tegel ${plek.verschoontafel === true ? 'aanwezig' : ''}">
           <span style="color:#2b7a78; display:inline-block; margin-bottom:2px;">${babySvg}</span>
           <strong>Verschoontafel</strong>
-          <span>${plek.verschoontafel ? 'Aanwezig' : 'Niet aanwezig'}</span>
+          <span>${plek.verschoontafel === true ? 'Aanwezig' : (plek.verschoontafel === false ? 'Niet aanwezig' : 'Onbekend')}</span>
         </div>
       </div>
 
