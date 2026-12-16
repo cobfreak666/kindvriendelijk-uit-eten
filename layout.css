@@ -685,7 +685,7 @@ main.container {
   background: #eaf4f1;
 }
 
-.kaart-foto-slider {
+-slider {
   display: flex;
   width: 100%;
   height: 100%;
@@ -696,7 +696,7 @@ main.container {
   -ms-overflow-style: none;
 }
 
-.kaart-foto-slider::-webkit-scrollbar {
+-slider::-webkit-scrollbar {
   display: none;
 }
 
@@ -1944,14 +1944,18 @@ h1, h2, h3, .header-badge {
 .restaurant-kaart.met-foto {
   display: flex;
   gap: 14px;
-  align-items: flex-start;
+  align-items: stretch;
 }
 
 .kaart-foto {
-  width: 172px;
-  height: 114px;
+  width: auto;
+  height: auto;
+  min-height: 114px;
+  aspect-ratio: 172 / 114;
+  max-width: 45%;
+  align-self: stretch;
   object-fit: cover;
-  border-radius: 8px;
+  border-radius: 12px;
   flex-shrink: 0;
   background: #eaf4f1;
 }
@@ -1980,8 +1984,8 @@ h1, h2, h3, .header-badge {
 
 @media (max-width: 500px) {
   .kaart-foto {
-    width: 140px;
-    height: 94px;
+    min-height: 94px;
+    max-width: 42%;
   }
   .modal-foto {
     width: calc(100% + 40px);
