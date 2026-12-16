@@ -473,7 +473,7 @@ function verstuurVorkStem(plek, score, callback) {
 
   if (callback) callback();
 
-  fetch(SHEET_JSON_URL, {
+    fetch(SHEET_JSON_URL, {
     method: 'POST',
     mode: 'no-cors',
     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -484,6 +484,10 @@ function verstuurVorkStem(plek, score, callback) {
     })
   }).catch(function(err) {
     console.error('Fout bij opslaan vorkjes-stem:', err);
+    var tekstEl = document.querySelector('#restaurantDetails .vorkjes-tekst');
+    if (tekstEl) {
+      tekstEl.textContent = 'Kon je stem niet doorsturen (geen verbinding?). Probeer straks opnieuw.';
+    }
   });
 }
 
