@@ -533,12 +533,16 @@ function genereerRestaurantPagina(plek) {
                 titelBadge.innerHTML = vorkSvgKlein + ' ' + plek.vorkjesGemiddelde.toFixed(1).replace('.', ',') + ' (' + plek.vorkjesAantal + ')';
               }
 
-              fetch(plek.sheetUrl, {
+                            fetch(plek.sheetUrl, {
                 method: 'POST',
                 mode: 'no-cors',
                 headers: { 'Content-Type': 'text/plain;charset=utf-8' },
                 body: JSON.stringify({ restaurant: plek.naam, vorkjes: waarde, oudeVorkjes: vorige })
-              }).catch(function() {});
+              }).catch(function() {
+                if (vorkTekst) {
+                  vorkTekst.textContent = 'Kon je stem niet doorsturen (geen verbinding?). Probeer straks opnieuw.';
+                }
+              });
             });
 
             knoppen.push(btn);
