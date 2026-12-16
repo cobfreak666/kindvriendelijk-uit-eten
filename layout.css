@@ -211,6 +211,8 @@ main.container {
   top: 66px;
   left: 14px;
   right: 14px;
+  max-height: calc(100dvh - 170px);
+  overflow-y: auto;
   z-index: 1100;
   background: #ffffff;
   border: 1px solid #cfd8d4;
@@ -218,6 +220,7 @@ main.container {
   padding: 16px;
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.16);
 }
+
 
 .uitklap-filters.open {
   display: block;
@@ -578,8 +581,11 @@ main.container {
   border: 1px solid #e5e9e5;
   padding: 15px;
   border-radius: 16px;
-  cursor: pointer;
   transition: border-color 0.2s, background 0.2s, box-shadow 0.2s, transform 0.15s;
+}
+
+.restaurant-kaart[role="button"] {
+  cursor: pointer;
 }
 
 .restaurant-kaart:hover {
@@ -682,6 +688,7 @@ main.container {
 .kaart-media-box {
   position: relative;
   width: 172px;
+  aspect-ratio: 172 / 114;
   min-height: 114px;
   border-radius: 12px;
   overflow: hidden;
@@ -2062,6 +2069,15 @@ padding: 20px;
 }
 .voorzieningen-grid {
 grid-template-columns: 1fr;
+}
+
+.actie-knoppen {
+  grid-template-columns: 1fr;
+}
+
+.actie-knop.primair,
+.actie-knop.deel-knop {
+  grid-column: span 1;
 }
 
 .custom-leaflet-popup .leaflet-popup-content {
