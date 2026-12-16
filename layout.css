@@ -1996,12 +1996,27 @@ h1, h2, h3, .header-badge {
   display: block;
   background: #eaf4f1;
 }
-
-@media (max-width: 500px) {
-  .kaart-foto {
-    min-height: 94px;
-    max-width: 42%;
+@media (max-width: 600px) {
+  .restaurant-kaart.met-foto {
+    flex-direction: column;
+    gap: 12px;
   }
+
+  .kaart-foto {
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    max-width: 100%;
+    aspect-ratio: 172 / 114;
+    align-self: auto;
+  }
+
+  .restaurant-kaart.met-foto .lijst-meer-knop {
+    margin-top: 8px;
+    padding-top: 0;
+  }
+}
+@media (max-width: 500px) {
   .modal-foto {
     width: calc(100% + 40px);
     margin: -20px -20px 16px -20px;
