@@ -672,7 +672,11 @@ main.container {
   display: inline-block;
   margin-top: 6px;
 }
-
+.lijst-meer-knop:hover {
+  color: #1b4f4d;
+  text-decoration: underline !important;
+  transform: translateX(3px);
+}
 
 /* Rechterkolom: Swipebare fotocarrousel */
 .kaart-media-box {
@@ -1958,6 +1962,17 @@ h1, h2, h3, .header-badge {
   border-radius: 12px;
   flex-shrink: 0;
   background: #eaf4f1;
+}
+
+.restaurant-kaart.met-foto .kaart-inhoud {
+  display: flex;
+  flex-direction: column;
+}
+
+.restaurant-kaart.met-foto .lijst-meer-knop {
+  align-self: flex-start;
+  margin-top: auto;
+  padding-top: 6px;
 }
 
 .kaart-inhoud {
