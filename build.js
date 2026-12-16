@@ -399,12 +399,22 @@ function genereerRestaurantPagina(plek) {
           sat: 6, saturday: 6, za: 6, zaterdag: 6
         };
 
-        var ruw = Array.isArray(plek.openingsuren) ? plek.openingsuren.join('\\n') : String(plek.openingsuren).replace(/^\\[|\\]$/g, '').replace(/"\\s*,\\s*"/g, '\\n').replace(/"/g, '');
-        var regels = ruw.split(/\\n|;/);
+                var ruw = Array.isArray(plek.openingsuren)
+          ? plek.openingsuren.join('\\n')
+          : String(plek.openingsuren)
+              .replace(/^\\s*\\[|\\]\\s*$/g, '')
+              .replace(/"\\s*,\\s*"/g, '\\n')
+              .replace(/"/g, '')
+              .trim();
+        var regels = ruw
+          .replace(/\\s*(\\|\\|;|\\n|\\r)\\s*/g, '\\n')
+          .replace(/,?\\s*\\b(monday|tuesday|wednesday|thursday|friday|saturday|sunday|mon|tue|tues|wed|thu|thur|thurs|fri|sat|sun|maandag|dinsdag|woensdag|donderdag|vrijdag|zaterdag|zondag|ma|di|wo|woe|do|vr|vrij|za|zat|zo|zon)(?=\\s*:|\\s+\\d|\\s+closed|\\s+gesloten|\\s+open)/gi, '\\n$1')
+          .split('\\n');
         var urenPerDag = {};
 
         regels.forEach(function(r) {
-          var m = r.trim().match(/^([a-zA-Z]+)\\s*:\\s*(.*)$/);
+          var tekst = r.replace(/^[,;\\s-]+/, '').trim();
+          var m = tekst.match(/^([a-zA-Z]+)\\s*:?\\s*(.*)$/);
           if (m && dagMap[m[1].toLowerCase()] !== undefined) {
             urenPerDag[dagMap[m[1].toLowerCase()]] = m[2].trim();
           }
