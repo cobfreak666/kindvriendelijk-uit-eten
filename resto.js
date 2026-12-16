@@ -621,9 +621,21 @@ function toonLijst(resultaten) {
   var lijst = document.getElementById('restaurantLijst');
   lijst.innerHTML = '';
 
-  if (resultaten.length === 0) {
-    lijst.innerHTML =
-      '<p>Geen restaurants gevonden in dit gebied of met deze filters.</p>';
+    if (resultaten.length === 0) {
+    var leegBlok = document.createElement('div');
+
+    var leegTekst = document.createElement('p');
+    leegTekst.textContent = 'Geen restaurants gevonden in dit gebied of met deze filters.';
+
+    var herstelKnop = document.createElement('button');
+    herstelKnop.type = 'button';
+    herstelKnop.className = 'reset-knop';
+    herstelKnop.textContent = 'Alle filters wissen & heel België tonen';
+    herstelKnop.addEventListener('click', resetFilters);
+
+    leegBlok.appendChild(leegTekst);
+    leegBlok.appendChild(herstelKnop);
+    lijst.appendChild(leegBlok);
     return;
   }
 
