@@ -809,6 +809,20 @@ main.container {
   background: #eaf4f1;
 }
 
+.modal-media-box {
+  position: relative;
+  width: calc(100% + 56px);
+  margin: -28px -28px 18px -28px;
+  height: 220px;
+  overflow: hidden;
+  background: #eaf4f1;
+}
+
+.modal-media-box:hover .foto-pijl,
+.modal-media-box .foto-pijl:focus-visible {
+  opacity: 1;
+}
+
 @media (max-width: 500px) {
   .kaart-media-box {
     width: 140px;
@@ -817,6 +831,11 @@ main.container {
     align-self: stretch;
   }
   .modal-foto {
+    width: calc(100% + 40px);
+    margin: -20px -20px 16px -20px;
+    height: 180px;
+  }
+   .modal-media-box {
     width: calc(100% + 40px);
     margin: -20px -20px 16px -20px;
     height: 180px;
