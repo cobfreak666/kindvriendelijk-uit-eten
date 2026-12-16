@@ -1172,8 +1172,9 @@ function openRestaurantModal(plek) {
   }
 
   var header = document.createElement('div');
+  header.className = 'modal-header';
 
-    var titel = document.createElement('h2');
+  var titel = document.createElement('h2');
   titel.textContent = plek.naam;
 
   var titelVorkBadge = document.createElement('span');
