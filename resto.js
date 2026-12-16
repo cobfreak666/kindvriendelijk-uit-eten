@@ -998,15 +998,19 @@ function wisselFiltersPaneel() {
   var knop = document.getElementById('filterToggleKnop');
   if (!paneel || !knop) return;
 
-  paneel.classList.toggle('open');
-  knop.classList.toggle('open');
+  var isOpen = paneel.classList.toggle('open');
+  knop.classList.toggle('open', isOpen);
+  knop.setAttribute('aria-expanded', String(isOpen));
 }
 
 function sluitFiltersPaneel() {
   var paneel = document.getElementById('uitklapFilters');
   var knop = document.getElementById('filterToggleKnop');
   if (paneel) paneel.classList.remove('open');
-  if (knop) knop.classList.remove('open');
+  if (knop) {
+    knop.classList.remove('open');
+    knop.setAttribute('aria-expanded', 'false');
+  }
 }
 
 document.addEventListener('click', function(e) {
