@@ -78,22 +78,30 @@ var CACHE_SLEUTEL = "kindvriendelijk_adresjes_v1";
 var adresjes = [];
 var hashAlAfgehandeld = false;
 
+function parseOptioneleBool(waarde) {
+  if (waarde === true) return true;
+  if (waarde === false) return false;
+  var tekst = String(waarde === null || waarde === undefined ? '' : waarde).trim().toUpperCase();
+  if (tekst === 'TRUE') return true;
+  if (tekst === 'FALSE') return false;
+  return null;
+}
+
 function verwerkRuweData(data) {
   return data.map(function(rij) {
     return {
       ...rij,
       lat: parseFloat(String(rij.lat).replace(',', '.')),
       lng: parseFloat(String(rij.lng).replace(',', '.')),
-      kindermenu: rij.kindermenu === true || String(rij.kindermenu).toUpperCase() === 'TRUE',
-      kinderstoelen: rij.kinderstoelen === true || String(rij.kinderstoelen).toUpperCase() === 'TRUE',
-      verschoontafel: rij.verschoontafel === true || String(rij.verschoontafel).toUpperCase() === 'TRUE',
+      kindermenu: parseOptioneleBool(rij.kindermenu),
+      kinderstoelen: parseOptioneleBool(rij.kinderstoelen),
+      verschoontafel: parseOptioneleBool(rij.verschoontafel),
       telefoon: rij.telefoon ? String(rij.telefoon) : '',
       fotos: String(rij.foto || '')
         .split(/[\n,]+/)
         .map(function(u) { return veiligeUrl(u); })
         .filter(Boolean)
     };
-
   }).filter(function(plek) {
     return !isNaN(plek.lat) && !isNaN(plek.lng);
   });
