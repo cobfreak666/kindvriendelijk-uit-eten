@@ -894,7 +894,7 @@ main.container {
 }
 
 .status-badge > span {
-  margin-right: 0 !important;
+  margin-right: 6px !important;
   flex-shrink: 0;
 }
 
