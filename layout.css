@@ -898,16 +898,28 @@ main.container {
   flex-shrink: 0;
 }
 
-.status-badge.open {
+.status-badge.open,
+.status-badge.gesloten {
   background: #ffffff;
-  color: #1f5c3e;
-  border: 1px solid #dce3df;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+}
+
+.status-badge.open {
+  color: #166534;
+  border: 1.5px solid #86c9a0;
 }
 
 .status-badge.gesloten {
-  background: #fdf0f0;
-  color: #b83a3a;
-  border: 1px solid #f2c4c4;
+  color: #a62c2c;
+  border: 1.5px solid #e5a3a3;
+}
+
+.status-badge.open > span {
+  box-shadow: 0 0 0 3px rgba(30, 142, 84, 0.22);
+}
+
+.status-badge.gesloten > span {
+  box-shadow: 0 0 0 3px rgba(201, 59, 59, 0.18);
 }
 
 .vorkjes-lijst-badge {
