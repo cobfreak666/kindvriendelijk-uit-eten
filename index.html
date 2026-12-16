@@ -274,12 +274,12 @@
     </div>
   </footer>
 
-  <!-- Modal: Privacyverklaring -->
-  <div id="privacyModal" class="modal-achtergrond" role="dialog" aria-modal="true" onclick="if(event.target===this) this.style.display='none'">
+    <!-- Modal: Privacyverklaring -->
+  <div id="privacyModal" class="modal-achtergrond" role="dialog" aria-modal="true" aria-labelledby="privacyModalTitel" onclick="if(event.target===this) this.style.display='none'">
     <div class="modal-inhoud">
       <button type="button" class="modal-sluiten" onclick="document.getElementById('privacyModal').style.display='none'" aria-label="Sluiten">&times;</button>
       <div class="suggestie-scroll">
-        <h2>Privacy- en cookieverklaring</h2>
+        <h2 id="privacyModalTitel">Privacy- en cookieverklaring</h2>
         <p><strong>Kindvriendelijk Uit Eten België</strong> verwerkt gegevens volgens de Europese AVG/GDPR-wetgeving.</p>
         <p><strong>1. Lokale opslag:</strong> Wij plaatsen geen tracking-cookies. We gebruiken enkel de lokale opslag (<em>localStorage</em>) van je browser om restaurants sneller te laden en je vorkjes-stemmen te onthouden.</p>
         <p><strong>2. Locatiegegevens:</strong> Je locatie bij <em>"In mijn buurt"</em> wordt enkel lokaal in je browser berekend en nooit opgeslagen of verstuurd.</p>
@@ -345,8 +345,8 @@
     </div>
   </div>
 
-  <!-- Modal: Vakantie & Feestdag melding (gekoppeld aan resto.js) -->
-  <div id="vakantieModal" class="modal-achtergrond" role="dialog" aria-modal="true">
+    <!-- Modal: Vakantie & Feestdag melding (gekoppeld aan resto.js) -->
+  <div id="vakantieModal" class="modal-achtergrond" role="dialog" aria-modal="true" aria-labelledby="vakantieModalTitel">
     <div class="modal-inhoud vakantie-modal-inhoud">
       <button type="button" class="modal-sluiten" onclick="sluitVakantieModal()" aria-label="Sluiten">&times;</button>
       <div class="vakantie-modal-icoon" style="color:#2b7a78;">
@@ -361,9 +361,7 @@
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
           crossorigin="" defer></script>
-  <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js
-" integrity="sha384-eXVCORTRlv4FUUgS/xmOyr66XBVraen8ATNLMESp92FKXLAMiKkerixTiBvXriZr" crossorigin="" defer></script>
-
+  <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js" integrity="sha384-eXVCORTRlv4FUUgS/xmOyr66XBVraen8ATNLMESp92FKXLAMiKkerixTiBvXriZr" crossorigin="" defer></script>
   <script src="resto.js" defer></script>
 </body>
 </html>
