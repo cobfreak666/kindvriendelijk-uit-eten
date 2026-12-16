@@ -896,10 +896,13 @@ function toonPinnetjes(resultaten) {
     popupBody.appendChild(infoKnop);
     popupInhoud.appendChild(popupBody);
 
-    marker.bindPopup(popupInhoud, {
-      maxWidth: 295,
+        marker.bindPopup(popupInhoud, {
+      maxWidth: window.innerWidth <= 500 ? 235 : 295,
+      autoPanPaddingTopLeft: L.point(16, 16),
+      autoPanPaddingBottomRight: L.point(16, 16),
       className: 'custom-leaflet-popup'
     });
+
 
     marker.on('click', function() {
       markeerKaartjeInLijst(plek.naam, true);
@@ -1708,6 +1711,12 @@ kaart.on('popupclose', function() {
   });
 });
 
+kaart.on('autopanstart', function() {
+  automatischeKaartBeweging = true;
+  setTimeout(function() {
+    automatischeKaartBeweging = false;
+  }, 500);
+});
 
 kaart.on('dragend zoomend', function() {
   if (automatischeKaartBeweging) return;
