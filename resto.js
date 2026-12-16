@@ -908,9 +908,18 @@ function toonPinnetjes(resultaten) {
       markeerKaartjeInLijst(plek.naam, true);
     });
 
-    marker.addTo(pinnetjesLaag);
+        marker.addTo(pinnetjesLaag);
+
+    if (geselecteerdRestaurantNaam === plek.naam) {
+      setTimeout(function() {
+        if (kaart.getBounds().contains([plek.lat, plek.lng])) {
+          marker.openPopup();
+        }
+      }, 0);
+    }
   });
 }
+
 
 // =====================================
 // IN MIJN BUURT (GPS) & HEEL DE REGIO
