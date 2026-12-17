@@ -443,60 +443,84 @@ function maakVorkSvg(grootte) {
     '</svg>';
 }
 
-function haalEigenVorkStem(restaurantNaam) {
+function haalStemmerId() {
+  try {
+    var id = localStorage.getItem('mijnStemmerId');
+    if (!id) {
+      id = 's_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 10);
+      localStorage.setItem('mijnStemmerId', id);
+    }
+    return id;
+  } catch (e) {
+    return 's_tijdelijk';
+  }
+}
+
+function haalEigenVorkStem(restaurantNaam, slug) {
   try {
     var opgeslagen = JSON.parse(localStorage.getItem('mijnVorkStemmen') || '{}');
+    if (slug && opgeslagen[slug] !== undefined) return opgeslagen[slug];
     return opgeslagen[restaurantNaam] || 0;
   } catch (e) {
     return 0;
   }
 }
 
-function slaEigenVorkStemOp(restaurantNaam, score) {
+function slaEigenVorkStemOp(restaurantNaam, score, slug) {
   try {
     var opgeslagen = JSON.parse(localStorage.getItem('mijnVorkStemmen') || '{}');
-    opgeslagen[restaurantNaam] = score;
+    var sleutel = slug || restaurantNaam;
+    if (score > 0) {
+      opgeslagen[sleutel] = score;
+    } else {
+      delete opgeslagen[sleutel];
+      delete opgeslagen[restaurantNaam];
+    }
     localStorage.setItem('mijnVorkStemmen', JSON.stringify(opgeslagen));
   } catch (e) {}
 }
 
 function verstuurVorkStem(plek, score, callback) {
-  var vorigeStem = haalEigenVorkStem(plek.naam);
-  var oudTotaal = (plek.vorkjesGemiddelde || 0) * (plek.vorkjesAantal || 0);
-  var nieuwAantal = plek.vorkjesAantal || 0;
-  var nieuwTotaal = oudTotaal;
-
-  if (vorigeStem > 0 && nieuwAantal > 0) {
-    nieuwTotaal = oudTotaal - vorigeStem + score;
-  } else {
-    nieuwAantal += 1;
-    nieuwTotaal = oudTotaal + score;
+  var slug = maakRestaurantSlug(plek);
+  var vorigeStem = haalEigenVorkStem(plek.naam, slug);
+  var tekstEl = document.querySelector('#restaurantDetails .vorkjes-tekst');
+  if (tekstEl) {
+    tekstEl.textContent = score === 0 ? 'Score wissen...' : 'Stem opslaan...';
   }
 
-  plek.vorkjesAantal = nieuwAantal;
-  plek.vorkjesGemiddelde = Math.round((nieuwTotaal / nieuwAantal) * 10) / 10;
-
-  slaEigenVorkStemOp(plek.naam, score);
-  pasFiltersToe(true);
-
-  if (callback) callback();
-
-    fetch(SHEET_JSON_URL, {
+  fetch(SHEET_JSON_URL, {
     method: 'POST',
-    mode: 'no-cors',
     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
     body: JSON.stringify({
       restaurant: plek.naam,
+      restaurantSlug: slug,
+      stemmerId: haalStemmerId(),
       vorkjes: score,
       oudeVorkjes: vorigeStem
     })
-  }).catch(function(err) {
-    console.error('Fout bij opslaan vorkjes-stem:', err);
-    var tekstEl = document.querySelector('#restaurantDetails .vorkjes-tekst');
-    if (tekstEl) {
-      tekstEl.textContent = 'Kon je stem niet doorsturen (geen verbinding?). Probeer straks opnieuw.';
-    }
-  });
+  })
+    .then(function(res) {
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.json();
+    })
+    .then(function(antwoord) {
+      if (!antwoord || antwoord.ok === false) {
+        throw new Error('Server weigerde stem');
+      }
+
+      plek.vorkjesAantal = Number(antwoord.aantal) || 0;
+      plek.vorkjesGemiddelde = Number(antwoord.gemiddelde) || 0;
+
+      slaEigenVorkStemOp(plek.naam, score, slug);
+      pasFiltersToe(true);
+      if (callback) callback();
+    })
+    .catch(function(err) {
+      console.error('Fout bij opslaan vorkjes-stem:', err);
+      if (tekstEl) {
+        tekstEl.textContent = 'Kon je wijziging niet opslaan. Probeer straks opnieuw.';
+      }
+    });
 }
 
 
@@ -566,7 +590,10 @@ function haalGefilterdeAdressen() {
 // =====================================
 
 function pasFiltersToe(behoudKaartPositie) {
-  if (!behoudKaartPositie) {
+  var blijfInHuidigGebied =
+    behoudKaartPositie === true || filterOpKaartGebied === true;
+
+  if (!blijfInHuidigGebied) {
     filterOpKaartGebied = false;
   }
 
@@ -582,13 +609,12 @@ function pasFiltersToe(behoudKaartPositie) {
   document.getElementById('resultaatAantal').textContent =
     resultaten.length + ' adresje(s) gevonden';
 
-    var mobielKaartTekst = document.getElementById('mobielKaartTekst');
+  var mobielKaartTekst = document.getElementById('mobielKaartTekst');
   var mobielLijstTekst = document.getElementById('mobielLijstTekst');
   if (mobielKaartTekst) mobielKaartTekst.textContent = 'Kaart (' + resultaten.length + ')';
   if (mobielLijstTekst) mobielLijstTekst.textContent = 'Lijst (' + resultaten.length + ')';
 
-
-  if (!behoudKaartPositie && resultaten.length > 0) {
+  if (!blijfInHuidigGebied && resultaten.length > 0) {
     verplaatsKaartAutomatisch(function() {
       if (resultaten.length === 1) {
         kaart.setView([resultaten[0].lat, resultaten[0].lng], 13);
@@ -596,16 +622,14 @@ function pasFiltersToe(behoudKaartPositie) {
         var locaties = resultaten.map(function(plek) {
           return [plek.lat, plek.lng];
         });
-        var grenzen = L.latLngBounds(locaties);
-        kaart.fitBounds(grenzen, {
-          padding: [40, 40],
+        kaart.fitBounds(L.latLngBounds(locaties), {
+          padding:,
           maxZoom: 13
         });
       }
     });
   }
 }
-
 
 // =====================================
 // RESTAURANTLIJST WEERGEVEN
@@ -1090,14 +1114,13 @@ function resetFilters() {
       knop.classList.remove('actief');
     });
 
-  var eersteKnop = document.querySelector('.filter-knop');
+    var eersteKnop = document.querySelector('.filter-knop');
   if (eersteKnop) {
     eersteKnop.classList.add('actief');
   }
 
-  pasFiltersToe();
+  pasFiltersToe(false);
 }
-
 
 // =====================================
 // DETAILVENSTER OPENEN & SLUITEN
@@ -1458,9 +1481,15 @@ speelBadge.textContent = plek.type;
   var vorkTekst = document.createElement('span');
   vorkTekst.className = 'vorkjes-tekst';
 
-  var eigenStem = haalEigenVorkStem(plek.naam);
+    var eigenStem = haalEigenVorkStem(plek.naam, maakRestaurantSlug(plek));
+
+  var wisStemKnop = document.createElement('button');
+  wisStemKnop.type = 'button';
+  wisStemKnop.className = 'vork-wis-knop';
+  wisStemKnop.textContent = 'Score wissen';
 
   function updateVorkTekst(hoverScore) {
+    wisStemKnop.style.display = eigenStem > 0 ? 'inline-block' : 'none';
     if (hoverScore) {
       var labels = ['', '1 vorkje (Matig)', '2 vorkjes (Oké)', '3 vorkjes (Goed)', '4 vorkjes (Heel goed)', '5 vorkjes (Topplek!)'];
       vorkTekst.textContent = labels[hoverScore];
@@ -1514,9 +1543,22 @@ speelBadge.textContent = plek.type;
     })(v);
   }
 
+  wisStemKnop.addEventListener('click', function() {
+    if (eigenStem === 0) return;
+    verstuurVorkStem(plek, 0, function() {
+      eigenStem = 0;
+      knoppen.forEach(function(k) {
+        k.classList.remove('hover-actief', 'gevuld');
+      });
+      updateVorkTekst(0);
+      updateTitelVorkBadge();
+    });
+  });
+
   updateVorkTekst(0);
   vorkBox.appendChild(vorkRij);
   vorkBox.appendChild(vorkTekst);
+  vorkBox.appendChild(wisStemKnop);
   vorkSectie.appendChild(vorkTitel);
   vorkSectie.appendChild(vorkBox);
   details.appendChild(vorkSectie);
@@ -1708,13 +1750,9 @@ function toonZoekSuggesties(zoektekst) {
 function voerZoekactieUit() {
   sluitZoekSuggesties();
   var invoerVeld = document.getElementById('zoekGemeente');
-  var tekst = invoerVeld.value.toLowerCase().trim();
+  opgeslagenZoekterm = invoerVeld.value.toLowerCase().trim();
 
-  if (tekst !== '') {
-    opgeslagenZoekterm = tekst;
-    invoerVeld.value = '';
-  }
-
+  filterOpKaartGebied = false;
   pasFiltersToe(false);
 
   document.getElementById('resultaten')
