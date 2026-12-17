@@ -1817,10 +1817,28 @@ kaart.on('autopanstart', function() {
   }, 500);
 });
 
+var kaartBeweegTimer = null;
+
+function werkLijstVoorKaartGebiedBij() {
+  filterOpKaartGebied = true;
+  updateRegioResetKnop();
+
+  var resultaten = haalGefilterdeAdressen();
+  toonLijst(resultaten);
+
+  document.getElementById('resultaatAantal').textContent =
+    resultaten.length + ' adresje(s) gevonden';
+
+  var mobielKaartTekst = document.getElementById('mobielKaartTekst');
+  var mobielLijstTekst = document.getElementById('mobielLijstTekst');
+  if (mobielKaartTekst) mobielKaartTekst.textContent = 'Kaart (' + resultaten.length + ')';
+  if (mobielLijstTekst) mobielLijstTekst.textContent = 'Lijst (' + resultaten.length + ')';
+}
+
 kaart.on('dragend zoomend', function() {
   if (automatischeKaartBeweging) return;
-  filterOpKaartGebied = true;
-  pasFiltersToe(true);
+  clearTimeout(kaartBeweegTimer);
+  kaartBeweegTimer = setTimeout(werkLijstVoorKaartGebiedBij, 180);
 });
 
 // Maak een nette URL-slug van een tekst (ook met accenten zoals é, è, ë)
