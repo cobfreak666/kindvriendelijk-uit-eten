@@ -623,7 +623,7 @@ function pasFiltersToe(behoudKaartPositie) {
           return [plek.lat, plek.lng];
         });
         kaart.fitBounds(L.latLngBounds(locaties), {
-          padding:,
+          padding:[40, 40],
           maxZoom: 13
         });
       }
