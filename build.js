@@ -773,10 +773,17 @@ async function run() {
   fs.writeFileSync('gemeenten.html', overzichtHtml, 'utf8');
   sitemapUrls.push({ loc: `${SITE_URL}/gemeenten.html`, priority: '0.8', changefreq: 'weekly' });
 
-  // Zet op index.html enkel één nette link in de footer
-  const netteFooterLink = `<!-- BUILD:GEMEENTELIJST -->\n        <a href="gemeenten.html">Overzicht per gemeente (A–Z)</a>`;
+    // Zet op index.html enkel één nette link in de footer
+  const netteFooterLink = [
+    '<!-- BUILD:GEMEENTELIJST:START -->',
+    '          <a href="gemeenten.html">Overzicht per gemeente (A–Z)</a>',
+    '          <!-- BUILD:GEMEENTELIJST:END -->'
+  ].join('\n');
 
-  indexHtml = indexHtml.replace(/<!-- BUILD:GEMEENTELIJST -->[\s\S]*?(?=\n\s*<a href="#privacy")/, netteFooterLink);
+  indexHtml = indexHtml.replace(
+    /<!-- BUILD:GEMEENTELIJST:START -->[\s\S]*?<!-- BUILD:GEMEENTELIJST:END -->/,
+    netteFooterLink
+  );
   fs.writeFileSync('index.html', indexHtml, 'utf8');
 
   // 4. Schrijf actuele sitemap.xml en robots.txt
