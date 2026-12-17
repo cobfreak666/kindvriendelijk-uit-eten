@@ -704,10 +704,10 @@ main.container {
   scroll-snap-align: start;
 }
 
-/* Witte pil met afstand rechtsboven in de foto */
+/* Witte pil met afstand rechtsonder in de foto */
 .foto-afstand-pil {
   position: absolute;
-  top: 7px;
+  bottom: 7px;
   right: 7px;
   display: inline-flex;
   align-items: center;
@@ -722,6 +722,12 @@ main.container {
   pointer-events: none;
   z-index: 2;
 }
+
+.kaart-media-box:has(.foto-afstand-pil) .foto-dots {
+  left: 7px;
+  transform: none;
+}
+
 
 /* Bolletjes gecentreerd onderaan bij meerdere foto's */
 .foto-dots {
