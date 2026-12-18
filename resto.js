@@ -81,7 +81,7 @@ function toonZoekPuntPin(plaats) {
 
   var zoekIcoon = L.divIcon({
     className: 'zoek-locatie-pin',
-    iconSize:,
+    iconSize:[18, 18],
     iconAnchor: [9, 9]
   });
 
@@ -1787,7 +1787,7 @@ function toonZoekSuggesties(zoektekst) {
 }
 
 async function zoekPlaatsViaNominatim(zoektekst) {
-  var url = 'https://openstreetmap.org' +
+  var url = 'https://nominatim.openstreetmap.org/search?format=json&countrycodes=be&limit=1&q=' +
     encodeURIComponent(zoektekst);
 
   try {
