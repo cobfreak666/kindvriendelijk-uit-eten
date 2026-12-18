@@ -1753,6 +1753,7 @@ function voerZoekactieUit() {
   sluitZoekSuggesties();
   var invoerVeld = document.getElementById('zoekGemeente');
   opgeslagenZoekterm = invoerVeld.value.toLowerCase().trim();
+  invoerVeld.value = '';
 
   filterOpKaartGebied = false;
   pasFiltersToe(false);
