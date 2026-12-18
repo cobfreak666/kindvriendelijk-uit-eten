@@ -60,6 +60,7 @@ var pinnetjesLaag = L.markerClusterGroup({
 }).addTo(kaart);
 
 var gebruikerLaag = L.layerGroup().addTo(kaart);
+var zoekPuntLaag = L.layerGroup().addTo(kaart);
 
 var gekozenSpeelFilter = 'alles';
 var filterOpKaartGebied = false;
@@ -68,6 +69,26 @@ var automatischeKaartBeweging = false;
 var geselecteerdRestaurantNaam = null;
 var laatstActiefElement = null;
 var gebruikerLocatie = null;
+var zoekLocatie = null;
+
+function haalReferentieLocatie() {
+  return zoekLocatie || gebruikerLocatie;
+}
+
+function toonZoekPuntPin(plaats) {
+  zoekPuntLaag.clearLayers();
+  if (!plaats) return;
+
+  var zoekIcoon = L.divIcon({
+    className: 'zoek-locatie-pin',
+    iconSize:,
+    iconAnchor: [9, 9]
+  });
+
+  L.marker([plaats.lat, plaats.lng], { icon: zoekIcoon })
+    .bindPopup('<b>Gezochte locatie: ' + escapeHtml(plaats.label) + '</b>')
+    .addTo(zoekPuntLaag);
+}
 
 // =====================================
 // RESTAURANTGEGEVENS (MET SNELLE CACHE)
@@ -264,8 +285,11 @@ function updateActieveZoekTags() {
     wisKnop.type = 'button';
     wisKnop.setAttribute('aria-label', 'Zoekterm wissen');
     wisKnop.textContent = '✕';
-    wisKnop.addEventListener('click', function() {
+        wisKnop.addEventListener('click', function() {
       opgeslagenZoekterm = '';
+      zoekLocatie = null;
+      zoekPuntLaag.clearLayers();
+      toonStatusMelding('');
       document.getElementById('zoekGemeente').value = '';
       pasFiltersToe();
     });
@@ -529,23 +553,27 @@ function verstuurVorkStem(plek, score, callback) {
 // FILTERS OPHALEN
 // =====================================
 
+function isDirecteGemeenteOfAdresMatch(plek, zoekterm) {
+  if (!zoekterm) return false;
+  return (plek.gemeente || '').toLowerCase().includes(zoekterm) ||
+    (plek.adres || '').toLowerCase().includes(zoekterm);
+}
+
 function haalGefilterdeAdressen() {
-    var zoekterm = opgeslagenZoekterm;
-
-
+  var zoekterm = opgeslagenZoekterm;
   var kindermenu = document.getElementById('kindermenu').checked;
   var kinderstoelen = document.getElementById('kinderstoelen').checked;
   var verschoontafel = document.getElementById('verschoontafel').checked;
   var alleenNuOpen = document.getElementById('nuOpen') && document.getElementById('nuOpen').checked;
-
   var kaartGrenzen = kaart.getBounds();
 
   var gefilterd = adresjes.filter(function(plek) {
-        var zoekMatch =
+    var zoekMatch =
+      zoekLocatie !== null ||
+      zoekterm === '' ||
       (plek.naam || '').toLowerCase().includes(zoekterm) ||
       (plek.gemeente || '').toLowerCase().includes(zoekterm) ||
       (plek.adres || '').toLowerCase().includes(zoekterm);
-
 
     var speelMatch =
       gekozenSpeelFilter === 'alles' ||
@@ -562,28 +590,35 @@ function haalGefilterdeAdressen() {
       (!verschoontafel || plek.verschoontafel === true);
 
     var inKaartGebied = !filterOpKaartGebied || kaartGrenzen.contains([plek.lat, plek.lng]);
-
-        var status = haalOpenStatus(plek.openingsuren);
+    var status = haalOpenStatus(plek.openingsuren);
     var openMatch = !alleenNuOpen || (status !== null && status.open === true);
 
     return zoekMatch && speelMatch && voorzieningenMatch && inKaartGebied && openMatch;
-
   });
 
-  // HIER komt de nieuwe sortering op afstand (km)
-  if (gebruikerLocatie) {
+  var refLocatie = haalReferentieLocatie();
+  if (refLocatie) {
     gefilterd.forEach(function(plek) {
-      plek.afstand = berekenAfstandKm(gebruikerLocatie.lat, gebruikerLocatie.lng, plek.lat, plek.lng);
+      plek.afstand = berekenAfstandKm(refLocatie.lat, refLocatie.lng, plek.lat, plek.lng);
     });
     gefilterd.sort(function(a, b) {
+      if (zoekLocatie && zoekterm !== '') {
+        var aDirect = isDirecteGemeenteOfAdresMatch(a, zoekterm) ? 0 : 1;
+        var bDirect = isDirecteGemeenteOfAdresMatch(b, zoekterm) ? 0 : 1;
+        if (aDirect !== bDirect) return aDirect - bDirect;
+      }
       return a.afstand - b.afstand;
     });
+
+        if (zoekLocatie && !filterOpKaartGebied) {
+      gefilterd = gefilterd.filter(function(plek) {
+        return plek.afstand <= 25;
+      });
+    }
   }
 
   return gefilterd;
 }
-
-
 
 // =====================================
 // FILTERS TOEPASSEN
@@ -818,7 +853,7 @@ function toonLijst(resultaten) {
       }
 
       // Witte afstand-pil onderaan rechts in de foto
-      if (gebruikerLocatie && plek.afstand !== undefined) {
+      if (haalReferentieLocatie() && plek.afstand !== undefined) {
         var afstandPil = document.createElement('span');
         afstandPil.className = 'foto-afstand-pil';
         afstandPil.innerHTML = kleinePinSvg + ' ' + plek.afstand.toFixed(1).replace('.', ',') + ' km';
@@ -899,7 +934,7 @@ function toonPinnetjes(resultaten) {
     }
 
     var afstandHtml = '';
-    if (gebruikerLocatie && plek.afstand !== undefined) {
+    if (haalReferentieLocatie() && plek.afstand !== undefined) {
       afstandHtml = ' <span class="afstand-badge">' + iconen.auto + plek.afstand.toFixed(1).replace('.', ',') + ' km</span>';
     }
 
@@ -984,8 +1019,10 @@ function zoekInMijnBuurt() {
       var lat = positie.coords.latitude;
       var lng = positie.coords.longitude;
 
-      // Wis een eventuele eerdere zoekterm zodat alle buurt-adresjes zichtbaar worden
+     // Wis een eventuele eerdere zoekterm zodat alle buurt-adresjes zichtbaar worden
       opgeslagenZoekterm = '';
+      zoekLocatie = null;
+      zoekPuntLaag.clearLayers();
       var invoerVeld = document.getElementById('zoekGemeente');
       if (invoerVeld) invoerVeld.value = '';
 
@@ -1094,6 +1131,8 @@ function wijzigSpeelFilter(filter, knop) {
 function resetFilters() {
   gebruikerLocatie = null;
   gebruikerLaag.clearLayers();
+  zoekLocatie = null;
+  zoekPuntLaag.clearLayers();
   filterOpKaartGebied = false;
   opgeslagenZoekterm = '';
   geselecteerdRestaurantNaam = null;
@@ -1287,7 +1326,7 @@ speelBadge.textContent = plek.type;
     badges.appendChild(statusBadge);
   }
 
-  if (gebruikerLocatie && plek.afstand !== undefined) {
+  if (haalReferentieLocatie() && plek.afstand !== undefined) {
     var afstandBadge = document.createElement('span');
     afstandBadge.className = 'badge-speel';
     afstandBadge.innerHTML = iconen.auto + plek.afstand.toFixed(1).replace('.', ',') + ' km van jou';
@@ -1747,19 +1786,111 @@ function toonZoekSuggesties(zoektekst) {
   invoer.setAttribute('aria-expanded', 'true');
 }
 
-function voerZoekactieUit() {
+async function zoekPlaatsViaNominatim(zoektekst) {
+  var url = 'https://openstreetmap.org' +
+    encodeURIComponent(zoektekst);
+
+  try {
+    var response = await fetch(url, {
+      headers: { 'Accept-Language': 'nl-BE,nl;q=0.9' }
+    });
+    if (!response.ok) return null;
+    var data = await response.json();
+    if (!Array.isArray(data) || data.length === 0) return null;
+
+    var resultaat = data[0];
+    var korteNaam = (resultaat.display_name || zoektekst).split(',')[0].trim();
+    return {
+      lat: parseFloat(resultaat.lat),
+      lng: parseFloat(resultaat.lon),
+      label: korteNaam || zoektekst
+    };
+  } catch (e) {
+    return null;
+  }
+}
+
+function kaderZoekResultatenOpKaart(extraPunt) {
+  var getoonde = haalGefilterdeAdressen();
+  var punten = getoonde.map(function(plek) {
+    return [plek.lat, plek.lng];
+  });
+  if (extraPunt) {
+    punten.unshift([extraPunt.lat, extraPunt.lng]);
+  }
+  if (punten.length === 0) return;
+
+  verplaatsKaartAutomatisch(function() {
+    if (punten.length === 1) {
+      kaart.setView(punten[0], 13);
+    } else {
+      kaart.fitBounds(L.latLngBounds(punten), {
+        padding:,
+        maxZoom: 13
+      });
+    }
+  });
+}
+
+async function voerZoekactieUit() {
   sluitZoekSuggesties();
   var invoerVeld = document.getElementById('zoekGemeente');
-  opgeslagenZoekterm = invoerVeld.value.toLowerCase().trim();
-
+  var ruweZoekterm = invoerVeld.value.trim();
+  opgeslagenZoekterm = ruweZoekterm.toLowerCase();
+  zoekLocatie = null;
+  zoekPuntLaag.clearLayers();
   filterOpKaartGebied = false;
-  pasFiltersToe(false);
+  toonStatusMelding('');
 
-  document.getElementById('resultaten')
-    .scrollIntoView({
-      behavior: 'smooth',
-      block: 'start'
+  if (opgeslagenZoekterm === '') {
+    pasFiltersToe(false);
+  } else {
+    var directeMatches = haalGefilterdeAdressen();
+    var isGemeenteOfAdresMatch = directeMatches.some(function(plek) {
+      return isDirecteGemeenteOfAdresMatch(plek, opgeslagenZoekterm);
     });
+
+    if (directeMatches.length === 0) {
+      pasFiltersToe(true);
+      toonStatusMelding('Geen directe match voor "' + ruweZoekterm + '". Even de dichtstbijzijnde adresjes zoeken...', true);
+      var gevondenPlaats = await zoekPlaatsViaNominatim(ruweZoekterm);
+
+      if (gevondenPlaats && !isNaN(gevondenPlaats.lat) && !isNaN(gevondenPlaats.lng)) {
+        zoekLocatie = gevondenPlaats;
+        toonZoekPuntPin(gevondenPlaats);
+        pasFiltersToe(true);
+        kaderZoekResultatenOpKaart(gevondenPlaats);
+        var aantalBinnenStraal = haalGefilterdeAdressen().length;
+        toonStatusMelding(
+          aantalBinnenStraal > 0
+            ? 'In ' + gevondenPlaats.label + ' staan nog geen adresjes. Je ziet nu de opties binnen 25 km.'
+            : 'In ' + gevondenPlaats.label + ' en binnen 25 km staan nog geen adresjes.',
+          aantalBinnenStraal > 0
+        );
+
+      } else {
+        toonStatusMelding('Geen adresjes of Belgische plaats gevonden voor "' + ruweZoekterm + '".');
+      }
+    } else if (isGemeenteOfAdresMatch && directeMatches.length < 5) {
+      var gemLat = directeMatches.reduce(function(som, p) { return som + p.lat; }, 0) / directeMatches.length;
+      var gemLng = directeMatches.reduce(function(som, p) { return som + p.lng; }, 0) / directeMatches.length;
+
+      zoekLocatie = { lat: gemLat, lng: gemLng, label: ruweZoekterm };
+      pasFiltersToe(true);
+      kaderZoekResultatenOpKaart(null);
+      toonStatusMelding(
+        directeMatches.length + ' adresje(s) in ' + ruweZoekterm + ', aangevuld met opties in de buurt (binnen 25 km).',
+        true
+      );
+    } else {
+      pasFiltersToe(false);
+    }
+  }
+
+  document.getElementById('resultaten').scrollIntoView({
+    behavior: 'smooth',
+    block: 'start'
+  });
 
   setTimeout(function() {
     kaart.invalidateSize();
