@@ -343,12 +343,14 @@ function haalOpenStatus(openingsurenTekst) {
 
   if (Object.keys(urenPerDag).length === 0) return null;
 
-  function isActiefOpDag(dagIdx, tijdOpDagMinuten) {
+    function isActiefOpDag(dagIdx, tijdOpDagMinuten) {
     var tekst = urenPerDag[dagIdx];
     if (!tekst) return false;
     var laag = tekst.toLowerCase();
     if (laag.includes('closed') || laag.includes('gesloten')) return false;
-    if (laag.includes('24 hours') || laag.includes('24 uur')) return true;
+    if (laag.includes('24 hours') || laag.includes('24 uur')) {
+      return tijdOpDagMinuten >= 0 && tijdOpDagMinuten < 24 * 60;
+    }
 
     var regex = /(\d{1,2})(?::(\d{2}))?\s*(AM|PM)?\s*(?:-|–|—|tot|to)\s*(\d{1,2})(?::(\d{2}))?\s*(AM|PM)?/gi;
     var m;
