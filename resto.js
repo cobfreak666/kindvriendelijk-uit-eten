@@ -1825,7 +1825,7 @@ function kaderZoekResultatenOpKaart(extraPunt) {
       kaart.setView(punten[0], 13);
     } else {
       kaart.fitBounds(L.latLngBounds(punten), {
-        padding:,
+        padding:L.point(40, 40),
         maxZoom: 13
       });
     }
