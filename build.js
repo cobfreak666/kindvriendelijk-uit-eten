@@ -442,10 +442,12 @@ function genereerRestaurantPagina(plek) {
           return uur * 60 + min;
         }
 
-        function checkDag(idx, tijdMin) {
+                function checkDag(idx, tijdMin) {
           var txt = (urenPerDag[idx] || '').toLowerCase();
           if (!txt || txt.includes('closed') || txt.includes('gesloten')) return false;
-          if (txt.includes('24 hours') || txt.includes('24 uur')) return true;
+          if (txt.includes('24 hours') || txt.includes('24 uur')) {
+            return tijdMin >= 0 && tijdMin < 24 * 60;
+          }
 
           var re = /(\\d{1,2})(?::(\\d{2}))?\\s*(AM|PM)?\\s*(?:-|–|—)\\s*(\\d{1,2})(?::(\\d{2}))?\\s*(AM|PM)?/gi;
           var match;
