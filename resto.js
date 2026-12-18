@@ -614,7 +614,7 @@ function haalGefilterdeAdressen() {
 
         if (zoekLocatie && !filterOpKaartGebied) {
       gefilterd = gefilterd.filter(function(plek) {
-        return plek.afstand <= 25;
+        return plek.afstand <= 10;
       });
     }
   }
@@ -1806,10 +1806,13 @@ async function zoekPlaatsViaNominatim(zoektekst) {
       addr.city_district || addr.town || addr.municipality || addr.city ||
       (resultaat.display_name || zoektekst).split(',')[0].trim();
 
+        var hoofdGemeente = addr.municipality || addr.town || addr.city || '';
+
     return {
       lat: parseFloat(resultaat.lat),
       lng: parseFloat(resultaat.lon),
-      label: plaatsNaam || zoektekst
+      label: plaatsNaam || zoektekst,
+      hoofdGemeente: hoofdGemeente
     };
   } catch (e) {
     return null;
@@ -1861,20 +1864,36 @@ async function voerZoekactieUit() {
       toonStatusMelding('Geen directe match voor "' + ruweZoekterm + '". Even de dichtstbijzijnde adresjes zoeken...', true);
       var gevondenPlaats = await zoekPlaatsViaNominatim(ruweZoekterm);
 
-      if (gevondenPlaats && !isNaN(gevondenPlaats.lat) && !isNaN(gevondenPlaats.lng)) {
+            if (gevondenPlaats && !isNaN(gevondenPlaats.lat) && !isNaN(gevondenPlaats.lng)) {
+        var hoofdLaag = (gevondenPlaats.hoofdGemeente || '').toLowerCase();
+        var matchesInHoofdGemeente = hoofdLaag
+          ? adresjes.filter(function(plek) {
+              return (plek.gemeente || '').toLowerCase().includes(hoofdLaag);
+            })
+          : [];
+
         zoekLocatie = gevondenPlaats;
         toonZoekPuntPin(gevondenPlaats);
         pasFiltersToe(true);
         kaderZoekResultatenOpKaart(gevondenPlaats);
         var aantalBinnenStraal = haalGefilterdeAdressen().length;
-        toonStatusMelding(
-          aantalBinnenStraal > 0
-            ? 'In ' + gevondenPlaats.label + ' staan nog geen adresjes. Je ziet nu de opties binnen 25 km.'
-            : 'In ' + gevondenPlaats.label + ' en binnen 25 km staan nog geen adresjes.',
-          aantalBinnenStraal > 0
-        );
 
-      } else {
+        if (matchesInHoofdGemeente.length > 0 && hoofdLaag !== gevondenPlaats.label.toLowerCase()) {
+          toonStatusMelding(
+            gevondenPlaats.label + ' hoort bij ' + gevondenPlaats.hoofdGemeente +
+              ' (' + matchesInHoofdGemeente.length + ' adresje(s) gevonden), aangevuld met opties binnen 10 km.',
+            true
+          );
+        } else {
+          toonStatusMelding(
+            aantalBinnenStraal > 0
+              ? 'In ' + gevondenPlaats.label + ' staan nog geen adresjes. Je ziet nu de opties binnen 10 km.'
+              : 'In ' + gevondenPlaats.label + ' en binnen 10 km staan nog geen adresjes.',
+            aantalBinnenStraal > 0
+          );
+        }
+      }
+ else {
         toonStatusMelding('Geen adresjes of Belgische plaats gevonden voor "' + ruweZoekterm + '".');
       }
     } else if (isGemeenteOfAdresMatch && directeMatches.length < 5) {
@@ -1885,7 +1904,7 @@ async function voerZoekactieUit() {
       pasFiltersToe(true);
       kaderZoekResultatenOpKaart(null);
       toonStatusMelding(
-        directeMatches.length + ' adresje(s) in ' + ruweZoekterm + ', aangevuld met opties in de buurt (binnen 25 km).',
+        directeMatches.length + ' adresje(s) in ' + ruweZoekterm + ', aangevuld met opties in de buurt (binnen 10 km).',
         true
       );
     } else {
