@@ -1081,6 +1081,17 @@ main.container {
   margin-top: -9px !important;
 }
 
+.zoek-locatie-pin {
+  background: #f46b8a;
+  border: 3px solid #ffffff;
+  border-radius: 50%;
+  width: 18px !important;
+  height: 18px !important;
+  box-shadow: 0 0 0 6px rgba(244, 107, 138, 0.25);
+  margin-left: -9px !important;
+  margin-top: -9px !important;
+}
+
 .custom-leaflet-popup .leaflet-popup-content-wrapper {
   border-radius: 14px;
   padding: 0;
