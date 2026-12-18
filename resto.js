@@ -556,7 +556,8 @@ function verstuurVorkStem(plek, score, callback) {
 function isDirecteGemeenteOfAdresMatch(plek, zoekterm) {
   if (!zoekterm) return false;
   return (plek.gemeente || '').toLowerCase().includes(zoekterm) ||
-    (plek.adres || '').toLowerCase().includes(zoekterm);
+    (plek.adres || '').toLowerCase().includes(zoekterm) ||
+    (plek.info || '').toLowerCase().includes(zoekterm);
 }
 
 function haalGefilterdeAdressen() {
@@ -573,7 +574,8 @@ function haalGefilterdeAdressen() {
       zoekterm === '' ||
       (plek.naam || '').toLowerCase().includes(zoekterm) ||
       (plek.gemeente || '').toLowerCase().includes(zoekterm) ||
-      (plek.adres || '').toLowerCase().includes(zoekterm);
+      (plek.adres || '').toLowerCase().includes(zoekterm) ||
+      (plek.info || '').toLowerCase().includes(zoekterm);
 
     var speelMatch =
       gekozenSpeelFilter === 'alles' ||
@@ -1799,11 +1801,15 @@ async function zoekPlaatsViaNominatim(zoektekst) {
     if (!Array.isArray(data) || data.length === 0) return null;
 
     var resultaat = data[0];
-    var korteNaam = (resultaat.display_name || zoektekst).split(',')[0].trim();
+    var addr = resultaat.address || {};
+    var plaatsNaam = addr.village || addr.suburb || addr.hamlet ||
+      addr.city_district || addr.town || addr.municipality || addr.city ||
+      (resultaat.display_name || zoektekst).split(',')[0].trim();
+
     return {
       lat: parseFloat(resultaat.lat),
       lng: parseFloat(resultaat.lon),
-      label: korteNaam || zoektekst
+      label: plaatsNaam || zoektekst
     };
   } catch (e) {
     return null;
@@ -1990,10 +1996,16 @@ var kaartBeweegTimer = null;
 
 function werkLijstVoorKaartGebiedBij() {
   filterOpKaartGebied = true;
+  if (opgeslagenZoekterm !== '') {
+    opgeslagenZoekterm = '';
+    updateActieveZoekTags();
+    toonStatusMelding('');
+  }
   updateRegioResetKnop();
 
   var resultaten = haalGefilterdeAdressen();
   toonLijst(resultaten);
+  toonPinnetjes(resultaten);
 
   document.getElementById('resultaatAantal').textContent =
     resultaten.length + ' adresje(s) gevonden';
