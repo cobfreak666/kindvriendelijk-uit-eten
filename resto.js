@@ -1845,11 +1845,15 @@ function toonZoekSuggesties(zoektekst) {
 }
 
 function scrollNaarResultaten() {
-  document.getElementById('resultaten')
-    .scrollIntoView({
+  var tagsEl = document.getElementById('actieveTags');
+  var doelEl = (tagsEl && tagsEl.children.length > 0) ? tagsEl : document.getElementById('resultaten');
+
+  if (doelEl) {
+    doelEl.scrollIntoView({
       behavior: 'smooth',
       block: 'start'
     });
+  }
 
   setTimeout(function() {
     kaart.invalidateSize();
