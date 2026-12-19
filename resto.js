@@ -1932,7 +1932,7 @@ async function voerZoekactieUit() {
 
       if (Array.isArray(resultaten) && resultaten.length > 0) {
         var plaats = resultaten[0];
-        var mooieNaam = (plaats.display_name || ruweInvoer).split(',')[0].trim();
+        var mooieNaam = ruweInvoer.charAt(0).toUpperCase() + ruweInvoer.slice(1);
         opgeslagenZoekterm = '';
         stelLocatieInOpKaart(parseFloat(plaats.lat), parseFloat(plaats.lon), mooieNaam, false);
         scrollNaarResultaten();
