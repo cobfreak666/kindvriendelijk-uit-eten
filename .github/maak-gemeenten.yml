@@ -1,0 +1,30 @@
+name: Genereer Belgische gemeenten
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-gemeenten:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Code ophalen
+        uses: actions/checkout@v4
+
+      - name: Node.js klaarzetten
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Script uitvoeren
+        run: node maak-gemeenten.js
+
+      - name: Nieuw bestand opslaan in repository
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@https://github.com"
+          git add belgische-gemeenten.js
+          git diff --staged --quiet || git commit -m "Genereer belgische-gemeenten.js"
+          git push
