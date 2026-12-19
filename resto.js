@@ -250,38 +250,79 @@ function updateRegioResetKnop() {
   knop.style.display = filterOpKaartGebied ? 'inline-flex' : 'none';
 }
 
+function maakActieveTag(tekst, ariaLabel, wisActie) {
+  var tag = document.createElement('span');
+  tag.className = 'zoek-tag';
+  tag.textContent = tekst + ' ';
+
+  var wisKnop = document.createElement('button');
+  wisKnop.type = 'button';
+  wisKnop.setAttribute('aria-label', ariaLabel);
+  wisKnop.textContent = '✕';
+  wisKnop.addEventListener('click', wisActie);
+
+  tag.appendChild(wisKnop);
+  return tag;
+}
+
 function updateActieveZoekTags() {
   var container = document.getElementById('actieveTags');
   if (!container) return;
   container.innerHTML = '';
 
-  var labelTekst = '';
-  if (referentieLocatie && !referentieLocatie.isGps) {
-    labelTekst = 'In de buurt van: ' + referentieLocatie.label + ' ';
-  } else if (opgeslagenZoekterm !== '') {
-    labelTekst = 'Zoekterm: "' + opgeslagenZoekterm + '" ';
-  }
+  // 1. Locatie (GPS of gekozen gemeente/adres) of tekstzoekterm
+  if (referentieLocatie) {
+    var locTekst = referentieLocatie.isGps
+      ? 'In jouw buurt (GPS)'
+      : 'In de buurt van: ' + referentieLocatie.label;
 
-  if (labelTekst !== '') {
-    var tag = document.createElement('span');
-    tag.className = 'zoek-tag';
-    tag.textContent = labelTekst;
-
-    var wisKnop = document.createElement('button');
-    wisKnop.type = 'button';
-    wisKnop.setAttribute('aria-label', 'Zoekopdracht wissen');
-    wisKnop.textContent = '✕';
-    wisKnop.addEventListener('click', function() {
-      opgeslagenZoekterm = '';
+    container.appendChild(maakActieveTag(locTekst, 'Locatiefilter wissen', function() {
       referentieLocatie = null;
       gebruikerLaag.clearLayers();
+      filterOpKaartGebied = false;
+      pasFiltersToe(false);
+    }));
+  } else if (opgeslagenZoekterm !== '') {
+    container.appendChild(maakActieveTag('Zoekterm: "' + opgeslagenZoekterm + '"', 'Zoekterm wissen', function() {
+      opgeslagenZoekterm = '';
       document.getElementById('zoekGemeente').value = '';
       pasFiltersToe();
-    });
-
-    tag.appendChild(wisKnop);
-    container.appendChild(tag);
+    }));
   }
+
+  // 2. Speelmogelijkheid (Buiten / Binnen / Binnen & buiten)
+  if (gekozenSpeelFilter !== 'alles') {
+    var speelLabels = {
+      buiten: 'Buitenspeeltuin',
+      binnen: 'Binnenspeeltuin',
+      beide: 'Binnen & buiten'
+    };
+    container.appendChild(maakActieveTag(speelLabels[gekozenSpeelFilter] || gekozenSpeelFilter, 'Speelfilter wissen', function() {
+      gekozenSpeelFilter = 'alles';
+      document.querySelectorAll('.filter-knop').forEach(function(b, idx) {
+        b.classList.toggle('actief', idx === 0);
+      });
+      pasFiltersToe(true);
+    }));
+  }
+
+  // 3. Checkbox-voorzieningen & Nu geopend
+  var checkboxFilters = [
+    { id: 'kindermenu', label: 'Kindermenu' },
+    { id: 'kinderstoelen', label: 'Kinderstoelen' },
+    { id: 'verschoontafel', label: 'Verschoontafel' },
+    { id: 'nuOpen', label: 'Nu geopend' }
+  ];
+
+  checkboxFilters.forEach(function(f) {
+    var el = document.getElementById(f.id);
+    if (el && el.checked) {
+      container.appendChild(maakActieveTag(f.label, f.label + ' wissen', function() {
+        el.checked = false;
+        pasFiltersToe(true);
+      }));
+    }
+  });
 }
 
 function berekenAfstandKm(lat1, lon1, lat2, lon2) {
