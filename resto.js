@@ -983,7 +983,7 @@ function stelLocatieInOpKaart(lat, lng, label, isGps) {
   gebruikerLaag.clearLayers();
   var blauwIcoon = L.divIcon({
     className: 'gebruiker-pin',
-    iconSize:,
+    iconSize:[18, 18],
     iconAnchor: [9, 9]
   });
   L.marker([lat, lng], { icon: blauwIcoon })
@@ -1802,7 +1802,7 @@ async function voerZoekactieUit() {
 
     // 3. Zoek elke Belgische gemeente/postcode op via OpenStreetMap Nominatim
     try {
-      var url = 'https://openstreetmap.org' + encodeURIComponent(ruweInvoer);
+            var url = 'https://nominatim.openstreetmap.org/search?format=json&countrycodes=be&limit=1&q=' + encodeURIComponent(ruweInvoer);
       var res = await fetch(url);
       var resultaten = await res.json();
 
