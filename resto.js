@@ -67,7 +67,7 @@ var opgeslagenZoekterm = '';
 var automatischeKaartBeweging = false;
 var geselecteerdRestaurantNaam = null;
 var laatstActiefElement = null;
-var gebruikerLocatie = null;
+var referentieLocatie = null;
 
 // =====================================
 // RESTAURANTGEGEVENS (MET SNELLE CACHE)
@@ -255,17 +255,26 @@ function updateActieveZoekTags() {
   if (!container) return;
   container.innerHTML = '';
 
-  if (opgeslagenZoekterm !== '') {
+  var labelTekst = '';
+  if (referentieLocatie && !referentieLocatie.isGps) {
+    labelTekst = 'In de buurt van: ' + referentieLocatie.label + ' ';
+  } else if (opgeslagenZoekterm !== '') {
+    labelTekst = 'Zoekterm: "' + opgeslagenZoekterm + '" ';
+  }
+
+  if (labelTekst !== '') {
     var tag = document.createElement('span');
     tag.className = 'zoek-tag';
-    tag.textContent = 'Zoekterm: "' + opgeslagenZoekterm + '" ';
+    tag.textContent = labelTekst;
 
     var wisKnop = document.createElement('button');
     wisKnop.type = 'button';
-    wisKnop.setAttribute('aria-label', 'Zoekterm wissen');
+    wisKnop.setAttribute('aria-label', 'Zoekopdracht wissen');
     wisKnop.textContent = '✕';
     wisKnop.addEventListener('click', function() {
       opgeslagenZoekterm = '';
+      referentieLocatie = null;
+      gebruikerLaag.clearLayers();
       document.getElementById('zoekGemeente').value = '';
       pasFiltersToe();
     });
@@ -532,8 +541,7 @@ function verstuurVorkStem(plek, score, callback) {
 // =====================================
 
 function haalGefilterdeAdressen() {
-    var zoekterm = opgeslagenZoekterm;
-
+  var zoekterm = opgeslagenZoekterm;
 
   var kindermenu = document.getElementById('kindermenu').checked;
   var kinderstoelen = document.getElementById('kinderstoelen').checked;
@@ -543,11 +551,10 @@ function haalGefilterdeAdressen() {
   var kaartGrenzen = kaart.getBounds();
 
   var gefilterd = adresjes.filter(function(plek) {
-        var zoekMatch =
+    var zoekMatch = referentieLocatie !== null ||
       (plek.naam || '').toLowerCase().includes(zoekterm) ||
       (plek.gemeente || '').toLowerCase().includes(zoekterm) ||
       (plek.adres || '').toLowerCase().includes(zoekterm);
-
 
     var speelMatch =
       gekozenSpeelFilter === 'alles' ||
@@ -565,17 +572,15 @@ function haalGefilterdeAdressen() {
 
     var inKaartGebied = !filterOpKaartGebied || kaartGrenzen.contains([plek.lat, plek.lng]);
 
-        var status = haalOpenStatus(plek.openingsuren);
+    var status = haalOpenStatus(plek.openingsuren);
     var openMatch = !alleenNuOpen || (status !== null && status.open === true);
 
     return zoekMatch && speelMatch && voorzieningenMatch && inKaartGebied && openMatch;
-
   });
 
-  // HIER komt de nieuwe sortering op afstand (km)
-  if (gebruikerLocatie) {
+  if (referentieLocatie) {
     gefilterd.forEach(function(plek) {
-      plek.afstand = berekenAfstandKm(gebruikerLocatie.lat, gebruikerLocatie.lng, plek.lat, plek.lng);
+      plek.afstand = berekenAfstandKm(referentieLocatie.lat, referentieLocatie.lng, plek.lat, plek.lng);
     });
     gefilterd.sort(function(a, b) {
       return a.afstand - b.afstand;
@@ -584,8 +589,6 @@ function haalGefilterdeAdressen() {
 
   return gefilterd;
 }
-
-
 
 // =====================================
 // FILTERS TOEPASSEN
@@ -820,7 +823,7 @@ function toonLijst(resultaten) {
       }
 
       // Witte afstand-pil onderaan rechts in de foto
-      if (gebruikerLocatie && plek.afstand !== undefined) {
+      if (referentieLocatie && plek.afstand !== undefined) {
         var afstandPil = document.createElement('span');
         afstandPil.className = 'foto-afstand-pil';
         afstandPil.innerHTML = kleinePinSvg + ' ' + plek.afstand.toFixed(1).replace('.', ',') + ' km';
@@ -900,8 +903,8 @@ function toonPinnetjes(resultaten) {
         ' (' + plek.vorkjesAantal + ')</span>';
     }
 
-    var afstandHtml = '';
-    if (gebruikerLocatie && plek.afstand !== undefined) {
+        var afstandHtml = '';
+    if (referentieLocatie && plek.afstand !== undefined) {
       afstandHtml = ' <span class="afstand-badge">' + iconen.auto + plek.afstand.toFixed(1).replace('.', ',') + ' km</span>';
     }
 
@@ -973,6 +976,28 @@ function toonPinnetjes(resultaten) {
 // IN MIJN BUURT (GPS) & HEEL DE REGIO
 // =====================================
 
+function stelLocatieInOpKaart(lat, lng, label, isGps) {
+  referentieLocatie = { lat: lat, lng: lng, label: label, isGps: isGps };
+  toonStatusMelding('');
+
+  gebruikerLaag.clearLayers();
+  var blauwIcoon = L.divIcon({
+    className: 'gebruiker-pin',
+    iconSize:,
+    iconAnchor: [9, 9]
+  });
+  L.marker([lat, lng], { icon: blauwIcoon })
+    .bindPopup('<b>' + (isGps ? 'Jouw huidige locatie' : escapeHtml(label)) + '</b>')
+    .addTo(gebruikerLaag);
+
+  verplaatsKaartAutomatisch(function() {
+    kaart.setView([lat, lng], 12);
+  });
+
+  filterOpKaartGebied = false;
+  pasFiltersToe(true);
+}
+
 function zoekInMijnBuurt() {
   if (!navigator.geolocation) {
     toonStatusMelding('Je browser ondersteunt geen locatiebepaling.');
@@ -981,44 +1006,19 @@ function zoekInMijnBuurt() {
 
   toonStatusMelding('Bezig met het ophalen van je locatie...', true);
 
-    navigator.geolocation.getCurrentPosition(
+  navigator.geolocation.getCurrentPosition(
     function(positie) {
-      var lat = positie.coords.latitude;
-      var lng = positie.coords.longitude;
-
-      // Wis een eventuele eerdere zoekterm zodat alle buurt-adresjes zichtbaar worden
       opgeslagenZoekterm = '';
       var invoerVeld = document.getElementById('zoekGemeente');
       if (invoerVeld) invoerVeld.value = '';
 
-      gebruikerLocatie = { lat: lat, lng: lng };
-      toonStatusMelding('');
-
-      gebruikerLaag.clearLayers();
-      var blauwIcoon = L.divIcon({
-        className: 'gebruiker-pin',
-        iconSize:[18, 18],
-        iconAnchor: [9, 9]
-      });
-      L.marker([lat, lng], { icon: blauwIcoon })
-        .bindPopup('<b>Jouw huidige locatie</b>')
-        .addTo(gebruikerLaag);
-
-      verplaatsKaartAutomatisch(function() {
-        kaart.setView([lat, lng], 12);
-      });
-
-      filterOpKaartGebied = false;
-      pasFiltersToe(true);
+      stelLocatieInOpKaart(positie.coords.latitude, positie.coords.longitude, 'Jouw locatie', true);
     },
-
     function() {
       toonStatusMelding('Kon je locatie niet ophalen. Controleer of je locatietoegang hebt toegestaan.');
     }
   );
 }
-
-
 
 function toonHeelDeRegio() {
   filterOpKaartGebied = false;
@@ -1094,7 +1094,7 @@ function wijzigSpeelFilter(filter, knop) {
 }
 
 function resetFilters() {
-  gebruikerLocatie = null;
+  referentieLocatie = null;
   gebruikerLaag.clearLayers();
   filterOpKaartGebied = false;
   opgeslagenZoekterm = '';
@@ -1289,10 +1289,11 @@ speelBadge.textContent = plek.type;
     badges.appendChild(statusBadge);
   }
 
-  if (gebruikerLocatie && plek.afstand !== undefined) {
+    if (referentieLocatie && plek.afstand !== undefined) {
     var afstandBadge = document.createElement('span');
     afstandBadge.className = 'badge-speel';
-    afstandBadge.innerHTML = iconen.auto + plek.afstand.toFixed(1).replace('.', ',') + ' km van jou';
+    var vanafTekst = referentieLocatie.isGps ? ' van jou' : ' van ' + escapeHtml(referentieLocatie.label);
+    afstandBadge.innerHTML = iconen.auto + plek.afstand.toFixed(1).replace('.', ',') + ' km' + vanafTekst;
     badges.appendChild(afstandBadge);
   }
   badges.appendChild(reviewBadge);
@@ -1749,15 +1750,7 @@ function toonZoekSuggesties(zoektekst) {
   invoer.setAttribute('aria-expanded', 'true');
 }
 
-function voerZoekactieUit() {
-  sluitZoekSuggesties();
-  var invoerVeld = document.getElementById('zoekGemeente');
-  opgeslagenZoekterm = invoerVeld.value.toLowerCase().trim();
-  invoerVeld.value = '';
-
-  filterOpKaartGebied = false;
-  pasFiltersToe(false);
-
+function scrollNaarResultaten() {
   document.getElementById('resultaten')
     .scrollIntoView({
       behavior: 'smooth',
@@ -1767,6 +1760,73 @@ function voerZoekactieUit() {
   setTimeout(function() {
     kaart.invalidateSize();
   }, 500);
+}
+
+async function voerZoekactieUit() {
+  sluitZoekSuggesties();
+  var invoerVeld = document.getElementById('zoekGemeente');
+  var ruweInvoer = invoerVeld.value.trim();
+  var term = ruweInvoer.toLowerCase();
+  invoerVeld.value = '';
+
+  if (!term) {
+    opgeslagenZoekterm = '';
+    referentieLocatie = null;
+    gebruikerLaag.clearLayers();
+    filterOpKaartGebied = false;
+    pasFiltersToe(false);
+    return;
+  }
+
+  // 1. Check of de gebruiker exact op een restaurantnaam zoekt
+  var isRestaurantNaam = adresjes.some(function(p) {
+    return (p.naam || '').toLowerCase() === term;
+  });
+
+  if (!isRestaurantNaam) {
+    toonStatusMelding('Bezig met zoeken rond ' + ruweInvoer + '...', true);
+
+    // 2. Kijk eerst of de gemeente al in je eigen dataset zit
+    var eigenGemeentePlekken = adresjes.filter(function(p) {
+      return (p.gemeente || '').toLowerCase() === term;
+    });
+
+    if (eigenGemeentePlekken.length > 0) {
+      var gemLat = eigenGemeentePlekken.reduce(function(s, p) { return s + p.lat; }, 0) / eigenGemeentePlekken.length;
+      var gemLng = eigenGemeentePlekken.reduce(function(s, p) { return s + p.lng; }, 0) / eigenGemeentePlekken.length;
+      opgeslagenZoekterm = '';
+      stelLocatieInOpKaart(gemLat, gemLng, eigenGemeentePlekken[0].gemeente, false);
+      scrollNaarResultaten();
+      return;
+    }
+
+    // 3. Zoek elke Belgische gemeente/postcode op via OpenStreetMap Nominatim
+    try {
+      var url = 'https://openstreetmap.org' + encodeURIComponent(ruweInvoer);
+      var res = await fetch(url);
+      var resultaten = await res.json();
+
+      if (Array.isArray(resultaten) && resultaten.length > 0) {
+        var plaats = resultaten[0];
+        var mooieNaam = (plaats.display_name || ruweInvoer).split(',')[0].trim();
+        opgeslagenZoekterm = '';
+        stelLocatieInOpKaart(parseFloat(plaats.lat), parseFloat(plaats.lon), mooieNaam, false);
+        scrollNaarResultaten();
+        return;
+      }
+    } catch (e) {
+      // Valt terug op gewone tekstzoekopdracht bij netwerkfout
+    }
+  }
+
+  // 4. Fallback: zoek op restaurantnaam of straatnaam
+  referentieLocatie = null;
+  gebruikerLaag.clearLayers();
+  toonStatusMelding('');
+  opgeslagenZoekterm = term;
+  filterOpKaartGebied = false;
+  pasFiltersToe(false);
+  scrollNaarResultaten();
 }
 
 var zoekVeldEl = document.getElementById('zoekGemeente');
