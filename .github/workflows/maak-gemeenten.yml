@@ -24,7 +24,7 @@ jobs:
       - name: Nieuw bestand opslaan in repository
         run: |
           git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@https://github.com"
+          git config user.email "41898282+github-actions[bot]@https://github.com"
           git add belgische-gemeenten.js
           git diff --staged --quiet || git commit -m "Genereer belgische-gemeenten.js"
           git push
