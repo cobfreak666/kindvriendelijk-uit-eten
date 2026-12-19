@@ -976,22 +976,28 @@ function toonPinnetjes(resultaten) {
 // IN MIJN BUURT (GPS) & HEEL DE REGIO
 // =====================================
 
-function stelLocatieInOpKaart(lat, lng, label, isGps) {
+function stelLocatieInOpKaart(lat, lng, label, isGps, regioBounds) {
   referentieLocatie = { lat: lat, lng: lng, label: label, isGps: isGps };
   toonStatusMelding('');
 
   gebruikerLaag.clearLayers();
-  var blauwIcoon = L.divIcon({
-    className: 'gebruiker-pin',
-    iconSize:[18, 18],
-    iconAnchor: [9, 9]
-  });
-  L.marker([lat, lng], { icon: blauwIcoon })
-    .bindPopup('<b>' + (isGps ? 'Jouw huidige locatie' : escapeHtml(label)) + '</b>')
-    .addTo(gebruikerLaag);
+  if (!regioBounds) {
+    var blauwIcoon = L.divIcon({
+      className: 'gebruiker-pin',
+      iconSize: L.point(18, 18),
+      iconAnchor: L.point(9, 9)
+    });
+    L.marker([lat, lng], { icon: blauwIcoon })
+      .bindPopup('<b>' + (isGps ? 'Jouw huidige locatie' : escapeHtml(label)) + '</b>')
+      .addTo(gebruikerLaag);
+  }
 
   verplaatsKaartAutomatisch(function() {
-    kaart.setView([lat, lng], 12);
+    if (regioBounds) {
+      kaart.fitBounds(regioBounds, { padding: L.point(20, 20) });
+    } else {
+      kaart.setView([lat, lng], 12);
+    }
   });
 
   filterOpKaartGebied = false;
