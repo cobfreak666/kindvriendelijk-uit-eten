@@ -2015,6 +2015,7 @@ function werkLijstVoorKaartGebiedBij() {
 
   var resultaten = haalGefilterdeAdressen();
   toonLijst(resultaten);
+  toonPinnetjes(resultaten);
 
   document.getElementById('resultaatAantal').textContent =
     resultaten.length + ' adresje(s) gevonden';
