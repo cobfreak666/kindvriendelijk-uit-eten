@@ -1797,13 +1797,14 @@ function renderSuggestieLijst(suggesties) {
     li.addEventListener('mousedown', function(e) {
       e.preventDefault();
       invoer.value = item.tekst;
-      if (item.lat !== undefined && item.lng !== undefined) {
+            if (item.lat !== undefined && item.lng !== undefined) {
         sluitZoekSuggesties();
         invoer.value = '';
         opgeslagenZoekterm = '';
-        stelLocatieInOpKaart(item.lat, item.lng, item.tekst, false);
+        stelLocatieInOpKaart(item.lat, item.lng, item.tekst, false, item.bounds);
         scrollNaarResultaten();
-      } else {
+      }
+ else {
         sluitZoekSuggesties();
         voerZoekactieUit();
       }
@@ -1910,6 +1911,18 @@ async function voerZoekactieUit() {
     gebruikerLaag.clearLayers();
     filterOpKaartGebied = false;
     pasFiltersToe(false);
+    return;
+  }
+
+    // 0. Check of de gebruiker een provincie of regio invult
+  var gevondenRegio = BELGISCHE_REGIOS.find(function(r) {
+    return r.naam.toLowerCase() === term || r.zoeknamen.indexOf(term) !== -1;
+  });
+
+  if (gevondenRegio) {
+    opgeslagenZoekterm = '';
+    stelLocatieInOpKaart(gevondenRegio.lat, gevondenRegio.lng, gevondenRegio.naam, false, gevondenRegio.bounds);
+    scrollNaarResultaten();
     return;
   }
 
