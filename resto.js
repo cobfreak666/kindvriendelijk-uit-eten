@@ -976,28 +976,22 @@ function toonPinnetjes(resultaten) {
 // IN MIJN BUURT (GPS) & HEEL DE REGIO
 // =====================================
 
-function stelLocatieInOpKaart(lat, lng, label, isGps, regioBounds) {
+function stelLocatieInOpKaart(lat, lng, label, isGps) {
   referentieLocatie = { lat: lat, lng: lng, label: label, isGps: isGps };
   toonStatusMelding('');
 
   gebruikerLaag.clearLayers();
-  if (!regioBounds) {
-    var blauwIcoon = L.divIcon({
-      className: 'gebruiker-pin',
-      iconSize: L.point(18, 18),
-      iconAnchor: L.point(9, 9)
-    });
-    L.marker([lat, lng], { icon: blauwIcoon })
-      .bindPopup('<b>' + (isGps ? 'Jouw huidige locatie' : escapeHtml(label)) + '</b>')
-      .addTo(gebruikerLaag);
-  }
+  var blauwIcoon = L.divIcon({
+    className: 'gebruiker-pin',
+    iconSize: L.point(18, 18),
+    iconAnchor: L.point(9, 9)
+  });
+  L.marker([lat, lng], { icon: blauwIcoon })
+    .bindPopup('<b>' + (isGps ? 'Jouw huidige locatie' : escapeHtml(label)) + '</b>')
+    .addTo(gebruikerLaag);
 
   verplaatsKaartAutomatisch(function() {
-    if (regioBounds) {
-      kaart.fitBounds(regioBounds, { padding: L.point(20, 20) });
-    } else {
-      kaart.setView([lat, lng], 12);
-    }
+    kaart.setView([lat, lng], 12);
   });
 
   filterOpKaartGebied = false;
@@ -1648,22 +1642,6 @@ document.getElementById('restaurantModal')
 // ZOEKACTIE & AUTOCOMPLETE SUGGESTIES
 // =====================================
 
-var BELGISCHE_REGIOS = [
-  { naam: 'Antwerpen (provincie)', zoeknamen: ['antwerpen', 'provincie antwerpen'], lat: 51.2194, lng: 4.4025, bounds: L.latLngBounds(L.latLng(51.02, 4.18), L.latLng(51.50, 5.18)), type: 'Provincie' },
-  { naam: 'Limburg', zoeknamen: ['limburg', 'provincie limburg'], lat: 50.9307, lng: 5.3325, bounds: L.latLngBounds(L.latLng(50.72, 5.00), L.latLng(51.30, 5.91)), type: 'Provincie' },
-  { naam: 'Oost-Vlaanderen', zoeknamen: ['oost-vlaanderen', 'oost vlaanderen'], lat: 51.0543, lng: 3.7174, bounds: L.latLngBounds(L.latLng(50.73, 3.35), L.latLng(51.35, 4.33)), type: 'Provincie' },
-  { naam: 'Vlaams-Brabant', zoeknamen: ['vlaams-brabant', 'vlaams brabant'], lat: 50.8798, lng: 4.7005, bounds: L.latLngBounds(L.latLng(50.69, 3.98), L.latLng(51.06, 5.15)), type: 'Provincie' },
-  { naam: 'West-Vlaanderen', zoeknamen: ['west-vlaanderen', 'west vlaanderen'], lat: 51.0500, lng: 3.1000, bounds: L.latLngBounds(L.latLng(50.72, 2.54), L.latLng(51.37, 3.52)), type: 'Provincie' },
-  { naam: 'Brussel', zoeknamen: ['brussel', 'brussels hoofdstedelijk gewest'], lat: 50.8503, lng: 4.3517, bounds: L.latLngBounds(L.latLng(50.76, 4.24), L.latLng(50.91, 4.48)), type: 'Gewest' },
-  { naam: 'Waals-Brabant', zoeknamen: ['waals-brabant', 'waals brabant'], lat: 50.6733, lng: 4.5811, bounds: L.latLngBounds(L.latLng(50.53, 4.10), L.latLng(50.80, 5.01)), type: 'Provincie' },
-  { naam: 'Henegouwen', zoeknamen: ['henegouwen', 'hainaut'], lat: 50.4542, lng: 3.9567, bounds: L.latLngBounds(L.latLng(49.95, 3.15), L.latLng(50.78, 4.61)), type: 'Provincie' },
-  { naam: 'Luik (provincie)', zoeknamen: ['luik', 'provincie luik', 'liège'], lat: 50.5800, lng: 5.7500, bounds: L.latLngBounds(L.latLng(50.18, 5.00), L.latLng(50.78, 6.40)), type: 'Provincie' },
-  { naam: 'Luxemburg (provincie)', zoeknamen: ['luxemburg', 'provincie luxemburg', 'luxembourg'], lat: 49.9500, lng: 5.5500, bounds: L.latLngBounds(L.latLng(49.49, 4.98), L.latLng(50.42, 6.03)), type: 'Provincie' },
-  { naam: 'Namen (provincie)', zoeknamen: ['namen', 'provincie namen', 'namur'], lat: 50.2500, lng: 4.8500, bounds: L.latLngBounds(L.latLng(49.79, 4.30), L.latLng(50.60, 5.45)), type: 'Provincie' },
-  { naam: 'Belgische Kust', zoeknamen: ['kust', 'belgische kust', 'de kust', 'aan zee', 'zee'], lat: 51.2300, lng: 2.9100, bounds: L.latLngBounds(L.latLng(51.08, 2.54), L.latLng(51.37, 3.38)), type: 'Regio' },
-  { naam: 'Ardennen', zoeknamen: ['ardennen', 'de ardennen'], lat: 50.1500, lng: 5.5500, bounds: L.latLngBounds(L.latLng(49.65, 4.70), L.latLng(50.55, 6.25)), type: 'Regio' }
-];
-
 var geselecteerdeSuggestieIndex = -1;
 var suggestieZoekTimer = null;
 var suggestieCache = {};
@@ -1685,19 +1663,6 @@ function sluitZoekSuggesties() {
 function haalLokaleSuggesties(zoektekst) {
   var term = zoektekst.toLowerCase().trim();
   if (term.length < 2) return [];
-
-  var regioMatches = [];
-  BELGISCHE_REGIOS.forEach(function(regio) {
-    if (regio.zoeknamen.some(function(z) { return z.startsWith(term) || z.includes(term); })) {
-      regioMatches.push({
-        tekst: regio.naam,
-        type: regio.type,
-        lat: regio.lat,
-        lng: regio.lng,
-        bounds: regio.bounds
-      });
-    }
-  });
 
   var gemeentenStart = [];
   var gemeentenBevat = [];
@@ -1757,8 +1722,7 @@ function haalLokaleSuggesties(zoektekst) {
     }
   });
 
-  return regioMatches
-    .concat(gemeentenStart)
+    return gemeentenStart
     .concat(gemeentenBevat)
     .concat(zakenStart)
     .concat(zakenBevat)
@@ -1911,18 +1875,6 @@ async function voerZoekactieUit() {
     gebruikerLaag.clearLayers();
     filterOpKaartGebied = false;
     pasFiltersToe(false);
-    return;
-  }
-
-    // 0. Check of de gebruiker een provincie of regio invult
-  var gevondenRegio = BELGISCHE_REGIOS.find(function(r) {
-    return r.naam.toLowerCase() === term || r.zoeknamen.indexOf(term) !== -1;
-  });
-
-  if (gevondenRegio) {
-    opgeslagenZoekterm = '';
-    stelLocatieInOpKaart(gevondenRegio.lat, gevondenRegio.lng, gevondenRegio.naam, false, gevondenRegio.bounds);
-    scrollNaarResultaten();
     return;
   }
 
