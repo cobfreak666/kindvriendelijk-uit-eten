@@ -994,7 +994,7 @@ function stelLocatieInOpKaart(lat, lng, label, isGps) {
     kaart.setView([lat, lng], 12);
   });
 
-  filterOpKaartGebied = false;
+  filterOpKaartGebied = true;
   pasFiltersToe(true);
 }
 
@@ -1023,9 +1023,10 @@ function zoekInMijnBuurt() {
 function toonHeelDeRegio() {
   filterOpKaartGebied = false;
   geselecteerdRestaurantNaam = null;
+  referentieLocatie = null;
+  gebruikerLaag.clearLayers();
   pasFiltersToe(false);
 }
-
 
 // =====================================
 // FILTERKNOPPEN & RESET
