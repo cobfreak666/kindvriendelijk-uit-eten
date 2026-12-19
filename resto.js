@@ -1668,22 +1668,7 @@ function haalLokaleSuggesties(zoektekst) {
   var gemeentenBevat = [];
   var gezieneGemeenten = {};
 
-  // 1. Eerst gemeenten uit jouw eigen restaurantlijst
-  adresjes.forEach(function(plek) {
-    var gem = (plek.gemeente || '').trim();
-    if (!gem) return;
-    var laag = gem.toLowerCase();
-    if (gezieneGemeenten[laag]) return;
-    gezieneGemeenten[laag] = true;
-
-    if (laag.startsWith(term)) {
-      gemeentenStart.push({ tekst: gem, type: 'Gemeente' });
-    } else if (laag.includes(term)) {
-      gemeentenBevat.push({ tekst: gem, type: 'Gemeente' });
-    }
-  });
-
-  // 2. Direct aanvullen met alle Belgische gemeenten & postcodes (0 ms wachttijd)
+  // Alle Belgische gemeenten & postcodes uit belgische-gemeenten.js
   if (typeof ALLE_BELGISCHE_GEMEENTEN !== 'undefined') {
     ALLE_BELGISCHE_GEMEENTEN.forEach(function(item) {
       var gem = item.naam;
@@ -1886,18 +1871,18 @@ async function voerZoekactieUit() {
   if (!isRestaurantNaam) {
     toonStatusMelding('Bezig met zoeken rond ' + ruweInvoer + '...', true);
 
-    // 2. Kijk eerst of de gemeente al in je eigen dataset zit
-    var eigenGemeentePlekken = adresjes.filter(function(p) {
-      return (p.gemeente || '').toLowerCase() === term;
-    });
+    // 2. Zoek de gemeente of postcode direct in ALLE_BELGISCHE_GEMEENTEN
+    if (typeof ALLE_BELGISCHE_GEMEENTEN !== 'undefined') {
+      var gevondenGemeente = ALLE_BELGISCHE_GEMEENTEN.find(function(item) {
+        return item.naam.toLowerCase() === term || String(item.pc) === term;
+      });
 
-    if (eigenGemeentePlekken.length > 0) {
-      var gemLat = eigenGemeentePlekken.reduce(function(s, p) { return s + p.lat; }, 0) / eigenGemeentePlekken.length;
-      var gemLng = eigenGemeentePlekken.reduce(function(s, p) { return s + p.lng; }, 0) / eigenGemeentePlekken.length;
-      opgeslagenZoekterm = '';
-      stelLocatieInOpKaart(gemLat, gemLng, eigenGemeentePlekken[0].gemeente, false);
-      scrollNaarResultaten();
-      return;
+      if (gevondenGemeente) {
+        opgeslagenZoekterm = '';
+        stelLocatieInOpKaart(gevondenGemeente.lat, gevondenGemeente.lng, gevondenGemeente.naam, false);
+        scrollNaarResultaten();
+        return;
+      }
     }
 
     // 3. Zoek elke Belgische gemeente/postcode op via OpenStreetMap Nominatim
