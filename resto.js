@@ -1642,6 +1642,22 @@ document.getElementById('restaurantModal')
 // ZOEKACTIE & AUTOCOMPLETE SUGGESTIES
 // =====================================
 
+var BELGISCHE_REGIOS = [
+  { naam: 'Antwerpen (provincie)', zoeknamen: ['antwerpen', 'provincie antwerpen'], lat: 51.2194, lng: 4.4025, bounds: L.latLngBounds(L.latLng(51.02, 4.18), L.latLng(51.50, 5.18)), type: 'Provincie' },
+  { naam: 'Limburg', zoeknamen: ['limburg', 'provincie limburg'], lat: 50.9307, lng: 5.3325, bounds: L.latLngBounds(L.latLng(50.72, 5.00), L.latLng(51.30, 5.91)), type: 'Provincie' },
+  { naam: 'Oost-Vlaanderen', zoeknamen: ['oost-vlaanderen', 'oost vlaanderen'], lat: 51.0543, lng: 3.7174, bounds: L.latLngBounds(L.latLng(50.73, 3.35), L.latLng(51.35, 4.33)), type: 'Provincie' },
+  { naam: 'Vlaams-Brabant', zoeknamen: ['vlaams-brabant', 'vlaams brabant'], lat: 50.8798, lng: 4.7005, bounds: L.latLngBounds(L.latLng(50.69, 3.98), L.latLng(51.06, 5.15)), type: 'Provincie' },
+  { naam: 'West-Vlaanderen', zoeknamen: ['west-vlaanderen', 'west vlaanderen'], lat: 51.0500, lng: 3.1000, bounds: L.latLngBounds(L.latLng(50.72, 2.54), L.latLng(51.37, 3.52)), type: 'Provincie' },
+  { naam: 'Brussel', zoeknamen: ['brussel', 'brussels hoofdstedelijk gewest'], lat: 50.8503, lng: 4.3517, bounds: L.latLngBounds(L.latLng(50.76, 4.24), L.latLng(50.91, 4.48)), type: 'Gewest' },
+  { naam: 'Waals-Brabant', zoeknamen: ['waals-brabant', 'waals brabant'], lat: 50.6733, lng: 4.5811, bounds: L.latLngBounds(L.latLng(50.53, 4.10), L.latLng(50.80, 5.01)), type: 'Provincie' },
+  { naam: 'Henegouwen', zoeknamen: ['henegouwen', 'hainaut'], lat: 50.4542, lng: 3.9567, bounds: L.latLngBounds(L.latLng(49.95, 3.15), L.latLng(50.78, 4.61)), type: 'Provincie' },
+  { naam: 'Luik (provincie)', zoeknamen: ['luik', 'provincie luik', 'liège'], lat: 50.5800, lng: 5.7500, bounds: L.latLngBounds(L.latLng(50.18, 5.00), L.latLng(50.78, 6.40)), type: 'Provincie' },
+  { naam: 'Luxemburg (provincie)', zoeknamen: ['luxemburg', 'provincie luxemburg', 'luxembourg'], lat: 49.9500, lng: 5.5500, bounds: L.latLngBounds(L.latLng(49.49, 4.98), L.latLng(50.42, 6.03)), type: 'Provincie' },
+  { naam: 'Namen (provincie)', zoeknamen: ['namen', 'provincie namen', 'namur'], lat: 50.2500, lng: 4.8500, bounds: L.latLngBounds(L.latLng(49.79, 4.30), L.latLng(50.60, 5.45)), type: 'Provincie' },
+  { naam: 'Belgische Kust', zoeknamen: ['kust', 'belgische kust', 'de kust', 'aan zee', 'zee'], lat: 51.2300, lng: 2.9100, bounds: L.latLngBounds(L.latLng(51.08, 2.54), L.latLng(51.37, 3.38)), type: 'Regio' },
+  { naam: 'Ardennen', zoeknamen: ['ardennen', 'de ardennen'], lat: 50.1500, lng: 5.5500, bounds: L.latLngBounds(L.latLng(49.65, 4.70), L.latLng(50.55, 6.25)), type: 'Regio' }
+];
+
 var geselecteerdeSuggestieIndex = -1;
 var suggestieZoekTimer = null;
 var suggestieCache = {};
