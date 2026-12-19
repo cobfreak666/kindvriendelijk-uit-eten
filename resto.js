@@ -1643,8 +1643,11 @@ document.getElementById('restaurantModal')
 // =====================================
 
 var geselecteerdeSuggestieIndex = -1;
+var suggestieZoekTimer = null;
+var suggestieCache = {};
 
 function sluitZoekSuggesties() {
+  clearTimeout(suggestieZoekTimer);
   var lijst = document.getElementById('zoekSuggesties');
   var invoer = document.getElementById('zoekGemeente');
   if (lijst) {
@@ -1657,7 +1660,7 @@ function sluitZoekSuggesties() {
   geselecteerdeSuggestieIndex = -1;
 }
 
-function haalZoekSuggesties(zoektekst) {
+function haalLokaleSuggesties(zoektekst) {
   var term = zoektekst.toLowerCase().trim();
   if (term.length < 2) return [];
 
@@ -1707,17 +1710,17 @@ function haalZoekSuggesties(zoektekst) {
     .slice(0, 7);
 }
 
-function toonZoekSuggesties(zoektekst) {
+function renderSuggestieLijst(suggesties) {
   var lijst = document.getElementById('zoekSuggesties');
   var invoer = document.getElementById('zoekGemeente');
   if (!lijst || !invoer) return;
 
-  var suggesties = haalZoekSuggesties(zoektekst);
   lijst.innerHTML = '';
   geselecteerdeSuggestieIndex = -1;
 
   if (suggesties.length === 0) {
-    sluitZoekSuggesties();
+    lijst.classList.remove('open');
+    invoer.setAttribute('aria-expanded', 'false');
     return;
   }
 
@@ -1739,8 +1742,16 @@ function toonZoekSuggesties(zoektekst) {
     li.addEventListener('mousedown', function(e) {
       e.preventDefault();
       invoer.value = item.tekst;
-      sluitZoekSuggesties();
-      voerZoekactieUit();
+      if (item.lat !== undefined && item.lng !== undefined) {
+        sluitZoekSuggesties();
+        invoer.value = '';
+        opgeslagenZoekterm = '';
+        stelLocatieInOpKaart(item.lat, item.lng, item.tekst, false);
+        scrollNaarResultaten();
+      } else {
+        sluitZoekSuggesties();
+        voerZoekactieUit();
+      }
     });
 
     lijst.appendChild(li);
@@ -1748,6 +1759,74 @@ function toonZoekSuggesties(zoektekst) {
 
   lijst.classList.add('open');
   invoer.setAttribute('aria-expanded', 'true');
+}
+
+async function haalExtraGemeenteSuggesties(zoektekst, lokaleSuggesties) {
+  var term = zoektekst.toLowerCase().trim();
+  if (term.length < 3) return;
+
+  var alGezien = {};
+  lokaleSuggesties.forEach(function(s) {
+    alGezien[s.tekst.toLowerCase()] = true;
+  });
+
+  var extraLijst = suggestieCache[term];
+
+  if (!extraLijst) {
+    try {
+      var url = 'https://' + 'nominatim.openstreetmap.org/search?format=json&addressdetails=1&countrycodes=be&limit=6&q=' + encodeURIComponent(zoektekst);
+      var res = await fetch(url);
+      var data = await res.json();
+
+      extraLijst = [];
+      if (Array.isArray(data)) {
+        data.forEach(function(plaats) {
+          var adr = plaats.address || {};
+          var naam = adr.municipality || adr.city || adr.town || adr.village || (plaats.display_name || '').split(',')[0].trim();
+          if (!naam) return;
+
+          var laag = naam.toLowerCase();
+          if (extraLijst.some(function(x) { return x.tekst.toLowerCase() === laag; })) return;
+
+          var provincie = adr.state || adr.county || 'België';
+          extraLijst.push({
+            tekst: naam,
+            type: provincie,
+            lat: parseFloat(plaats.lat),
+            lng: parseFloat(plaats.lon)
+          });
+        });
+      }
+      suggestieCache[term] = extraLijst;
+    } catch (e) {
+      return;
+    }
+  }
+
+  var huidigVeld = document.getElementById('zoekGemeente');
+  if (!huidigVeld || huidigVeld.value.toLowerCase().trim() !== term) return;
+
+  var aangevuld = lokaleSuggesties.slice();
+  extraLijst.forEach(function(item) {
+    if (!alGezien[item.tekst.toLowerCase()] && aangevuld.length < 7) {
+      alGezien[item.tekst.toLowerCase()] = true;
+      aangevuld.push(item);
+    }
+  });
+
+  renderSuggestieLijst(aangevuld);
+}
+
+function toonZoekSuggesties(zoektekst) {
+  clearTimeout(suggestieZoekTimer);
+  var lokale = haalLokaleSuggesties(zoektekst);
+  renderSuggestieLijst(lokale);
+
+  if (zoektekst.trim().length >= 3 && lokale.length < 5) {
+    suggestieZoekTimer = setTimeout(function() {
+      haalExtraGemeenteSuggesties(zoektekst, lokale);
+    }, 250);
+  }
 }
 
 function scrollNaarResultaten() {
