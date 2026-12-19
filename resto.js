@@ -47,7 +47,7 @@ function maakSpeeltuinIcoon(categorie) {
 var pinnetjesLaag = L.markerClusterGroup({
   showCoverageOnHover: false,
   maxClusterRadius: 30,          // Was 45: kleinere straal (in pixels) zodat pinnetjes minder snel samensmelten
-  disableClusteringAtZoom: 13,   // Nieuw: vanaf zoomniveau 13 (gemeente-/dorpsniveau) altijd losse pinnetjes tonen
+  disableClusteringAtZoom: 12,  
   spiderfyOnMaxZoom: true,
   iconCreateFunction: function(cluster) {
     var aantal = cluster.getChildCount();
@@ -990,8 +990,8 @@ function stelLocatieInOpKaart(lat, lng, label, isGps) {
     .bindPopup('<b>' + (isGps ? 'Jouw huidige locatie' : escapeHtml(label)) + '</b>')
     .addTo(gebruikerLaag);
 
-  verplaatsKaartAutomatisch(function() {
-    kaart.setView([lat, lng], 12);
+    verplaatsKaartAutomatisch(function() {
+    kaart.setView([lat, lng], 12, { animate: false });
   });
 
   filterOpKaartGebied = true;
@@ -2007,6 +2007,9 @@ kaart.on('autopanstart', function() {
 var kaartBeweegTimer = null;
 
 function werkLijstVoorKaartGebiedBij() {
+  var kaartEl = document.getElementById('kaart');
+  if (!kaartEl || kaartEl.offsetParent === null) return;
+
   filterOpKaartGebied = true;
   updateRegioResetKnop();
 
