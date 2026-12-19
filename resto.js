@@ -1747,16 +1747,24 @@ function renderSuggestieLijst(suggesties) {
     li.addEventListener('mousedown', function(e) {
       e.preventDefault();
       invoer.value = item.tekst;
-            if (item.lat !== undefined && item.lng !== undefined) {
+      if (item.lat !== undefined && item.lng !== undefined) {
         sluitZoekSuggesties();
         invoer.value = '';
         opgeslagenZoekterm = '';
-        stelLocatieInOpKaart(item.lat, item.lng, item.tekst, false, item.bounds);
+        stelLocatieInOpKaart(item.lat, item.lng, item.tekst, false);
         scrollNaarResultaten();
-      }
- else {
-        sluitZoekSuggesties();
-        voerZoekactieUit();
+      } else {
+        var gevondenPlek = adresjes.find(function(p) {
+          return (p.naam || '').toLowerCase() === item.tekst.toLowerCase();
+        });
+        if (gevondenPlek) {
+          sluitZoekSuggesties();
+          invoer.value = '';
+          focusOpRestaurant(gevondenPlek);
+        } else {
+          sluitZoekSuggesties();
+          voerZoekactieUit();
+        }
       }
     });
 
@@ -1848,6 +1856,31 @@ function scrollNaarResultaten() {
   }, 500);
 }
 
+function focusOpRestaurant(plek) {
+  referentieLocatie = null;
+  gebruikerLaag.clearLayers();
+  opgeslagenZoekterm = '';
+  toonStatusMelding('');
+  geselecteerdRestaurantNaam = plek.naam;
+
+  verplaatsKaartAutomatisch(function() {
+    kaart.setView([plek.lat, plek.lng], 14, { animate: false });
+  });
+
+  filterOpKaartGebied = true;
+  pasFiltersToe(true);
+  scrollNaarResultaten();
+
+  setTimeout(function() {
+    pinnetjesLaag.eachLayer(function(marker) {
+      if (marker.plekNaam === plek.naam) {
+        marker.openPopup();
+      }
+    });
+    markeerKaartjeInLijst(plek.naam, true);
+  }, 100);
+}
+
 async function voerZoekactieUit() {
   sluitZoekSuggesties();
   var invoerVeld = document.getElementById('zoekGemeente');
@@ -1864,12 +1897,17 @@ async function voerZoekactieUit() {
     return;
   }
 
-  // 1. Check of de gebruiker exact op een restaurantnaam zoekt
-  var isRestaurantNaam = adresjes.some(function(p) {
-    return (p.naam || '').toLowerCase() === term;
-  });
+  // 1. Check of de gebruiker op een restaurantnaam zoekt (exact of gedeeltelijk)
+  var gevondenRestaurant =
+    adresjes.find(function(p) { return (p.naam || '').toLowerCase() === term; }) ||
+    adresjes.find(function(p) { return (p.naam || '').toLowerCase().includes(term); });
 
-  if (!isRestaurantNaam) {
+  if (gevondenRestaurant) {
+    focusOpRestaurant(gevondenRestaurant);
+    return;
+  }
+
+  if (true) {
     toonStatusMelding('Bezig met zoeken rond ' + ruweInvoer + '...', true);
 
     // 2. Zoek de gemeente of postcode direct in ALLE_BELGISCHE_GEMEENTEN
