@@ -1664,10 +1664,24 @@ function haalLokaleSuggesties(zoektekst) {
   var term = zoektekst.toLowerCase().trim();
   if (term.length < 2) return [];
 
+  var regioMatches = [];
+  BELGISCHE_REGIOS.forEach(function(regio) {
+    if (regio.zoeknamen.some(function(z) { return z.startsWith(term) || z.includes(term); })) {
+      regioMatches.push({
+        tekst: regio.naam,
+        type: regio.type,
+        lat: regio.lat,
+        lng: regio.lng,
+        bounds: regio.bounds
+      });
+    }
+  });
+
   var gemeentenStart = [];
   var gemeentenBevat = [];
   var gezieneGemeenten = {};
 
+  // 1. Eerst gemeenten uit jouw eigen restaurantlijst
   adresjes.forEach(function(plek) {
     var gem = (plek.gemeente || '').trim();
     if (!gem) return;
@@ -1681,6 +1695,24 @@ function haalLokaleSuggesties(zoektekst) {
       gemeentenBevat.push({ tekst: gem, type: 'Gemeente' });
     }
   });
+
+  // 2. Direct aanvullen met alle Belgische gemeenten & postcodes (0 ms wachttijd)
+  if (typeof ALLE_BELGISCHE_GEMEENTEN !== 'undefined') {
+    ALLE_BELGISCHE_GEMEENTEN.forEach(function(item) {
+      var gem = item.naam;
+      var laag = gem.toLowerCase();
+      var postcodeMatch = item.pc && String(item.pc).startsWith(term);
+      if (gezieneGemeenten[laag]) return;
+
+      if (laag.startsWith(term) || postcodeMatch) {
+        gezieneGemeenten[laag] = true;
+        gemeentenStart.push({ tekst: gem, type: item.pc ? 'Gemeente (' + item.pc + ')' : 'Gemeente', lat: item.lat, lng: item.lng });
+      } else if (laag.includes(term)) {
+        gezieneGemeenten[laag] = true;
+        gemeentenBevat.push({ tekst: gem, type: item.pc ? 'Gemeente (' + item.pc + ')' : 'Gemeente', lat: item.lat, lng: item.lng });
+      }
+    });
+  }
 
   gemeentenStart.sort(function(a, b) { return a.tekst.localeCompare(b.tekst, 'nl'); });
   gemeentenBevat.sort(function(a, b) { return a.tekst.localeCompare(b.tekst, 'nl'); });
@@ -1703,7 +1735,8 @@ function haalLokaleSuggesties(zoektekst) {
     }
   });
 
-  return gemeentenStart
+  return regioMatches
+    .concat(gemeentenStart)
     .concat(gemeentenBevat)
     .concat(zakenStart)
     .concat(zakenBevat)
@@ -1822,7 +1855,8 @@ function toonZoekSuggesties(zoektekst) {
   var lokale = haalLokaleSuggesties(zoektekst);
   renderSuggestieLijst(lokale);
 
-  if (zoektekst.trim().length >= 3 && lokale.length < 5) {
+  // Alleen als er lokaal echt niets gevonden is (bijv. een straatnaam), vraag Nominatim
+  if (zoektekst.trim().length >= 3 && lokale.length === 0) {
     suggestieZoekTimer = setTimeout(function() {
       haalExtraGemeenteSuggesties(zoektekst, lokale);
     }, 250);
