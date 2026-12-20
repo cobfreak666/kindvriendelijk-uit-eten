@@ -2283,16 +2283,77 @@ document.addEventListener('keydown', function(e) {
   }
 });
 
+function verkleinFotoNaarBase64(bestand, maxBreedte) {
+  return new Promise(function(resolve, reject) {
+    var reader = new FileReader();
+    reader.onload = function(ev) {
+      var img = new Image();
+      img.onload = function() {
+        var schaal = Math.min(1, (maxBreedte || 1200) / img.width);
+        var canvas = document.createElement('canvas');
+        canvas.width = Math.round(img.width * schaal);
+        canvas.height = Math.round(img.height * schaal);
+        var ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        var dataUrl = canvas.toDataURL('image/jpeg', 0.82);
+        resolve({
+          naam: bestand.name.replace(/\.[^.]+$/, '') + '.jpg',
+          mimeType: 'image/jpeg',
+          base64: dataUrl.split(',')[1]
+        });
+      };
+      img.onerror = reject;
+      img.src = ev.target.result;
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(bestand);
+  });
+}
+
 // Verstuur suggestie rechtstreeks op de achtergrond via Web3Forms
-function verstuurSuggestie(e) {
+async function verstuurSuggestie(e) {
   e.preventDefault();
 
   var verzendKnop = e.target.querySelector('button[type="submit"]');
   var origineleTekst = verzendKnop.textContent;
-  verzendKnop.textContent = 'Bezig met versturen...';
   verzendKnop.disabled = true;
 
-    var emailInvoer = document.getElementById('sugEmail');
+  var fotoInput = document.getElementById('sugFotos');
+  var bestanden = fotoInput && fotoInput.files ? Array.from(fotoInput.files).slice(0, 3) : [];
+  var fotoUrls = [];
+
+  if (bestanden.length > 0) {
+    verzendKnop.textContent = 'Foto\'s uploaden (' + bestanden.length + ')...';
+    try {
+      var verwerkteFotos = await Promise.all(bestanden.map(function(f) {
+        return verkleinFotoNaarBase64(f, 1200);
+      }));
+
+      var uploadRes = await fetch(SHEET_JSON_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          actie: 'uploadFotos',
+          restaurant: document.getElementById('sugNaam').value,
+          fotos: verwerkteFotos
+        })
+      });
+      var uploadData = await uploadRes.json();
+      if (uploadData && Array.isArray(uploadData.urls)) {
+        fotoUrls = uploadData.urls;
+      }
+    } catch (err) {
+      console.error('Foto-upload mislukt:', err);
+      alert('Het uploaden van de foto\'s is mislukt. Probeer het opnieuw of verstuur zonder foto.');
+      verzendKnop.textContent = origineleTekst;
+      verzendKnop.disabled = false;
+      return;
+    }
+  }
+
+  verzendKnop.textContent = 'Bezig met versturen...';
+
+  var emailInvoer = document.getElementById('sugEmail');
   var ingevuldEmail = emailInvoer ? emailInvoer.value.trim() : '';
 
   var gegevens = {
@@ -2304,9 +2365,9 @@ function verstuurSuggestie(e) {
     Gemeente: document.getElementById('sugGemeente').value,
     Type: document.getElementById('sugSpeel').value,
     Opmerking: document.getElementById('sugOpmerking').value || 'Geen extra opmerking',
+    Fotos: fotoUrls.length > 0 ? fotoUrls.join('\n') : 'Geen foto\'s meegestuurd',
     Email_inzender: ingevuldEmail || 'Niet opgegeven'
   };
-
 
   fetch('https://api.web3forms.com/submit', {
     method: 'POST',
