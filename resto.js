@@ -2310,6 +2310,84 @@ function verkleinFotoNaarBase64(bestand, maxBreedte) {
   });
 }
 
+var geselecteerdeSuggestieFotos = [];
+var MAX_SUGGESTIE_FOTOS = 4;
+var MAX_BESTANDSGROOTTE_MB = 15;
+
+function renderSuggestieFotoPreview() {
+  var previewEl = document.getElementById('sugFotoPreview');
+  var infoEl = document.getElementById('sugFotosInfo');
+  if (!previewEl) return;
+
+  previewEl.innerHTML = '';
+
+  geselecteerdeSuggestieFotos.forEach(function(bestand, idx) {
+    var item = document.createElement('div');
+    item.className = 'foto-preview-item';
+
+    var img = document.createElement('img');
+    img.alt = 'Voorbeeld ' + (idx + 1);
+    var objectUrl = URL.createObjectURL(bestand);
+    img.src = objectUrl;
+    img.onload = function() {
+      URL.revokeObjectURL(objectUrl);
+    };
+
+    var wisKnop = document.createElement('button');
+    wisKnop.type = 'button';
+    wisKnop.className = 'foto-preview-verwijder';
+    wisKnop.setAttribute('aria-label', 'Foto verwijderen');
+    wisKnop.innerHTML = '&times;';
+    wisKnop.addEventListener('click', function() {
+      geselecteerdeSuggestieFotos.splice(idx, 1);
+      renderSuggestieFotoPreview();
+    });
+
+    item.appendChild(img);
+    item.appendChild(wisKnop);
+    previewEl.appendChild(item);
+  });
+
+  if (infoEl) {
+    if (geselecteerdeSuggestieFotos.length > 0) {
+      infoEl.textContent = geselecteerdeSuggestieFotos.length + ' van ' + MAX_SUGGESTIE_FOTOS + ' foto\'s geselecteerd.';
+    } else {
+      infoEl.textContent = 'Max. 4 foto\'s (JPG, PNG of WebP, max. 15 MB per foto).';
+    }
+  }
+}
+
+var sugFotosInput = document.getElementById('sugFotos');
+if (sugFotosInput) {
+  sugFotosInput.addEventListener('change', function() {
+    var nieuweBestanden = Array.from(this.files || []);
+    var meldingen = [];
+
+    nieuweBestanden.forEach(function(bestand) {
+      if (!bestand.type || !bestand.type.startsWith('image/')) {
+        meldingen.push('"' + bestand.name + '" is geen geldige afbeelding en werd overgeslagen.');
+        return;
+      }
+      if (bestand.size > MAX_BESTANDSGROOTTE_MB * 1024 * 1024) {
+        meldingen.push('"' + bestand.name + '" is groter dan ' + MAX_BESTANDSGROOTTE_MB + ' MB en werd overgeslagen.');
+        return;
+      }
+      if (geselecteerdeSuggestieFotos.length >= MAX_SUGGESTIE_FOTOS) {
+        meldingen.push('Je kunt maximaal ' + MAX_SUGGESTIE_FOTOS + ' foto\'s toevoegen.');
+        return;
+      }
+      geselecteerdeSuggestieFotos.push(bestand);
+    });
+
+    this.value = '';
+    renderSuggestieFotoPreview();
+
+    if (meldingen.length > 0) {
+      alert(Array.from(new Set(meldingen)).join('\n'));
+    }
+  });
+}
+
 // Verstuur suggestie rechtstreeks op de achtergrond via Web3Forms
 async function verstuurSuggestie(e) {
   e.preventDefault();
@@ -2318,8 +2396,7 @@ async function verstuurSuggestie(e) {
   var origineleTekst = verzendKnop.textContent;
   verzendKnop.disabled = true;
 
-  var fotoInput = document.getElementById('sugFotos');
-  var bestanden = fotoInput && fotoInput.files ? Array.from(fotoInput.files).slice(0, 3) : [];
+  var bestanden = geselecteerdeSuggestieFotos.slice(0, MAX_SUGGESTIE_FOTOS);
   var fotoUrls = [];
 
   if (bestanden.length > 0) {
@@ -2338,6 +2415,7 @@ async function verstuurSuggestie(e) {
           fotos: verwerkteFotos
         })
       });
+
       var uploadData = await uploadRes.json();
       if (uploadData && Array.isArray(uploadData.urls)) {
         fotoUrls = uploadData.urls;
@@ -2386,10 +2464,13 @@ async function verstuurSuggestie(e) {
         setTimeout(function() {
           sluitSuggestieModal();
           document.getElementById('suggestieForm').reset();
+          geselecteerdeSuggestieFotos = [];
+          renderSuggestieFotoPreview();
           verzendKnop.textContent = origineleTekst;
           verzendKnop.disabled = false;
         }, 1800);
-      } else {
+      }
+ else {
         throw new Error('Verzenden mislukt');
       }
     })
