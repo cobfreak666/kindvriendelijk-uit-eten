@@ -648,6 +648,7 @@ function pasFiltersToe(behoudKaartPositie) {
   updateActieveFilterTeller();
 
   var resultaten = haalGefilterdeAdressen();
+  vorigeLijstHandtekening = resultaten.map(function(p) { return p.naam; }).join('|');
 
   toonLijst(resultaten);
   toonPinnetjes(resultaten);
@@ -909,10 +910,12 @@ function toonLijst(resultaten) {
 
       pinnetjesLaag.eachLayer(function(marker) {
         if (marker.plekNaam === plek.naam) {
-          verplaatsKaartAutomatisch(function() {
-            pinnetjesLaag.zoomToShowLayer(marker, function() {
-              marker.openPopup();
-            });
+          automatischeKaartBeweging = true;
+          pinnetjesLaag.zoomToShowLayer(marker, function() {
+            marker.openPopup();
+            setTimeout(function() {
+              automatischeKaartBeweging = false;
+            }, 150);
           });
         }
       });
@@ -2123,6 +2126,7 @@ kaart.on('autopanstart', function() {
 });
 
 var kaartBeweegTimer = null;
+var vorigeLijstHandtekening = '';
 
 function werkLijstVoorKaartGebiedBij() {
   var kaartEl = document.getElementById('kaart');
@@ -2132,8 +2136,19 @@ function werkLijstVoorKaartGebiedBij() {
   updateRegioResetKnop();
 
   var resultaten = haalGefilterdeAdressen();
-  toonLijst(resultaten);
-  toonPinnetjes(resultaten);
+  var nieuweHandtekening = resultaten.map(function(p) { return p.naam; }).join('|');
+
+  if (nieuweHandtekening !== vorigeLijstHandtekening) {
+    vorigeLijstHandtekening = nieuweHandtekening;
+    var lijstEl = document.getElementById('restaurantLijst');
+    var oudeScroll = lijstEl ? lijstEl.scrollTop : 0;
+
+    toonLijst(resultaten);
+
+    if (lijstEl) {
+      lijstEl.scrollTop = oudeScroll;
+    }
+  }
 
   document.getElementById('resultaatAantal').textContent =
     resultaten.length + ' adresje(s) gevonden';
