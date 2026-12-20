@@ -996,11 +996,26 @@ function toonPinnetjes(resultaten) {
     });
 
 
+    marker.on('mouseover', function() {
+      document.querySelectorAll('.restaurant-kaart').forEach(function(kaartje) {
+        if (kaartje.dataset.naam === plek.naam) {
+          kaartje.classList.add('kaart-hover');
+          kaartje.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+      });
+    });
+
+    marker.on('mouseout', function() {
+      document.querySelectorAll('.restaurant-kaart.kaart-hover').forEach(function(kaartje) {
+        kaartje.classList.remove('kaart-hover');
+      });
+    });
+
     marker.on('click', function() {
       markeerKaartjeInLijst(plek.naam, true);
     });
 
-        marker.addTo(pinnetjesLaag);
+    marker.addTo(pinnetjesLaag);
 
     if (geselecteerdRestaurantNaam === plek.naam) {
       setTimeout(function() {
