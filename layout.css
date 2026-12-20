@@ -1776,6 +1776,45 @@ overflow-y: hidden;
 min-height: 76px;
 }
 
+.sug-type-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  background: #eef2ef;
+  padding: 4px;
+  border-radius: 11px;
+  margin-bottom: 16px;
+}
+
+.sug-type-tab {
+  position: relative;
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  margin: 0 !important;
+  padding: 9px 10px;
+  border-radius: 8px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #58645e;
+  cursor: pointer;
+  text-align: center;
+  transition: background 0.15s, color 0.15s, box-shadow 0.15s;
+}
+
+.sug-type-tab input[type="radio"] {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.sug-type-tab:has(input:checked) {
+  background: #2b7a78;
+  color: #ffffff;
+  box-shadow: 0 2px 6px rgba(43, 122, 120, 0.28);
+}
+
 .form-label-titel {
   display: block;
   font-size: 13px;
