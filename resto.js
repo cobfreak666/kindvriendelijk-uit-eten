@@ -2471,6 +2471,11 @@ async function verstuurSuggestie(e) {
   var emailInvoer = document.getElementById('sugEmail');
   var ingevuldEmail = emailInvoer ? emailInvoer.value.trim() : '';
 
+  function haalKeuzeWaarde(naam) {
+    var gekozen = document.querySelector('input[name="' + naam + '"]:checked');
+    return gekozen ? gekozen.value : 'Onbekend';
+  }
+
   var gegevens = {
     access_key: '3f11c7a8-3034-4ac0-85cb-63071f2c0e09',
     subject: 'Nieuwe tip voor Kindvriendelijk Uit Eten: ' + document.getElementById('sugNaam').value,
@@ -2479,6 +2484,9 @@ async function verstuurSuggestie(e) {
     Restaurant: document.getElementById('sugNaam').value,
     Gemeente: document.getElementById('sugGemeente').value,
     Type: document.getElementById('sugSpeel').value,
+    Kindermenu: haalKeuzeWaarde('sugKindermenu'),
+    Kinderstoelen: haalKeuzeWaarde('sugKinderstoelen'),
+    Verschoontafel: haalKeuzeWaarde('sugVerschoontafel'),
     Opmerking: document.getElementById('sugOpmerking').value || 'Geen extra opmerking',
     Fotos: fotoUrls.length > 0 ? fotoUrls.join('\n') : 'Geen foto\'s meegestuurd',
     Email_inzender: ingevuldEmail || 'Niet opgegeven'
