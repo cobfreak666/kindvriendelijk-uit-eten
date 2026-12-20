@@ -877,17 +877,25 @@ function toonLijst(resultaten) {
     // Hover & Klik interactie
     kaartje.addEventListener('mouseenter', function() {
       pinnetjesLaag.eachLayer(function(marker) {
-        if (marker.plekNaam === plek.naam && marker._icon) {
-          marker._icon.classList.add('pin-actief');
+        if (marker.plekNaam !== plek.naam) return;
+        var zichtbaar = pinnetjesLaag.getVisibleParent(marker);
+        if (!zichtbaar || !zichtbaar._icon) return;
+
+        if (zichtbaar === marker) {
+          zichtbaar._icon.classList.add('pin-actief');
+        } else {
+          zichtbaar._icon.classList.add('cluster-actief');
         }
       });
     });
 
     kaartje.addEventListener('mouseleave', function() {
       pinnetjesLaag.eachLayer(function(marker) {
-        if (marker.plekNaam === plek.naam && marker._icon) {
-          marker._icon.classList.remove('pin-actief');
-        }
+        if (marker.plekNaam !== plek.naam) return;
+        var zichtbaar = pinnetjesLaag.getVisibleParent(marker);
+        if (!zichtbaar || !zichtbaar._icon) return;
+
+        zichtbaar._icon.classList.remove('pin-actief', 'cluster-actief');
       });
     });
 
