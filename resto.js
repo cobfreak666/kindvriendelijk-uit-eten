@@ -2216,8 +2216,10 @@ function openSuggestieModal() {
   modal.style.display = 'flex';
   document.body.style.overflow = 'hidden';
 
-  var eersteVeld = document.getElementById('sugNaam');
-  if (eersteVeld) eersteVeld.focus();
+  if (window.innerWidth > 850) {
+    var eersteVeld = document.getElementById('sugNaam');
+    if (eersteVeld) eersteVeld.focus();
+  }
 }
 
 function sluitSuggestieModal() {
