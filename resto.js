@@ -2234,6 +2234,52 @@ if (sugOpmerkingVeld) {
     this.style.height = this.scrollHeight + 'px';
   });
 }
+function openSuggestieModal() {
+  laatstActiefElement = document.activeElement;
+  var modal = document.getElementById('suggestieModal');
+  modal.style.display = 'flex';
+  document.body.style.overflow = 'hidden';
+
+  var scrollContainer = modal.querySelector('.suggestie-scroll');
+  if (scrollContainer) {
+    scrollContainer.scrollTop = 0;
+  }
+
+  if (window.innerWidth > 850) {
+    var eersteVeld = document.getElementById('sugNaam');
+    if (eersteVeld) eersteVeld.focus();
+  }
+}
+
+var sugOpmerkingVeld = document.getElementById('sugOpmerking');
+if (sugOpmerkingVeld) {
+  sugOpmerkingVeld.addEventListener('input', function() {
+    this.style.height = 'auto';
+    this.style.height = this.scrollHeight + 'px';
+  });
+}
+
+var sugGemeentenDatalist = document.getElementById('sugGemeentenLijst');
+if (sugGemeentenDatalist && typeof ALLE_BELGISCHE_GEMEENTEN !== 'undefined') {
+  var optiesFragment = document.createDocumentFragment();
+  ALLE_BELGISCHE_GEMEENTEN.forEach(function(gem) {
+    var opt = document.createElement('option');
+    opt.value = gem.naam;
+    optiesFragment.appendChild(opt);
+  });
+  sugGemeentenDatalist.appendChild(optiesFragment);
+}
+
+var sugSpeelSelect = document.getElementById('sugSpeel');
+if (sugSpeelSelect && sugOpmerkingVeld) {
+  sugSpeelSelect.addEventListener('change', function() {
+    if (this.value === 'Wijziging bestaande locatie') {
+      sugOpmerkingVeld.placeholder = 'Wat is er gewijzigd of klopt er niet meer?';
+    } else {
+      sugOpmerkingVeld.placeholder = 'Bijv. omheinde tuin, speelhoek zichtbaar vanaf het terras, ...';
+    }
+  });
+}
 
 function sluitSuggestieModal() {
   var modal = document.getElementById('suggestieModal');
@@ -2446,6 +2492,13 @@ if (sugDropzone) {
 async function verstuurSuggestie(e) {
   e.preventDefault();
 
+  var naamVeld = document.getElementById('sugNaam');
+  var gemeenteVeld = document.getElementById('sugGemeente');
+  if (!naamVeld.value.trim() || !gemeenteVeld.value.trim()) {
+    alert('Vul zowel de naam van het restaurant als de gemeente in.');
+    return;
+  }
+
   var verzendKnop = e.target.querySelector('button[type="submit"]');
   var origineleTekst = verzendKnop.textContent;
   verzendKnop.disabled = true;
@@ -2498,8 +2551,8 @@ async function verstuurSuggestie(e) {
     subject: 'Nieuwe tip voor Kindvriendelijk Uit Eten: ' + document.getElementById('sugNaam').value,
     from_name: 'Kindvriendelijk Uit Eten Website',
     replyto: ingevuldEmail || undefined,
-    Restaurant: document.getElementById('sugNaam').value,
-    Gemeente: document.getElementById('sugGemeente').value,
+    Restaurant: naamVeld.value.trim(),
+    Gemeente: gemeenteVeld.value.trim(),
     Type: document.getElementById('sugSpeel').value,
     Kindermenu: haalKeuzeWaarde('sugKindermenu'),
     Kinderstoelen: haalKeuzeWaarde('sugKinderstoelen'),
