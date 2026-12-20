@@ -838,24 +838,49 @@ main.container {
 }
 
 @media (max-width: 500px) {
-  .kaart-media-box {
-    width: 140px;
-    height: auto;
-    min-height: 94px;
-    align-self: stretch;
+  .restaurant-kaart.met-foto-rechts {
+    flex-direction: column-reverse;
+    gap: 12px;
   }
+
+  .kaart-media-box {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    min-height: 0;
+    align-self: auto;
+  }
+
+  .foto-afstand-pil {
+    top: 8px;
+    left: 8px;
+    bottom: auto;
+    right: auto;
+  }
+
+  .kaart-media-box:has(.foto-afstand-pil) .foto-dots {
+    left: 50%;
+    transform: translateX(-50%);
+  }
+
+  .kaart-badges-stack {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
   .modal-foto {
     width: calc(100% + 40px);
     margin: -20px -20px 16px -20px;
     height: 180px;
   }
-   .modal-media-box {
+
+  .modal-media-box {
     width: calc(100% + 40px);
     margin: -20px -20px 16px -20px;
     height: 180px;
   }
 }
-
 
 .speel-pill,
 .badge-speel,
