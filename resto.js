@@ -16,7 +16,7 @@ function veiligeUrl(url) {
 }
 
 var kaart = L.map('kaart').setView(
-  L.latLng(50.935, 4.945), 11
+  L.latLng(50.5039, 4.4699), window.innerWidth <= 850 ? 7 : 8
 );
 
 L.tileLayer(
@@ -147,6 +147,7 @@ function verwerkStartActies() {
 
 async function laadRestaurantsUitSheet() {
   var hadCache = false;
+  kaart.invalidateSize(true);
 
   // 1. Toon direct opgeslagen gegevens als die er zijn (0 ms wachttijd)
   try {
@@ -155,7 +156,7 @@ async function laadRestaurantsUitSheet() {
       var cacheData = JSON.parse(opgeslagen);
       if (Array.isArray(cacheData) && cacheData.length > 0) {
         adresjes = verwerkRuweData(cacheData);
-        pasFiltersToe();
+        pasFiltersToe(false);
         verwerkStartActies();
         hadCache = true;
       }
@@ -178,9 +179,9 @@ async function laadRestaurantsUitSheet() {
       } catch (e) {}
 
       toonStatusMelding('');
+      kaart.invalidateSize(true);
       // Behoud kaartpositie als de gebruiker intussen al aan het slepen/zoomen was
       pasFiltersToe(hadCache);
-      kaart.invalidateSize(true);
       verwerkStartActies();
     }
   } catch (error) {
