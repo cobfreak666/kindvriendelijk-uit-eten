@@ -2072,8 +2072,14 @@ window.addEventListener('resize', herstelKaart);
 
 var markersWordenVerverst = false;
 
-kaart.on('popupclose', function() {
+kaart.on('popupclose', function(e) {
   if (markersWordenVerverst) return;
+
+  var geslotenNaam = e && e.popup && e.popup._source && e.popup._source.plekNaam;
+  if (geslotenNaam && geselecteerdRestaurantNaam && geslotenNaam !== geselecteerdRestaurantNaam) {
+    return;
+  }
+
   geselecteerdRestaurantNaam = null;
   document.querySelectorAll('.restaurant-kaart.geselecteerd').forEach(function(kaartje) {
     kaartje.classList.remove('geselecteerd');
