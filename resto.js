@@ -1004,16 +1004,22 @@ function toonPinnetjes(resultaten) {
     });
 
 
+    var hoverScrollTimer = null;
+
     marker.on('mouseover', function() {
       document.querySelectorAll('.restaurant-kaart').forEach(function(kaartje) {
         if (kaartje.dataset.naam === plek.naam) {
           kaartje.classList.add('kaart-hover');
-          kaartje.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          clearTimeout(hoverScrollTimer);
+          hoverScrollTimer = setTimeout(function() {
+            kaartje.scrollIntoView({ behavior: 'auto', block: 'nearest' });
+          }, 120);
         }
       });
     });
 
     marker.on('mouseout', function() {
+      clearTimeout(hoverScrollTimer);
       document.querySelectorAll('.restaurant-kaart.kaart-hover').forEach(function(kaartje) {
         kaartje.classList.remove('kaart-hover');
       });
