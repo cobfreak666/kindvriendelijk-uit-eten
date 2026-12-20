@@ -2270,16 +2270,35 @@ if (sugGemeentenDatalist && typeof ALLE_BELGISCHE_GEMEENTEN !== 'undefined') {
   sugGemeentenDatalist.appendChild(optiesFragment);
 }
 
-var sugSpeelSelect = document.getElementById('sugSpeel');
-if (sugSpeelSelect && sugOpmerkingVeld) {
-  sugSpeelSelect.addEventListener('change', function() {
-    if (this.value === 'Wijziging bestaande locatie') {
-      sugOpmerkingVeld.placeholder = 'Wat is er gewijzigd of klopt er niet meer?';
-    } else {
-      sugOpmerkingVeld.placeholder = 'Bijv. omheinde tuin, speelhoek zichtbaar vanaf het terras, ...';
-    }
-  });
+function werkSuggestieModusBij() {
+  var gekozenActie = document.querySelector('input[name="sugActieType"]:checked');
+  var isWijziging = gekozenActie && gekozenActie.value === 'Wijziging bestaande locatie';
+
+  var subTitel = document.getElementById('suggestieModalSub');
+  var speelGroep = document.getElementById('sugSpeelGroep');
+  var verzendBtn = document.querySelector('#suggestieForm button[type="submit"]');
+
+  if (subTitel) {
+    subTitel.textContent = isWijziging
+      ? 'Klopt er iets niet bij een bestaand adresje? Geef het hieronder door.'
+      : 'Help andere ouders door een leuk plekje in België toe te voegen.';
+  }
+  if (speelGroep) {
+    speelGroep.style.display = isWijziging ? 'none' : '';
+  }
+  if (sugOpmerkingVeld) {
+    sugOpmerkingVeld.placeholder = isWijziging
+      ? 'Wat is er gewijzigd of klopt er niet meer? (bijv. gesloten, andere openingsuren, ...)'
+      : 'Bijv. omheinde tuin, speelhoek zichtbaar vanaf het terras, ...';
+  }
+  if (verzendBtn && !verzendBtn.disabled) {
+    verzendBtn.textContent = isWijziging ? 'Verstuur wijziging →' : 'Verstuur suggestie →';
+  }
 }
+
+document.querySelectorAll('input[name="sugActieType"]').forEach(function(radio) {
+  radio.addEventListener('change', werkSuggestieModusBij);
+});
 
 function sluitSuggestieModal() {
   var modal = document.getElementById('suggestieModal');
@@ -2546,14 +2565,19 @@ async function verstuurSuggestie(e) {
     return gekozen ? gekozen.value : 'Onbekend';
   }
 
+  var gekozenActie = document.querySelector('input[name="sugActieType"]:checked');
+  var actieWaarde = gekozenActie ? gekozenActie.value : 'Nieuw adresje';
+  var isWijziging = actieWaarde === 'Wijziging bestaande locatie';
+
   var gegevens = {
     access_key: '3f11c7a8-3034-4ac0-85cb-63071f2c0e09',
-    subject: 'Nieuwe tip voor Kindvriendelijk Uit Eten: ' + document.getElementById('sugNaam').value,
+    subject: (isWijziging ? 'Wijziging doorgegeven: ' : 'Nieuwe tip: ') + naamVeld.value.trim(),
     from_name: 'Kindvriendelijk Uit Eten Website',
     replyto: ingevuldEmail || undefined,
+    Melding: actieWaarde,
     Restaurant: naamVeld.value.trim(),
     Gemeente: gemeenteVeld.value.trim(),
-    Type: document.getElementById('sugSpeel').value,
+    Speelmogelijkheid: isWijziging ? 'Niet van toepassing (wijziging)' : document.getElementById('sugSpeel').value,
     Kindermenu: haalKeuzeWaarde('sugKindermenu'),
     Kinderstoelen: haalKeuzeWaarde('sugKinderstoelen'),
     Verschoontafel: haalKeuzeWaarde('sugVerschoontafel'),
