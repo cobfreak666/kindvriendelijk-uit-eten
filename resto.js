@@ -2216,15 +2216,32 @@ function openSuggestieModal() {
   modal.style.display = 'flex';
   document.body.style.overflow = 'hidden';
 
+  var scrollContainer = modal.querySelector('.suggestie-scroll');
+  if (scrollContainer) {
+    scrollContainer.scrollTop = 0;
+  }
+
   if (window.innerWidth > 850) {
     var eersteVeld = document.getElementById('sugNaam');
     if (eersteVeld) eersteVeld.focus();
   }
 }
 
+var sugOpmerkingVeld = document.getElementById('sugOpmerking');
+if (sugOpmerkingVeld) {
+  sugOpmerkingVeld.addEventListener('input', function() {
+    this.style.height = 'auto';
+    this.style.height = this.scrollHeight + 'px';
+  });
+}
+
 function sluitSuggestieModal() {
   var modal = document.getElementById('suggestieModal');
   if (!modal || modal.style.display === 'none' || modal.style.display === '') return;
+
+  if (sugOpmerkingVeld && !sugOpmerkingVeld.value.trim()) {
+    sugOpmerkingVeld.style.height = '';
+  }
 
   modal.style.display = 'none';
   document.body.style.overflow = '';
@@ -2509,6 +2526,7 @@ async function verstuurSuggestie(e) {
         setTimeout(function() {
           sluitSuggestieModal();
           document.getElementById('suggestieForm').reset();
+          if (sugOpmerkingVeld) sugOpmerkingVeld.style.height = '';
           geselecteerdeSuggestieFotos = [];
           renderSuggestieFotoPreview();
           verzendKnop.textContent = origineleTekst;
