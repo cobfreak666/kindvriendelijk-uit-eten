@@ -314,9 +314,20 @@
 
       <div class="suggestie-scroll">
         <h2 id="suggestieModalTitel">Tip of wijziging doorgeven</h2>
-        <p>Help andere ouders door een leuk plekje in België toe te voegen.</p>
+        <p id="suggestieModalSub">Help andere ouders door een leuk plekje in België toe te voegen.</p>
         <form id="suggestieForm" onsubmit="verstuurSuggestie(event)">
           <input type="checkbox" name="botcheck" style="display:none;" tabindex="-1" autocomplete="off">
+
+          <div class="sug-type-tabs" role="radiogroup" aria-label="Wat wil je doorgeven?">
+            <label class="sug-type-tab">
+              <input type="radio" name="sugActieType" value="Nieuw adresje" checked>
+              <span>+ Nieuw adresje</span>
+            </label>
+            <label class="sug-type-tab">
+              <input type="radio" name="sugActieType" value="Wijziging bestaande locatie">
+              <span>Wijziging doorgeven</span>
+            </label>
+          </div>
 
           <div class="form-groep">
             <label for="sugNaam">Naam van het restaurant *</label>
@@ -327,13 +338,12 @@
             <input type="text" id="sugGemeente" list="sugGemeentenLijst" placeholder="bijv. Leuven" autocomplete="off" required>
             <datalist id="sugGemeentenLijst"></datalist>
           </div>
-          <div class="form-groep">
+          <div class="form-groep" id="sugSpeelGroep">
             <label for="sugSpeel">Speelmogelijkheid</label>
             <select id="sugSpeel">
               <option value="Buitenspeeltuin">Buitenspeeltuin</option>
               <option value="Binnenspeeltuin">Binnenspeeltuin</option>
               <option value="Binnen- & buitenspeeltuin">Binnen- &amp; buitenspeeltuin</option>
-              <option value="Wijziging bestaande locatie">Wijziging bestaande locatie</option>
             </select>
           </div>
           <div class="form-groep">
