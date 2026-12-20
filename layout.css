@@ -589,9 +589,11 @@ main.container {
   cursor: pointer;
 }
 
-.restaurant-kaart:hover {
-  border-color: #b8d8d2;
-  box-shadow: 0 6px 18px rgba(27, 79, 77, 0.08);
+.restaurant-kaart:hover,
+.restaurant-kaart.kaart-hover {
+  border-color: #f46b8a;
+  background: #fff9fb;
+  box-shadow: 0 6px 18px rgba(244, 107, 138, 0.14);
 }
 
 .restaurant-kaart.geselecteerd {
