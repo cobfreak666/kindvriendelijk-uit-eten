@@ -1013,7 +1013,7 @@ function toonPinnetjes(resultaten) {
           clearTimeout(hoverScrollTimer);
           hoverScrollTimer = setTimeout(function() {
             kaartje.scrollIntoView({ behavior: 'auto', block: 'nearest' });
-          }, 120);
+          }, 250);
         }
       });
     });
