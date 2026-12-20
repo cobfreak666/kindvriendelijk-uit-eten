@@ -336,9 +336,51 @@
             </select>
           </div>
           <div class="form-groep">
-            <label for="sugOpmerking">Extra info (kindermenu, verschoontafel, ...)</label>
-            <textarea id="sugOpmerking" rows="3"></textarea>
+            <span class="form-label-titel">Voorzieningen</span>
+            <div class="sug-keuze-lijst">
+              <div class="sug-keuze-rij">
+                <span class="sug-keuze-naam">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>
+                  Kindermenu
+                </span>
+                <div class="sug-keuze-opties" role="radiogroup" aria-label="Kindermenu aanwezig?">
+                  <label class="optie-ja"><input type="radio" name="sugKindermenu" value="Ja"><span>Ja</span></label>
+                  <label class="optie-nee"><input type="radio" name="sugKindermenu" value="Nee"><span>Nee</span></label>
+                  <label class="optie-onbekend"><input type="radio" name="sugKindermenu" value="Onbekend" checked><span>Weet ik niet</span></label>
+                </div>
+              </div>
+
+              <div class="sug-keuze-rij">
+                <span class="sug-keuze-naam">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 19v-8a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8"/><path d="M6 14h12"/><path d="M8 9V4h8v5"/></svg>
+                  Kinderstoelen
+                </span>
+                <div class="sug-keuze-opties" role="radiogroup" aria-label="Kinderstoelen aanwezig?">
+                  <label class="optie-ja"><input type="radio" name="sugKinderstoelen" value="Ja"><span>Ja</span></label>
+                  <label class="optie-nee"><input type="radio" name="sugKinderstoelen" value="Nee"><span>Nee</span></label>
+                  <label class="optie-onbekend"><input type="radio" name="sugKinderstoelen" value="Onbekend" checked><span>Weet ik niet</span></label>
+                </div>
+              </div>
+
+              <div class="sug-keuze-rij">
+                <span class="sug-keuze-naam">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M6 20v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/></svg>
+                  Verschoontafel
+                </span>
+                <div class="sug-keuze-opties" role="radiogroup" aria-label="Verschoontafel aanwezig?">
+                  <label class="optie-ja"><input type="radio" name="sugVerschoontafel" value="Ja"><span>Ja</span></label>
+                  <label class="optie-nee"><input type="radio" name="sugVerschoontafel" value="Nee"><span>Nee</span></label>
+                  <label class="optie-onbekend"><input type="radio" name="sugVerschoontafel" value="Onbekend" checked><span>Weet ik niet</span></label>
+                </div>
+              </div>
+            </div>
           </div>
+
+          <div class="form-groep">
+            <label for="sugOpmerking">Extra opmerkingen (optioneel)</label>
+            <textarea id="sugOpmerking" rows="3" placeholder="Bijv. omheinde tuin, speelhoek zichtbaar vanaf het terras, ..."></textarea>
+          </div>
+
           <div class="form-groep">
             <span class="form-label-titel">Foto's van de speeltuin of het restaurant (optioneel)</span>
             <label for="sugFotos" id="sugFotoDropzone" class="foto-dropzone">
