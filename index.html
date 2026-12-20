@@ -266,21 +266,20 @@
       <div class="suggestie-onder">
         <span class="footer-copyright">&copy; 2026 Kindvriendelijk Uit Eten België</span>
         <div class="footer-links">
-                  <div class="footer-links">
           <!-- BUILD:GEMEENTELIJST:START -->
           <a href="gemeenten.html">Overzicht per gemeente (A–Z)</a>
           <!-- BUILD:GEMEENTELIJST:END -->
-          <a href="#privacy" onclick="document.getElementById('privacyModal').style.display='flex'; return false;">Privacy &amp; cookies</a>
-          <a href="#disclaimer" onclick="document.getElementById('disclaimerModal').style.display='flex'; return false;">Disclaimer</a>
+          <a href="#privacy" onclick="document.getElementById('privacyModal').style.display='flex'; document.body.style.overflow='hidden'; return false;">Privacy &amp; cookies</a>
+          <a href="#disclaimer" onclick="document.getElementById('disclaimerModal').style.display='flex'; document.body.style.overflow='hidden'; return false;">Disclaimer</a>
         </div>
       </div>
     </div>
   </footer>
 
     <!-- Modal: Privacyverklaring -->
-  <div id="privacyModal" class="modal-achtergrond" role="dialog" aria-modal="true" aria-labelledby="privacyModalTitel" onclick="if(event.target===this) this.style.display='none'">
+  <div id="privacyModal" class="modal-achtergrond" role="dialog" aria-modal="true" aria-labelledby="privacyModalTitel" onclick="if(event.target===this){ this.style.display='none'; document.body.style.overflow=''; }">
     <div class="modal-inhoud">
-      <button type="button" class="modal-sluiten" onclick="document.getElementById('privacyModal').style.display='none'" aria-label="Sluiten">&times;</button>
+      <button type="button" class="modal-sluiten" onclick="document.getElementById('privacyModal').style.display='none'; document.body.style.overflow='';" aria-label="Sluiten">&times;</button>
       <div class="suggestie-scroll">
         <h2 id="privacyModalTitel">Privacy- en cookieverklaring</h2>
         <p><strong>Kindvriendelijk Uit Eten België</strong> verwerkt gegevens volgens de Europese AVG/GDPR-wetgeving.</p>
@@ -294,9 +293,9 @@
 
 
   <!-- Modal: Disclaimer -->
-  <div id="disclaimerModal" class="modal-achtergrond" role="dialog" aria-modal="true" aria-labelledby="disclaimerModalTitel" onclick="if(event.target===this) this.style.display='none'">
+  <div id="disclaimerModal" class="modal-achtergrond" role="dialog" aria-modal="true" aria-labelledby="disclaimerModalTitel" onclick="if(event.target===this){ this.style.display='none'; document.body.style.overflow=''; }">
     <div class="modal-inhoud">
-      <button type="button" class="modal-sluiten" onclick="document.getElementById('disclaimerModal').style.display='none'" aria-label="Sluiten">&times;</button>
+      <button type="button" class="modal-sluiten" onclick="document.getElementById('disclaimerModal').style.display='none'; document.body.style.overflow='';" aria-label="Sluiten">&times;</button>
       <div class="suggestie-scroll">
         <h2 id="disclaimerModalTitel">Disclaimer</h2>
         <p>De informatie op deze website wordt met zorg samengesteld en regelmatig bijgewerkt, maar blijft uitsluitend informatief.</p>
