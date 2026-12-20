@@ -1846,6 +1846,16 @@ font-size: 14px;
   transform: scale(1.14);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
 }
+
+.eigen-cluster.cluster-actief {
+  background: rgba(244, 107, 138, 0.35);
+}
+
+.eigen-cluster.cluster-actief div {
+  background: #f46b8a;
+  transform: scale(1.18);
+  box-shadow: 0 4px 14px rgba(244, 107, 138, 0.45);
+}
 /* =====================================
    BROODKRUIMELPAD (BREADCRUMBS)
    ===================================== */
