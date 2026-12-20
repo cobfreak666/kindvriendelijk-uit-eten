@@ -1768,6 +1768,86 @@ border-radius: 8px;
 font-family: inherit;
 font-size: 16px;
 }
+.form-label-titel {
+  display: block;
+  font-size: 13px;
+  font-weight: bold;
+  margin-bottom: 6px;
+  color: #303d38;
+}
+
+.foto-input-verborgen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
+}
+
+.foto-dropzone {
+  display: flex !important;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 5px;
+  padding: 16px 14px;
+  border: 2px dashed #b8d8d2;
+  border-radius: 12px;
+  background: #f8fbfa;
+  cursor: pointer;
+  margin-bottom: 0 !important;
+  transition: border-color 0.2s, background 0.2s, transform 0.15s;
+}
+
+.foto-dropzone:hover,
+.foto-dropzone.sleep-actief,
+.foto-dropzone:focus-within {
+  border-color: #2b7a78;
+  background: #eaf4f1;
+}
+
+.foto-dropzone.vol {
+  border-style: solid;
+  border-color: #dce3df;
+  background: #f5f7f4;
+  cursor: default;
+  opacity: 0.78;
+}
+
+.foto-dropzone-icoon {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #ffffff;
+  color: #2b7a78;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 8px rgba(43, 122, 120, 0.12);
+  margin-bottom: 2px;
+}
+
+.foto-dropzone-tekst {
+  font-size: 14px;
+  font-weight: 600;
+  color: #303d38;
+}
+
+.foto-dropzone-tekst strong {
+  color: #2b7a78;
+  text-decoration: underline;
+}
+
+.foto-dropzone-sub {
+  font-size: 12px;
+  font-weight: 400;
+  color: #6c7a73;
+}
+
 .foto-preview-rij {
   display: flex;
   flex-wrap: wrap;
