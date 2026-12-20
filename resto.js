@@ -2348,42 +2348,79 @@ function renderSuggestieFotoPreview() {
     previewEl.appendChild(item);
   });
 
+  var dropzoneEl = document.getElementById('sugFotoDropzone');
+  if (dropzoneEl) {
+    dropzoneEl.classList.toggle('vol', geselecteerdeSuggestieFotos.length >= MAX_SUGGESTIE_FOTOS);
+  }
+
   if (infoEl) {
-    if (geselecteerdeSuggestieFotos.length > 0) {
-      infoEl.textContent = geselecteerdeSuggestieFotos.length + ' van ' + MAX_SUGGESTIE_FOTOS + ' foto\'s geselecteerd.';
+    if (geselecteerdeSuggestieFotos.length >= MAX_SUGGESTIE_FOTOS) {
+      infoEl.textContent = 'Maximum van 4 foto\'s bereikt (verwijder er eerst één om te wisselen).';
+    } else if (geselecteerdeSuggestieFotos.length > 0) {
+      infoEl.textContent = geselecteerdeSuggestieFotos.length + ' van ' + MAX_SUGGESTIE_FOTOS + ' foto\'s geselecteerd — tik om er nog toe te voegen.';
     } else {
-      infoEl.textContent = 'Max. 4 foto\'s (JPG, PNG of WebP, max. 15 MB per foto).';
+      infoEl.textContent = 'Max. 4 foto\'s (JPG, PNG of WebP, max. 15 MB per foto)';
     }
   }
 }
 
+function verwerkNieuweSuggestieBestanden(bestandenLijst) {
+  var nieuweBestanden = Array.from(bestandenLijst || []);
+  var meldingen = [];
+
+  nieuweBestanden.forEach(function(bestand) {
+    if (!bestand.type || !bestand.type.startsWith('image/')) {
+      meldingen.push('"' + bestand.name + '" is geen geldige afbeelding en werd overgeslagen.');
+      return;
+    }
+    if (bestand.size > MAX_BESTANDSGROOTTE_MB * 1024 * 1024) {
+      meldingen.push('"' + bestand.name + '" is groter dan ' + MAX_BESTANDSGROOTTE_MB + ' MB en werd overgeslagen.');
+      return;
+    }
+    if (geselecteerdeSuggestieFotos.length >= MAX_SUGGESTIE_FOTOS) {
+      meldingen.push('Je kunt maximaal ' + MAX_SUGGESTIE_FOTOS + ' foto\'s toevoegen.');
+      return;
+    }
+    geselecteerdeSuggestieFotos.push(bestand);
+  });
+
+  renderSuggestieFotoPreview();
+
+  if (meldingen.length > 0) {
+    alert(Array.from(new Set(meldingen)).join('\n'));
+  }
+}
+
 var sugFotosInput = document.getElementById('sugFotos');
+var sugDropzone = document.getElementById('sugFotoDropzone');
+
 if (sugFotosInput) {
   sugFotosInput.addEventListener('change', function() {
-    var nieuweBestanden = Array.from(this.files || []);
-    var meldingen = [];
-
-    nieuweBestanden.forEach(function(bestand) {
-      if (!bestand.type || !bestand.type.startsWith('image/')) {
-        meldingen.push('"' + bestand.name + '" is geen geldige afbeelding en werd overgeslagen.');
-        return;
-      }
-      if (bestand.size > MAX_BESTANDSGROOTTE_MB * 1024 * 1024) {
-        meldingen.push('"' + bestand.name + '" is groter dan ' + MAX_BESTANDSGROOTTE_MB + ' MB en werd overgeslagen.');
-        return;
-      }
-      if (geselecteerdeSuggestieFotos.length >= MAX_SUGGESTIE_FOTOS) {
-        meldingen.push('Je kunt maximaal ' + MAX_SUGGESTIE_FOTOS + ' foto\'s toevoegen.');
-        return;
-      }
-      geselecteerdeSuggestieFotos.push(bestand);
-    });
-
+    verwerkNieuweSuggestieBestanden(this.files);
     this.value = '';
-    renderSuggestieFotoPreview();
+  });
+}
 
-    if (meldingen.length > 0) {
-      alert(Array.from(new Set(meldingen)).join('\n'));
+if (sugDropzone) {
+  ['dragenter', 'dragover'].forEach(function(evtNaam) {
+    sugDropzone.addEventListener(evtNaam, function(e) {
+      e.preventDefault();
+      if (geselecteerdeSuggestieFotos.length < MAX_SUGGESTIE_FOTOS) {
+        sugDropzone.classList.add('sleep-actief');
+      }
+    });
+  });
+
+  ['dragleave', 'drop'].forEach(function(evtNaam) {
+    sugDropzone.addEventListener(evtNaam, function(e) {
+      e.preventDefault();
+      sugDropzone.classList.remove('sleep-actief');
+    });
+  });
+
+  sugDropzone.addEventListener('drop', function(e) {
+    if (e.dataTransfer && e.dataTransfer.files) {
+      verwerkNieuweSuggestieBestanden(e.dataTransfer.files);
     }
   });
 }
