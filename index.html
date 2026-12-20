@@ -340,9 +340,18 @@
             <textarea id="sugOpmerking" rows="3"></textarea>
           </div>
           <div class="form-groep">
-            <label for="sugFotos">Foto's van de speeltuin of het restaurant (optioneel, max. 4)</label>
-            <input type="file" id="sugFotos" accept="image/*" multiple>
-            <small id="sugFotosInfo" style="display:block; margin-top:4px; color:#6c7a73; font-size:12px;">Max. 4 foto's (JPG, PNG of WebP, max. 15 MB per foto).</small>
+            <span class="form-label-titel">Foto's van de speeltuin of het restaurant (optioneel)</span>
+            <label for="sugFotos" id="sugFotoDropzone" class="foto-dropzone">
+              <input type="file" id="sugFotos" class="foto-input-verborgen" accept="image/*" multiple>
+              <span class="foto-dropzone-icoon" aria-hidden="true">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+                  <circle cx="12" cy="13" r="4"></circle>
+                </svg>
+              </span>
+              <span class="foto-dropzone-tekst"><strong>Kies foto's</strong> of sleep ze hierheen</span>
+              <small id="sugFotosInfo" class="foto-dropzone-sub">Max. 4 foto's (JPG, PNG of WebP, max. 15 MB per foto)</small>
+            </label>
             <div id="sugFotoPreview" class="foto-preview-rij"></div>
           </div>
           <div class="form-groep">
