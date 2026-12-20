@@ -320,11 +320,12 @@
 
           <div class="form-groep">
             <label for="sugNaam">Naam van het restaurant *</label>
-            <input type="text" id="sugNaam" required>
+            <input type="text" id="sugNaam" placeholder="bijv. Brasserie De Bosrand" required>
           </div>
           <div class="form-groep">
             <label for="sugGemeente">Gemeente *</label>
-            <input type="text" id="sugGemeente" required>
+            <input type="text" id="sugGemeente" list="sugGemeentenLijst" placeholder="bijv. Leuven" autocomplete="off" required>
+            <datalist id="sugGemeentenLijst"></datalist>
           </div>
           <div class="form-groep">
             <label for="sugSpeel">Speelmogelijkheid</label>
