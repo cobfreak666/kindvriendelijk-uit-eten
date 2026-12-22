@@ -1985,40 +1985,38 @@ async function voerZoekactieUit() {
     return;
   }
 
-  if (true) {
-    toonStatusMelding('Bezig met zoeken rond ' + ruweInvoer + '...', true);
+  toonStatusMelding('Bezig met zoeken rond ' + ruweInvoer + '...', true);
 
-    // 2. Zoek de gemeente of postcode direct in ALLE_BELGISCHE_GEMEENTEN
-    if (typeof ALLE_BELGISCHE_GEMEENTEN !== 'undefined') {
-      var gevondenGemeente = ALLE_BELGISCHE_GEMEENTEN.find(function(item) {
-        return item.naam.toLowerCase() === term || String(item.pc) === term;
-      });
+  // 2. Zoek de gemeente of postcode direct in ALLE_BELGISCHE_GEMEENTEN
+  if (typeof ALLE_BELGISCHE_GEMEENTEN !== 'undefined') {
+    var gevondenGemeente = ALLE_BELGISCHE_GEMEENTEN.find(function(item) {
+      return item.naam.toLowerCase() === term || String(item.pc) === term;
+    });
 
-      if (gevondenGemeente) {
-        opgeslagenZoekterm = '';
-        stelLocatieInOpKaart(gevondenGemeente.lat, gevondenGemeente.lng, gevondenGemeente.naam, false);
-        scrollNaarResultaten();
-        return;
-      }
+    if (gevondenGemeente) {
+      opgeslagenZoekterm = '';
+      stelLocatieInOpKaart(gevondenGemeente.lat, gevondenGemeente.lng, gevondenGemeente.naam, false);
+      scrollNaarResultaten();
+      return;
     }
+  }
 
-    // 3. Zoek elke Belgische gemeente/postcode op via OpenStreetMap Nominatim
-    try {
-            var url = 'https://nominatim.openstreetmap.org/search?format=json&countrycodes=be&limit=1&q=' + encodeURIComponent(ruweInvoer);
-      var res = await fetch(url);
-      var resultaten = await res.json();
+  // 3. Zoek elke Belgische gemeente/postcode op via OpenStreetMap Nominatim
+  try {
+    var url = 'https://openstreetmap.org' + encodeURIComponent(ruweInvoer);
+    var res = await fetch(url);
+    var resultaten = await res.json();
 
-      if (Array.isArray(resultaten) && resultaten.length > 0) {
-        var plaats = resultaten[0];
-        var mooieNaam = ruweInvoer.charAt(0).toUpperCase() + ruweInvoer.slice(1);
-        opgeslagenZoekterm = '';
-        stelLocatieInOpKaart(parseFloat(plaats.lat), parseFloat(plaats.lon), mooieNaam, false);
-        scrollNaarResultaten();
-        return;
-      }
-    } catch (e) {
-      // Valt terug op gewone tekstzoekopdracht bij netwerkfout
+    if (Array.isArray(resultaten) && resultaten.length > 0) {
+      var plaats = resultaten[0];
+      var mooieNaam = ruweInvoer.charAt(0).toUpperCase() + ruweInvoer.slice(1);
+      opgeslagenZoekterm = '';
+      stelLocatieInOpKaart(parseFloat(plaats.lat), parseFloat(plaats.lon), mooieNaam, false);
+      scrollNaarResultaten();
+      return;
     }
+  } catch (e) {
+    // Valt terug op gewone tekstzoekopdracht bij netwerkfout
   }
 
   // 4. Fallback: zoek op restaurantnaam of straatnaam
@@ -2210,30 +2208,6 @@ function deelRestaurant(plek, knop, deelSvg, vinkSvg) {
 // SUGGESTIEFORMULIER & MODAL SLUITEN
 // =====================================
 
-function openSuggestieModal() {
-  laatstActiefElement = document.activeElement;
-  var modal = document.getElementById('suggestieModal');
-  modal.style.display = 'flex';
-  document.body.style.overflow = 'hidden';
-
-  var scrollContainer = modal.querySelector('.suggestie-scroll');
-  if (scrollContainer) {
-    scrollContainer.scrollTop = 0;
-  }
-
-  if (window.innerWidth > 850) {
-    var eersteVeld = document.getElementById('sugNaam');
-    if (eersteVeld) eersteVeld.focus();
-  }
-}
-
-var sugOpmerkingVeld = document.getElementById('sugOpmerking');
-if (sugOpmerkingVeld) {
-  sugOpmerkingVeld.addEventListener('input', function() {
-    this.style.height = 'auto';
-    this.style.height = this.scrollHeight + 'px';
-  });
-}
 function openSuggestieModal() {
   laatstActiefElement = document.activeElement;
   var modal = document.getElementById('suggestieModal');
