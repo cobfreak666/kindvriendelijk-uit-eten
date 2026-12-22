@@ -327,7 +327,7 @@ function genereerRestaurantPagina(plek) {
         ${plek.telefoon ? `<a class="actie-knop" href="tel:${escapeHtml(plek.telefoon.replace(/\s+/g, ''))}">${telSvg}<span>${escapeHtml(plek.telefoon)}</span></a>` : `<span class="actie-knop uitgeschakeld">${telSvg}<span>Geen telefoon</span></span>`}
         ${websiteUrl ? `<a class="actie-knop" href="${websiteUrl}" target="_blank" rel="noopener noreferrer">${webSvg}<span>Officiële website ↗</span></a>` : `<span class="actie-knop uitgeschakeld">${webSvg}<span>Geen website</span></span>`}
         <a class="actie-knop primair" href="${mapsUrl}" target="_blank" rel="noopener noreferrer">${pinSvg}<span>Open in Google Maps &amp; route ↗</span></a>
-        <a class="actie-knop" href="../index.html#${slug}" style="text-decoration:none; grid-column: span 2;">Bekijk op de kaart</a>
+        <a class="actie-knop kaart-knop" href="../index.html#${slug}" style="text-decoration:none;">Bekijk op de kaart</a>
         <button type="button" id="deelPlekjeKnop" class="actie-knop deel-knop">${deelSvg}<span>Deel dit plekje</span></button>
       </div>
     </article>
