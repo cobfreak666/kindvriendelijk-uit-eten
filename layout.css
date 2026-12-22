@@ -1626,13 +1626,18 @@ border: 1px solid #d5e2dd;
 .actie-knop:hover {
 background: #e2ece8;
 }
-.actie-knop.primair {
+.actie-knop.primair,
+.actie-knop.kaart-knop {
   grid-column: span 2;
+}
+
+.actie-knop.primair {
   background: #f46b8a;
   color: white;
   border-color: #f46b8a;
   box-shadow: 0 4px 12px rgba(244, 107, 138, 0.25);
 }
+
 .actie-knop.primair:hover {
   background: #df5373;
   border-color: #df5373;
@@ -2425,6 +2430,7 @@ h1, h2, h3, .header-badge {
   }
 
 .actie-knop.primair,
+.actie-knop.kaart-knop,
 .actie-knop.deel-knop {
   grid-column: span 1;
 }
