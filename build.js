@@ -252,6 +252,7 @@ function genereerRestaurantPagina(plek) {
   <meta property="og:title" content="${escapeHtml(plek.naam)} - Kindvriendelijk Uit Eten in ${escapeHtml(plek.gemeente)}">
   <meta property="og:description" content="${escapeHtml(plek.info || '')}">
   <meta property="og:url" content="${paginaUrl}">
+  ${plek.foto ? `<meta property="og:image" content="${escapeHtml(plek.foto)}">` : `<meta property="og:image" content="${SITE_URL}/apple-touch-icon.png">`}
   <link rel="stylesheet" href="../layout.css">
   <script type="application/ld+json">${JSON.stringify(jsonLd)}</script>
   ${broodkruimel.schemaScript}
