@@ -148,6 +148,26 @@ function verwerkStartActies() {
   }
 }
 
+function toonSkeletonLijst(aantal) {
+  var lijst = document.getElementById('restaurantLijst');
+  if (!lijst) return;
+  lijst.innerHTML = '';
+
+  for (var i = 0; i < (aantal || 4); i++) {
+    var kaart = document.createElement('div');
+    kaart.className = 'skeleton-kaart';
+    kaart.setAttribute('aria-hidden', 'true');
+    kaart.innerHTML =
+      '<div class="skeleton-kolom">' +
+        '<div class="skeleton-blok skeleton-titel"></div>' +
+        '<div class="skeleton-blok skeleton-sub"></div>' +
+        '<div class="skeleton-blok skeleton-badge"></div>' +
+      '</div>' +
+      '<div class="skeleton-blok skeleton-foto"></div>';
+    lijst.appendChild(kaart);
+  }
+}
+
 async function laadRestaurantsUitSheet() {
   var hadCache = false;
   kaart.invalidateSize(true);
@@ -167,7 +187,7 @@ async function laadRestaurantsUitSheet() {
   } catch (e) {}
 
   if (!hadCache) {
-    toonStatusMelding('Bezig met het laden van de adresjes...', true);
+    toonSkeletonLijst(4);
   }
 
   // 2. Haal op de achtergrond (of voor eerste bezoekers) de nieuwste data op
