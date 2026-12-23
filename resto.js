@@ -564,6 +564,19 @@ function verstuurVorkStem(plek, score, callback) {
       plek.vorkjesAantal = Number(antwoord.aantal) || 0;
       plek.vorkjesGemiddelde = Number(antwoord.gemiddelde) || 0;
 
+      try {
+        var opgeslagenCache = JSON.parse(localStorage.getItem(CACHE_SLEUTEL) || '[]');
+        if (Array.isArray(opgeslagenCache) && opgeslagenCache.length > 0) {
+          opgeslagenCache.forEach(function(item) {
+            if (maakRestaurantSlug(item) === slug) {
+              item.vorkjesAantal = plek.vorkjesAantal;
+              item.vorkjesGemiddelde = plek.vorkjesGemiddelde;
+            }
+          });
+          localStorage.setItem(CACHE_SLEUTEL, JSON.stringify(opgeslagenCache));
+        }
+      } catch (e) {}
+
       slaEigenVorkStemOp(plek.naam, score, slug);
       pasFiltersToe(true);
       if (callback) callback();
@@ -2210,6 +2223,7 @@ function deelRestaurant(plek, knop, deelSvg, vinkSvg) {
 
 function openSuggestieModal() {
   laatstActiefElement = document.activeElement;
+  werkSuggestieModusBij();
   var modal = document.getElementById('suggestieModal');
   modal.style.display = 'flex';
   document.body.style.overflow = 'hidden';
@@ -2577,10 +2591,10 @@ async function verstuurSuggestie(e) {
         setTimeout(function() {
           sluitSuggestieModal();
           document.getElementById('suggestieForm').reset();
+          werkSuggestieModusBij();
           if (sugOpmerkingVeld) sugOpmerkingVeld.style.height = '';
           geselecteerdeSuggestieFotos = [];
           renderSuggestieFotoPreview();
-          verzendKnop.textContent = origineleTekst;
           verzendKnop.disabled = false;
         }, 1800);
       }
