@@ -167,7 +167,7 @@ function formatteerOpeningsurenHtml(ruweUren, status) {
 }
 
 function genereerRestaurantPagina(plek) {
-  const slug = maakRestaurantSlug(plek);
+  const slug = plek.slug || maakRestaurantSlug(plek);
   const gemeenteSlug = maakSlug(plek.gemeente);
   const paginaUrl = `${SITE_URL}/restaurant/${slug}.html`;
   const mapsUrl = veiligeUrl(plek.googleMaps) ||
@@ -270,8 +270,20 @@ function genereerRestaurantPagina(plek) {
 
   <main class="container" style="max-width: 780px; margin-top: -24px;">
       <article class="zoek-paneel">
-      ${broodkruimel.html}
-      ${plek.foto ? `<img src="${escapeHtml(plek.foto)}" alt="Foto van ${escapeHtml(plek.naam)}" class="modal-foto" style="width:100%; margin:0 0 18px 0; border-radius:12px;" loading="lazy" onerror="this.remove()">` : ''}
+            ${broodkruimel.html}
+      ${plek.fotos && plek.fotos.length > 0 ? `
+      <div class="modal-media-box" id="paginaMediaBox" style="width:100%; margin:0 0 18px 0; border-radius:12px;">
+        <div class="kaart-foto-slider" id="paginaFotoSlider">
+          ${plek.fotos.map((fotoUrl, i) => `<img src="${escapeHtml(fotoUrl)}" alt="Foto ${i + 1} van ${escapeHtml(plek.naam)}" class="kaart-slide-img" loading="lazy" onerror="this.remove()">`).join('')}
+        </div>
+        ${plek.fotos.length > 1 ? `
+        <div class="foto-dots" id="paginaFotoDots">
+          ${plek.fotos.map((_, i) => `<span class="foto-dot${i === 0 ? ' actief' : ''}"></span>`).join('')}
+        </div>
+        <button type="button" class="foto-pijl vorige" id="paginaVorigeFoto" aria-label="Vorige foto">&#8249;</button>
+        <button type="button" class="foto-pijl volgende" id="paginaVolgendeFoto" aria-label="Volgende foto">&#8250;</button>
+        ` : ''}
+      </div>` : ''}
 
       <div class="modal-adres-rij">
 
@@ -346,6 +358,30 @@ function genereerRestaurantPagina(plek) {
   <script>
     (function() {
       var plek = ${JSON.stringify(paginaData).replace(/</g, '\\u003c')};
+
+            // 0. Fotocarrousel op restaurantpagina
+      var pSlider = document.getElementById('paginaFotoSlider');
+      var pVorige = document.getElementById('paginaVorigeFoto');
+      var pVolgende = document.getElementById('paginaVolgendeFoto');
+      var pDots = document.getElementById('paginaFotoDots');
+      if (pSlider && pVorige && pVolgende && pDots) {
+        function bladerPaginaFoto(richting) {
+          var breedte = pSlider.clientWidth || 1;
+          var huidig = Math.round(pSlider.scrollLeft / breedte);
+          var totaal = pSlider.children.length || 1;
+          var nieuw = (huidig + richting + totaal) % totaal;
+          pSlider.scrollTo({ left: nieuw * breedte, behavior: 'smooth' });
+        }
+        pVorige.addEventListener('click', function() { bladerPaginaFoto(-1); });
+        pVolgende.addEventListener('click', function() { bladerPaginaFoto(1); });
+        pSlider.addEventListener('scroll', function() {
+          var breedte = pSlider.clientWidth || 1;
+          var actiefIdx = Math.round(pSlider.scrollLeft / breedte);
+          pDots.querySelectorAll('.foto-dot').forEach(function(d, i) {
+            d.classList.toggle('actief', i === actiefIdx);
+          });
+        }, { passive: true });
+      }
 
       // 1. Adres kopiëren
       var kopieerKnop = document.getElementById('kopieerAdresKnop');
@@ -652,7 +688,7 @@ function genereerGemeentePagina(gemeente, plekken) {
   const metaBeschrijving = `Ontdek ${aantalTekst} in ${gemeente}${namenTekst}. Bekijk openingsuren, voorzieningen en kaart.`;
 
     const kaartjesHtml = plekken.map(p => {
-    const rSlug = maakRestaurantSlug(p);
+    const rSlug = p.slug || maakRestaurantSlug(p);
     const fotoHtml = p.foto
       ? `<img src="${escapeHtml(p.foto)}" alt="Foto van ${escapeHtml(p.naam)}" class="kaart-foto" loading="lazy" onerror="this.remove(); this.parentElement.classList.remove('met-foto');">`
       : '';
@@ -724,8 +760,23 @@ async function run() {
   const adresjes = verwerkData(ruweData);
   console.log(`${adresjes.length} geldige restaurants gevonden.`);
 
+  fs.rmSync('restaurant', { recursive: true, force: true });
+  fs.rmSync('gemeente', { recursive: true, force: true });
   fs.mkdirSync('restaurant', { recursive: true });
   fs.mkdirSync('gemeente', { recursive: true });
+
+
+  const gebruikteSlugs = {};
+  adresjes.forEach(plek => {
+    const basisSlug = maakRestaurantSlug(plek);
+    if (gebruikteSlugs[basisSlug]) {
+      gebruikteSlugs[basisSlug] += 1;
+      plek.slug = `${basisSlug}-${gebruikteSlugs[basisSlug]}`;
+    } else {
+      gebruikteSlugs[basisSlug] = 1;
+      plek.slug = basisSlug;
+    }
+  });
 
   const perGemeente = {};
   const sitemapUrls = [
@@ -734,9 +785,10 @@ async function run() {
 
   // 1. Bouw pagina per restaurant
   adresjes.forEach(plek => {
-    const slug = maakRestaurantSlug(plek);
+    const slug = plek.slug;
     fs.writeFileSync(path.join('restaurant', `${slug}.html`), genereerRestaurantPagina(plek), 'utf8');
     sitemapUrls.push({ loc: `${SITE_URL}/restaurant/${slug}.html`, priority: '0.8', changefreq: 'weekly' });
+
 
     const gem = (plek.gemeente || 'Overig').trim();
     if (!perGemeente[gem]) perGemeente[gem] = [];
@@ -773,7 +825,7 @@ async function run() {
           streetAddress: p.adres || '',
           addressCountry: 'BE'
         },
-        url: `${SITE_URL}/restaurant/${maakRestaurantSlug(p)}.html`
+        url: `${SITE_URL}/restaurant/${p.slug}.html`
       }
     }))
   };
