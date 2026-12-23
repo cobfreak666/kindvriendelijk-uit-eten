@@ -2136,8 +2136,10 @@ function wisselMobielWeergave(weergave, knop) {
 
   document.querySelectorAll('.wissel-knop').forEach(function(b) {
     b.classList.remove('actief');
+    b.setAttribute('aria-pressed', 'false');
   });
   knop.classList.add('actief');
+  knop.setAttribute('aria-pressed', 'true');
 
   if (weergave === 'lijst') {
     resultatenSectie.classList.add('toon-lijst');
