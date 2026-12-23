@@ -224,6 +224,30 @@ function maakVoorzieningenBadgesHtml(plek) {
   return html;
 }
 
+function kopieerTekstNaarKlembord(tekst, klaarCallback) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(tekst).then(klaarCallback).catch(function() {
+      kopieerFallback(tekst, klaarCallback);
+    });
+  } else {
+    kopieerFallback(tekst, klaarCallback);
+  }
+}
+
+function kopieerFallback(tekst, klaarCallback) {
+  var hulpVeld = document.createElement('textarea');
+  hulpVeld.value = tekst;
+  hulpVeld.style.position = 'fixed';
+  hulpVeld.style.opacity = '0';
+  document.body.appendChild(hulpVeld);
+  hulpVeld.select();
+  try {
+    document.execCommand('copy');
+    if (klaarCallback) klaarCallback();
+  } catch (e) {}
+  document.body.removeChild(hulpVeld);
+}
+
 function toonStatusMelding(tekst, isInfo) {
   var melding = document.getElementById('statusMelding');
   if (!melding) return;
@@ -1334,19 +1358,17 @@ function openRestaurantModal(plek) {
   kopieerKnop.innerHTML = kopieerSvg + '<span>Kopieer</span>';
   kopieerKnop.title = 'Kopieer adres voor Waze of gps';
 
-  kopieerKnop.addEventListener('click', function() {
-    var ruwAdres = plek.adres || plek.gemeente;
-    if (navigator.clipboard) {
-      navigator.clipboard.writeText(ruwAdres).then(function() {
-        kopieerKnop.innerHTML = vinkSvg + '<span>Gekopieerd</span>';
-        kopieerKnop.classList.add('gekopieerd');
-        setTimeout(function() {
-          kopieerKnop.innerHTML = kopieerSvg + '<span>Kopieer</span>';
-          kopieerKnop.classList.remove('gekopieerd');
-        }, 2000);
-      });
-    }
+kopieerKnop.addEventListener('click', function() {
+  var ruwAdres = plek.adres || plek.gemeente;
+  kopieerTekstNaarKlembord(ruwAdres, function() {
+    kopieerKnop.innerHTML = vinkSvg + '<span>Gekopieerd</span>';
+    kopieerKnop.classList.add('gekopieerd');
+    setTimeout(function() {
+      kopieerKnop.innerHTML = kopieerSvg + '<span>Kopieer</span>';
+      kopieerKnop.classList.remove('gekopieerd');
+    }, 2000);
   });
+});
 
 
   adresRij.appendChild(adres);
@@ -1715,6 +1737,10 @@ function sluitRestaurantModal() {
 
   modal.style.display = 'none';
   document.body.style.overflow = '';
+
+  if (window.location.hash && history.replaceState) {
+    history.replaceState(null, '', window.location.pathname + window.location.search);
+  }
 
   if (laatstActiefElement && typeof laatstActiefElement.focus === 'function') {
     laatstActiefElement.focus();
@@ -2228,16 +2254,16 @@ function deelRestaurant(plek, knop, deelSvg, vinkSvg) {
       text: deelTekst,
       url: deelUrl
     }).catch(function() {});
-  } else if (navigator.clipboard) {
-    navigator.clipboard.writeText(deelUrl).then(function() {
-      if (knop) {
-        knop.innerHTML = (vinkSvg || '') + '<span>Link gekopieerd naar klembord!</span>';
-        setTimeout(function() {
-          knop.innerHTML = (deelSvg || '') + '<span>Deel dit plekje</span>';
-        }, 2500);
-      }
-    });
-  }
+} else {
+  kopieerTekstNaarKlembord(deelUrl, function() {
+    if (knop) {
+      knop.innerHTML = (vinkSvg || '') + '<span>Link gekopieerd naar klembord!</span>';
+      setTimeout(function() {
+        knop.innerHTML = (deelSvg || '') + '<span>Deel dit plekje</span>';
+      }, 2500);
+    }
+  });
+}
 }
 
 
