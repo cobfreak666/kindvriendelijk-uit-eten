@@ -65,7 +65,7 @@ var gekozenSpeelFilter = 'alles';
 var filterOpKaartGebied = false;
 var opgeslagenZoekterm = '';
 var automatischeKaartBeweging = false;
-var geselecteerdRestaurantNaam = null;
+var geselecteerdRestaurantSlug = null;
 var laatstActiefElement = null;
 var referentieLocatie = null;
 
@@ -126,13 +126,16 @@ function verwerkStartActies() {
       return maakRestaurantSlug(plek) === hash || maakSlug(plek.naam) === hash;
     });
     if (gevonden) {
+      var gevondenSlug = maakRestaurantSlug(gevonden);
       verplaatsKaartAutomatisch(function() {
         kaart.setView([gevonden.lat, gevonden.lng], 14);
       });
-      markeerKaartjeInLijst(gevonden.naam, true);
+      markeerKaartjeInLijst(gevondenSlug, true);
       pinnetjesLaag.eachLayer(function(marker) {
-        if (marker.plekNaam === gevonden.naam) {
-          marker.openPopup();
+        if (marker.plekSlug === gevondenSlug) {
+          pinnetjesLaag.zoomToShowLayer(marker, function() {
+            marker.openPopup();
+          });
         }
       });
       openRestaurantModal(gevonden);
@@ -662,7 +665,7 @@ function pasFiltersToe(behoudKaartPositie) {
   updateActieveFilterTeller();
 
   var resultaten = haalGefilterdeAdressen();
-  vorigeLijstHandtekening = resultaten.map(function(p) { return p.naam; }).join('|');
+  vorigeLijstHandtekening = resultaten.map(function(p) { return maakRestaurantSlug(p); }).join('|');
 
   toonLijst(resultaten);
   toonPinnetjes(resultaten);
@@ -696,10 +699,10 @@ function pasFiltersToe(behoudKaartPositie) {
 // RESTAURANTLIJST WEERGEVEN
 // =====================================
 
-function markeerKaartjeInLijst(restaurantNaam, scrollNaarKaartje) {
-  geselecteerdRestaurantNaam = restaurantNaam;
+function markeerKaartjeInLijst(restaurantSlug, scrollNaarKaartje) {
+  geselecteerdRestaurantSlug = restaurantSlug;
   document.querySelectorAll('.restaurant-kaart').forEach(function(kaartje) {
-    if (kaartje.dataset.naam === restaurantNaam) {
+    if (kaartje.dataset.slug === restaurantSlug) {
       kaartje.classList.add('geselecteerd');
       if (scrollNaarKaartje === true) {
         kaartje.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -735,9 +738,10 @@ function toonLijst(resultaten) {
   var fragment = document.createDocumentFragment();
 
   resultaten.forEach(function(plek) {
+    var plekSlug = maakRestaurantSlug(plek);
     var kaartje = document.createElement('div');
     kaartje.className = 'restaurant-kaart';
-    kaartje.dataset.naam = plek.naam;
+    kaartje.dataset.slug = plekSlug;
     kaartje.tabIndex = 0;
     kaartje.setAttribute('role', 'button');
     kaartje.setAttribute('aria-label', plek.naam + ' in ' + plek.gemeente);
@@ -749,7 +753,7 @@ function toonLijst(resultaten) {
       }
     });
 
-    if (geselecteerdRestaurantNaam === plek.naam) {
+    if (geselecteerdRestaurantSlug === plekSlug) {
       kaartje.classList.add('geselecteerd');
     }
 
@@ -892,7 +896,7 @@ function toonLijst(resultaten) {
     // Hover & Klik interactie
     kaartje.addEventListener('mouseenter', function() {
       pinnetjesLaag.eachLayer(function(marker) {
-        if (marker.plekNaam !== plek.naam) return;
+      if (marker.plekSlug !== plekSlug) return;
         var zichtbaar = pinnetjesLaag.getVisibleParent(marker);
         if (!zichtbaar || !zichtbaar._icon) return;
 
@@ -915,7 +919,7 @@ function toonLijst(resultaten) {
     });
 
     kaartje.addEventListener('click', function() {
-      markeerKaartjeInLijst(plek.naam, false);
+    markeerKaartjeInLijst(plekSlug, false);
 
       if (window.innerWidth <= 850) {
         openRestaurantModal(plek);
@@ -923,7 +927,7 @@ function toonLijst(resultaten) {
       }
 
       pinnetjesLaag.eachLayer(function(marker) {
-        if (marker.plekNaam === plek.naam) {
+        if (marker.plekSlug === plekSlug) {
           automatischeKaartBeweging = true;
           pinnetjesLaag.zoomToShowLayer(marker, function() {
             marker.openPopup();
@@ -958,7 +962,8 @@ function toonPinnetjes(resultaten) {
       }
     );
 
-    marker.plekNaam = plek.naam;
+        var plekSlug = maakRestaurantSlug(plek);
+    marker.plekSlug = plekSlug;
 
     var statusHtml = maakStatusBadgeHtml(plek);
 
@@ -1025,7 +1030,7 @@ function toonPinnetjes(resultaten) {
 
     marker.on('mouseover', function() {
       document.querySelectorAll('.restaurant-kaart').forEach(function(kaartje) {
-        if (kaartje.dataset.naam === plek.naam) {
+        if (kaartje.dataset.slug === plekSlug) {
           kaartje.classList.add('kaart-hover');
           clearTimeout(hoverScrollTimer);
           hoverScrollTimer = setTimeout(function() {
@@ -1043,12 +1048,12 @@ function toonPinnetjes(resultaten) {
     });
 
     marker.on('click', function() {
-      markeerKaartjeInLijst(plek.naam, true);
+      markeerKaartjeInLijst(plekSlug, true);
     });
 
     marker.addTo(pinnetjesLaag);
 
-    if (geselecteerdRestaurantNaam === plek.naam) {
+    if (geselecteerdRestaurantSlug === plekSlug) {
       setTimeout(function() {
         if (kaart.getBounds().contains([plek.lat, plek.lng])) {
           marker.openPopup();
@@ -1109,9 +1114,7 @@ function zoekInMijnBuurt() {
 
 function toonHeelDeRegio() {
   filterOpKaartGebied = false;
-  geselecteerdRestaurantNaam = null;
-  referentieLocatie = null;
-  gebruikerLaag.clearLayers();
+  geselecteerdRestaurantSlug = null;
   pasFiltersToe(false);
 }
 
@@ -1963,7 +1966,7 @@ function focusOpRestaurant(plek) {
   gebruikerLaag.clearLayers();
   opgeslagenZoekterm = '';
   toonStatusMelding('');
-  geselecteerdRestaurantNaam = plek.naam;
+  var plekSlug = maakRestaurantSlug(plek); geselecteerdRestaurantSlug = plekSlug;
 
   verplaatsKaartAutomatisch(function() {
     kaart.setView([plek.lat, plek.lng], 14, { animate: false });
@@ -1975,11 +1978,11 @@ function focusOpRestaurant(plek) {
 
   setTimeout(function() {
     pinnetjesLaag.eachLayer(function(marker) {
-      if (marker.plekNaam === plek.naam) {
+      if (marker.plekSlug === plekSlug) {
         marker.openPopup();
       }
     });
-    markeerKaartjeInLijst(plek.naam, true);
+    markeerKaartjeInLijst(plekSlug, true);
   }, 100);
 }
 
@@ -2139,12 +2142,12 @@ var markersWordenVerverst = false;
 kaart.on('popupclose', function(e) {
   if (markersWordenVerverst) return;
 
-  var geslotenNaam = e && e.popup && e.popup._source && e.popup._source.plekNaam;
-  if (geslotenNaam && geselecteerdRestaurantNaam && geslotenNaam !== geselecteerdRestaurantNaam) {
+  var geslotenSlug = e && e.popup && e.popup._source && e.popup._source.plekSlug;
+  if (geslotenSlug && geselecteerdRestaurantSlug && geslotenSlug !== geselecteerdRestaurantSlug) {
     return;
   }
 
-  geselecteerdRestaurantNaam = null;
+  geselecteerdRestaurantSlug = null;
   document.querySelectorAll('.restaurant-kaart.geselecteerd').forEach(function(kaartje) {
     kaartje.classList.remove('geselecteerd');
   });
@@ -2168,7 +2171,7 @@ function werkLijstVoorKaartGebiedBij() {
   updateRegioResetKnop();
 
   var resultaten = haalGefilterdeAdressen();
-  var nieuweHandtekening = resultaten.map(function(p) { return p.naam; }).join('|');
+    var nieuweHandtekening = resultaten.map(function(p) { return maakRestaurantSlug(p); }).join('|');
 
   if (nieuweHandtekening !== vorigeLijstHandtekening) {
     vorigeLijstHandtekening = nieuweHandtekening;
