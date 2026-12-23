@@ -1073,6 +1073,35 @@ main.container {
 /* =====================================
    6. KAART, PINNETJES & KAART POP-UP
    ===================================== */
+.kaart-legenda {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin-bottom: 12px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #525e58;
+}
+
+.legenda-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legenda-stip {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+}
+
+.legenda-stip.buiten { background: #2b7a78; }
+.legenda-stip.binnen { background: #8b5cf6; }
+.legenda-stip.beide  { background: #e59819; }
+
 .kaart-wrapper {
   position: relative;
 }
