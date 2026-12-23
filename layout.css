@@ -155,7 +155,8 @@ main.container {
   background: white;
   padding: 26px 28px;
   border-radius: 18px;
-  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+  border: 1px solid rgba(43, 122, 120, 0.09);
+  box-shadow: 0 10px 30px rgba(27, 79, 77, 0.09);
 }
 
 .lijst-header-rij {
@@ -519,8 +520,9 @@ main.container {
   position: relative;
   background: white;
   padding: 18px;
-  border-radius: 14px;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+  border-radius: 16px;
+  border: 1px solid rgba(43, 122, 120, 0.08);
+  box-shadow: 0 6px 22px rgba(27, 79, 77, 0.06);
   min-width: 0;
 }
 
@@ -771,6 +773,12 @@ main.container {
   object-fit: cover;
   flex-shrink: 0;
   scroll-snap-align: start;
+  transition: transform 0.35s ease;
+}
+
+.restaurant-kaart:hover .kaart-slide-img,
+.restaurant-kaart.kaart-hover .kaart-slide-img {
+  transform: scale(1.04);
 }
 
 /* Witte pil met afstand rechtsonder in de foto */
@@ -1761,8 +1769,9 @@ padding: 13px;
 ===================================== */
 .suggestie-kaart-compleet {
   background: white;
-  border-radius: 14px;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+  border-radius: 16px;
+  border: 1px solid rgba(43, 122, 120, 0.08);
+  box-shadow: 0 6px 22px rgba(27, 79, 77, 0.06);
   overflow: hidden;
 }
 
