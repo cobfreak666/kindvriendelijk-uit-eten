@@ -276,21 +276,28 @@
     </div>
   </footer>
 
-    <!-- Modal: Privacyverklaring -->
+<!-- Modal: Privacyverklaring -->
   <div id="privacyModal" class="modal-achtergrond" role="dialog" aria-modal="true" aria-labelledby="privacyModalTitel" onclick="if(event.target===this){ this.style.display='none'; document.body.style.overflow=''; }">
     <div class="modal-inhoud">
       <button type="button" class="modal-sluiten" onclick="document.getElementById('privacyModal').style.display='none'; document.body.style.overflow='';" aria-label="Sluiten">&times;</button>
       <div class="suggestie-scroll">
         <h2 id="privacyModalTitel">Privacy- en cookieverklaring</h2>
-        <p><strong>Kindvriendelijk Uit Eten België</strong> verwerkt gegevens volgens de Europese AVG/GDPR-wetgeving.</p>
-        <p><strong>1. Lokale opslag:</strong> Wij plaatsen geen tracking-cookies. We gebruiken enkel de lokale opslag (<em>localStorage</em>) van je browser om restaurants sneller te laden en je vorkjes-stemmen te onthouden.</p>
-        <p><strong>2. Locatiegegevens:</strong> Je locatie bij <em>"In mijn buurt"</em> wordt enkel lokaal in je browser berekend en nooit opgeslagen of verstuurd.</p>
-        <p><strong>3. Suggestieformulier:</strong> Als je vrijwillig je e-mailadres invult, gebruiken we dit uitsluitend om eventueel contact op te nemen over je tip.</p>
-        <p><strong>4. Externe diensten:</strong> Voor de werking van de site worden kaarttegels via OpenStreetMap, het lettertype Nunito via Google Fonts, scripts via unpkg en suggesties via Web3Forms geladen. Bij het ophalen daarvan ontvangen deze diensten technisch gezien je IP-adres.</p>
+        <p><strong>Kindvriendelijk Uit Eten België</strong> verwerkt gegevens volgens de Europese AVG/GDPR-wetgeving. Hieronder lees je precies welke gegevens we gebruiken en waarom.</p>
+
+        <p><strong>1. Geen tracking-cookies (wel lokale opslag):</strong> Wij plaatsen geen advertentie- of tracking-cookies. We gebruiken enkel de functionele opslag van je browser (<em>localStorage</em> en <em>sessionStorage</em>) om de restaurantlijst sneller te laden, je eigen vorkjes-scores (met een willekeurige, anonieme stem-ID) te onthouden en bij te houden of de vakantiemelding al werd getoond.</p>
+
+        <p><strong>2. Locatiegegevens ("In mijn buurt"):</strong> Wanneer je je GPS-locatie deelt, wordt deze uitsluitend lokaal in je eigen browser gebruikt om de afstand te berekenen. Je locatie wordt nooit opgeslagen of naar een server verstuurd.</p>
+
+        <p><strong>3. Vorkjes-beoordelingen:</strong> Als je een score (1 tot 5 vorkjes) geeft, worden de restaurantnaam, je score, het tijdstip en een anonieme browser-ID opgeslagen in onze databank (Google Sheets) om het gemiddelde te berekenen.</p>
+
+        <p><strong>4. Suggestieformulier &amp; foto-uploads:</strong> Als je een tip of wijziging instuurt, worden je gegevens via <strong>Web3Forms</strong> naar ons verzonden. Een eventueel ingevuld e-mailadres is optioneel en gebruiken we uitsluitend om contact op te nemen over je tip. Geüploade foto's worden automatisch verkleind en opgeslagen in onze <strong>Google Drive</strong>-map. Na controle kunnen goedgekeurde foto's op de website worden gepubliceerd; upload daarom geen foto's waarop kinderen of andere personen herkenbaar in beeld zijn.</p>
+
+        <p><strong>5. Externe diensten:</strong> Voor de werking van de site worden kaarttegels en locatiezoekopdrachten via <strong>OpenStreetMap</strong> (Nominatim), het lettertype Nunito via <strong>Google Fonts</strong> en scripts via <strong>unpkg</strong> geladen. Bij het ophalen daarvan ontvangen deze diensten technisch gezien je IP-adres.</p>
+
+        <p><strong>6. Jouw rechten:</strong> Je kunt je lokaal opgeslagen gegevens op elk moment wissen via je browserinstellingen. Wil je een doorgestuurde tip of foto laten aanpassen of verwijderen? Laat het ons weten via het formulier op de website.</p>
       </div>
     </div>
   </div>
-
 
   <!-- Modal: Disclaimer -->
   <div id="disclaimerModal" class="modal-achtergrond" role="dialog" aria-modal="true" aria-labelledby="disclaimerModalTitel" onclick="if(event.target===this){ this.style.display='none'; document.body.style.overflow=''; }">
