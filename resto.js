@@ -2088,7 +2088,8 @@ zoekVeldEl.addEventListener('keydown', function(e) {
   } else if (e.key === 'Enter') {
     e.preventDefault();
     if (geselecteerdeSuggestieIndex >= 0 && items[geselecteerdeSuggestieIndex]) {
-      this.value = items[geselecteerdeSuggestieIndex].firstChild.textContent;
+      items[geselecteerdeSuggestieIndex].dispatchEvent(new MouseEvent('mousedown'));
+      return;
     }
     voerZoekactieUit();
   }
