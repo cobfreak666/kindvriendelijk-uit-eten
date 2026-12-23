@@ -1748,8 +1748,18 @@ function sluitZoekSuggesties() {
   geselecteerdeSuggestieIndex = -1;
 }
 
+function normaliseerZoektekst(tekst) {
+  return String(tekst || '')
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[-']/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
 function haalLokaleSuggesties(zoektekst) {
-  var term = zoektekst.toLowerCase().trim();
+  var term = normaliseerZoektekst(zoektekst);
   if (term.length < 2) return [];
 
   var gemeentenStart = [];
@@ -1760,7 +1770,7 @@ function haalLokaleSuggesties(zoektekst) {
   if (typeof ALLE_BELGISCHE_GEMEENTEN !== 'undefined') {
     ALLE_BELGISCHE_GEMEENTEN.forEach(function(item) {
       var gem = item.naam;
-      var laag = gem.toLowerCase();
+      var laag = normaliseerZoektekst(gem);
       var postcodeMatch = item.pc && String(item.pc).startsWith(term);
       if (gezieneGemeenten[laag]) return;
 
@@ -1784,7 +1794,7 @@ function haalLokaleSuggesties(zoektekst) {
   adresjes.forEach(function(plek) {
     var naam = (plek.naam || '').trim();
     if (!naam) return;
-    var laag = naam.toLowerCase();
+    var laag = normaliseerZoektekst(naam);
     if (gezieneZaken[laag]) return;
     gezieneZaken[laag] = true;
 
@@ -1875,7 +1885,7 @@ async function haalExtraGemeenteSuggesties(zoektekst, lokaleSuggesties) {
 
   if (!extraLijst) {
     try {
-      var url = 'https://' + 'nominatim.openstreetmap.org/search?format=json&addressdetails=1&countrycodes=be&limit=6&q=' + encodeURIComponent(zoektekst);
+      var url = 'https://' + 'nominatim.openstreetmap.org/search?format=json&addressdetails=1&countrycodes=be&accept-language=nl&limit=6&q=' + encodeURIComponent(zoektekst);
       var res = await fetch(url);
       var data = await res.json();
 
@@ -2016,7 +2026,7 @@ async function voerZoekactieUit() {
 
   // 3. Zoek elke Belgische gemeente/postcode op via OpenStreetMap Nominatim
   try {
-    var url = 'https://nominatim.openstreetmap.org/search?format=json&countrycodes=be&limit=1&q=' + encodeURIComponent(ruweInvoer);
+    var url = 'https://nominatim.openstreetmap.org/search?format=json&countrycodes=be&accept-language=nl&limit=1&q=' + encodeURIComponent(ruweInvoer);
     var res = await fetch(url);
     var resultaten = await res.json();
 
