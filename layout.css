@@ -1652,7 +1652,8 @@ cursor: pointer;
 background: #ffefc7;
 }
 .actie-knop.uitgeschakeld {
-opacity: 0.5;
+opacity: 0.65;
+cursor: not-allowed;
 pointer-events: none;
 }
 /* Vakantie & Feestdag start-pop-up */
@@ -2439,4 +2440,11 @@ h1, h2, h3, .header-badge {
 
 }
 
+@media (max-width: 420px) {
+  .regio-reset-knop {
+    padding: 6px 11px;
+    font-size: 12px;
+    gap: 5px;
+  }
+}
 
