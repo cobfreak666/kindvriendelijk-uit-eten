@@ -1771,14 +1771,15 @@ function haalLokaleSuggesties(zoektekst) {
     ALLE_BELGISCHE_GEMEENTEN.forEach(function(item) {
       var gem = item.naam;
       var laag = normaliseerZoektekst(gem);
+      var uniekeSleutel = laag + '_' + (item.pc || '');
       var postcodeMatch = item.pc && String(item.pc).startsWith(term);
-      if (gezieneGemeenten[laag]) return;
+      if (gezieneGemeenten[uniekeSleutel]) return;
 
       if (laag.startsWith(term) || postcodeMatch) {
-        gezieneGemeenten[laag] = true;
+        gezieneGemeenten[uniekeSleutel] = true;
         gemeentenStart.push({ tekst: gem, type: item.pc ? 'Gemeente (' + item.pc + ')' : 'Gemeente', lat: item.lat, lng: item.lng });
       } else if (laag.includes(term)) {
-        gezieneGemeenten[laag] = true;
+        gezieneGemeenten[uniekeSleutel] = true;
         gemeentenBevat.push({ tekst: gem, type: item.pc ? 'Gemeente (' + item.pc + ')' : 'Gemeente', lat: item.lat, lng: item.lng });
       }
     });
@@ -1998,31 +1999,39 @@ async function voerZoekactieUit() {
     return;
   }
 
-  // 1. Check of de gebruiker op een restaurantnaam zoekt (exact of gedeeltelijk)
-  var gevondenRestaurant =
-    adresjes.find(function(p) { return (p.naam || '').toLowerCase() === term; }) ||
-    adresjes.find(function(p) { return (p.naam || '').toLowerCase().includes(term); });
-
-  if (gevondenRestaurant) {
-    focusOpRestaurant(gevondenRestaurant);
+  // 1A. Check eerst op een EXACTE restaurantnaam
+  var exactRestaurant = adresjes.find(function(p) {
+    return normaliseerZoektekst(p.naam) === normaliseerZoektekst(term);
+  });
+  if (exactRestaurant) {
+    focusOpRestaurant(exactRestaurant);
     return;
   }
 
-  toonStatusMelding('Bezig met zoeken rond ' + ruweInvoer + '...', true);
-
-  // 2. Zoek de gemeente of postcode direct in ALLE_BELGISCHE_GEMEENTEN
+  // 1B. Check daarna op een EXACTE gemeentenaam of postcode
   if (typeof ALLE_BELGISCHE_GEMEENTEN !== 'undefined') {
-    var gevondenGemeente = ALLE_BELGISCHE_GEMEENTEN.find(function(item) {
-      return item.naam.toLowerCase() === term || String(item.pc) === term;
+    var exacteGemeente = ALLE_BELGISCHE_GEMEENTEN.find(function(item) {
+      return normaliseerZoektekst(item.naam) === normaliseerZoektekst(term) || String(item.pc) === term;
     });
 
-    if (gevondenGemeente) {
+    if (exacteGemeente) {
       opgeslagenZoekterm = '';
-      stelLocatieInOpKaart(gevondenGemeente.lat, gevondenGemeente.lng, gevondenGemeente.naam, false);
+      stelLocatieInOpKaart(exacteGemeente.lat, exacteGemeente.lng, exacteGemeente.naam, false);
       scrollNaarResultaten();
       return;
     }
   }
+
+  // 1C. Check pas daarna op een GEDEELTELIJKE restaurantnaam
+  var deelRestaurant = adresjes.find(function(p) {
+    return normaliseerZoektekst(p.naam).includes(normaliseerZoektekst(term));
+  });
+  if (deelRestaurant) {
+    focusOpRestaurant(deelRestaurant);
+    return;
+  }
+
+  toonStatusMelding('Bezig met zoeken rond ' + ruweInvoer + '...', true);
 
   // 3. Zoek elke Belgische gemeente/postcode op via OpenStreetMap Nominatim
   try {
