@@ -910,7 +910,7 @@ function toonLijst(resultaten) {
 
     kaartje.addEventListener('mouseleave', function() {
       pinnetjesLaag.eachLayer(function(marker) {
-        if (marker.plekNaam !== plek.naam) return;
+        if (marker.plekSlug !== plekSlug) return;
         var zichtbaar = pinnetjesLaag.getVisibleParent(marker);
         if (!zichtbaar || !zichtbaar._icon) return;
 
@@ -1189,7 +1189,7 @@ function resetFilters() {
   gebruikerLaag.clearLayers();
   filterOpKaartGebied = false;
   opgeslagenZoekterm = '';
-  geselecteerdRestaurantNaam = null;
+  geselecteerdRestaurantSlug = null;
   toonStatusMelding('');
 
   document.getElementById('zoekGemeente').value = '';
@@ -1979,7 +1979,9 @@ function focusOpRestaurant(plek) {
   setTimeout(function() {
     pinnetjesLaag.eachLayer(function(marker) {
       if (marker.plekSlug === plekSlug) {
-        marker.openPopup();
+        pinnetjesLaag.zoomToShowLayer(marker, function() {
+          marker.openPopup();
+        });
       }
     });
     markeerKaartjeInLijst(plekSlug, true);
