@@ -4,8 +4,8 @@ on:
   push:
     branches: [ main ]
   schedule:
-    # Draait elke nacht automatisch om 03:00 uur UTC
-    - cron: '0 3 * * *'
+    # Draait elke maandagochtend om 07:00 uur UTC (08:00/09:00 Belgische tijd)
+    - cron: '0 7 * * 1'
   workflow_dispatch:
 
 permissions:
