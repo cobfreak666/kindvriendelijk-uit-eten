@@ -831,7 +831,7 @@ async function controleerLinks(adresjes) {
       .map(item => `• [${item.type}] ${item.naam} (${item.gemeente}): ${item.url} -> ${item.fout}`)
       .join('\n');
 
-    await fetch('https://api.' + 'https://web3forms.com', {
+    await fetch('https://api.web3forms.com/submit', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
       body: JSON.stringify({
