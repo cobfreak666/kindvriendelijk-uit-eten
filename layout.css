@@ -774,6 +774,7 @@ main.container {
   flex-shrink: 0;
   scroll-snap-align: start;
   transition: transform 0.35s ease;
+   will-change: transform;
 }
 
 .restaurant-kaart:hover .kaart-slide-img,
@@ -2400,6 +2401,8 @@ h1, h2, h3, .header-badge {
   width: 100%;
   height: 100%;
   overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-y: auto;
   scroll-snap-type: x mandatory;
   scroll-behavior: smooth;
   scrollbar-width: none;
