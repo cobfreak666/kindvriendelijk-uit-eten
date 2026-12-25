@@ -1769,6 +1769,16 @@ speelBadge.textContent = plek.type;
   knoppenGroep.appendChild(deelKnop);
   details.appendChild(knoppenGroep);
 
+  var meldFoutLink = document.createElement('button');
+  meldFoutLink.type = 'button';
+  meldFoutLink.className = 'meld-fout-link';
+  meldFoutLink.textContent = 'Klopt er iets niet of is deze zaak gesloten? Meld het ons';
+  meldFoutLink.addEventListener('click', function() {
+    sluitRestaurantModal();
+    openSuggestieVoorWijziging(plek);
+  });
+  details.appendChild(meldFoutLink);
+
 
   document.getElementById('restaurantModal').style.display = 'flex';
   document.body.style.overflow = 'hidden';
@@ -2344,6 +2354,24 @@ if (sugOpmerkingVeld) {
     this.style.height = 'auto';
     this.style.height = this.scrollHeight + 'px';
   });
+}
+
+function openSuggestieVoorWijziging(plek) {
+  openSuggestieModal();
+
+  var wijzigRadio = document.querySelector('input[name="sugActieType"][value="Wijziging bestaande locatie"]');
+  if (wijzigRadio) {
+    wijzigRadio.checked = true;
+    werkSuggestieModusBij();
+  }
+
+  var naamVeld = document.getElementById('sugNaam');
+  var gemeenteVeld = document.getElementById('sugGemeente');
+  var opmerkingVeld = document.getElementById('sugOpmerking');
+
+  if (naamVeld) naamVeld.value = plek.naam || '';
+  if (gemeenteVeld) gemeenteVeld.value = plek.gemeente || '';
+  if (opmerkingVeld) opmerkingVeld.focus();
 }
 
 var sugGemeentenDatalist = document.getElementById('sugGemeentenLijst');
