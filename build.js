@@ -270,20 +270,26 @@ function genereerRestaurantPagina(plek) {
 
   <main class="container" style="max-width: 780px; margin-top: -24px;">
       <article class="zoek-paneel">
-            ${broodkruimel.html}
-      ${plek.fotos && plek.fotos.length > 0 ? `
+      ${broodkruimel.html}
+      ${(() => {
+        const cat = String(plek.categorie || 'buiten').toLowerCase();
+        const standaardFoto = `../images/${cat === 'binnen' || cat === 'beide' ? cat : 'buiten'}.jpg`;
+        const isPlaceholder = !plek.fotos || plek.fotos.length === 0;
+        const toonFotos = isPlaceholder ? [standaardFoto] : plek.fotos;
+        return `
       <div class="modal-media-box" id="paginaMediaBox" style="width:100%; margin:0 0 18px 0; border-radius:12px;">
         <div class="kaart-foto-slider" id="paginaFotoSlider">
-          ${plek.fotos.map((fotoUrl, i) => `<img src="${escapeHtml(fotoUrl)}" alt="Foto ${i + 1} van ${escapeHtml(plek.naam)}" class="kaart-slide-img" loading="lazy" onerror="this.remove()">`).join('')}
+          ${toonFotos.map((fotoUrl, i) => `<img src="${escapeHtml(fotoUrl)}" alt="${isPlaceholder ? `Illustratie ${escapeHtml(plek.type || 'Speeltuin')}` : `Foto ${i + 1} van ${escapeHtml(plek.naam)}`}" class="kaart-slide-img" loading="lazy" onerror="if(this.src.indexOf('${standaardFoto.replace('..', '')}')===-1){this.src='${standaardFoto}';}else{this.remove();}">`).join('')}
         </div>
-        ${plek.fotos.length > 1 ? `
+        ${toonFotos.length > 1 ? `
         <div class="foto-dots" id="paginaFotoDots">
-          ${plek.fotos.map((_, i) => `<span class="foto-dot${i === 0 ? ' actief' : ''}"></span>`).join('')}
+          ${toonFotos.map((_, i) => `<span class="foto-dot${i === 0 ? ' actief' : ''}"></span>`).join('')}
         </div>
         <button type="button" class="foto-pijl vorige" id="paginaVorigeFoto" aria-label="Vorige foto">&#8249;</button>
         <button type="button" class="foto-pijl volgende" id="paginaVolgendeFoto" aria-label="Volgende foto">&#8250;</button>
         ` : ''}
-      </div>` : ''}
+      </div>`;
+      })()}
 
       <div class="modal-adres-rij">
 
@@ -689,11 +695,13 @@ function genereerGemeentePagina(gemeente, plekken) {
 
     const kaartjesHtml = plekken.map(p => {
     const rSlug = p.slug || maakRestaurantSlug(p);
-    const fotoHtml = p.foto
-      ? `<img src="${escapeHtml(p.foto)}" alt="Foto van ${escapeHtml(p.naam)}" class="kaart-foto" loading="lazy" onerror="this.remove(); this.parentElement.classList.remove('met-foto');">`
-      : '';
+    const cat = String(p.categorie || 'buiten').toLowerCase();
+    const standaardFoto = `../images/${cat === 'binnen' || cat === 'beide' ? cat : 'buiten'}.jpg`;
+    const toonFoto = p.foto || standaardFoto;
+    const fotoAlt = p.foto ? `Foto van ${escapeHtml(p.naam)}` : `Illustratie ${escapeHtml(p.type || 'Speeltuin')}`;
+    const fotoHtml = `<img src="${escapeHtml(toonFoto)}" alt="${fotoAlt}" class="kaart-foto" loading="lazy" onerror="if(this.src.indexOf('${standaardFoto.replace('..', '')}')===-1){this.src='${standaardFoto}';}else{this.remove(); this.parentElement.classList.remove('met-foto');}">`;
     return `
-      <div class="restaurant-kaart${p.foto ? ' met-foto' : ''}" style="margin-bottom:12px;">
+      <div class="restaurant-kaart met-foto" style="margin-bottom:12px;">
         ${fotoHtml}
         <div class="kaart-inhoud">
           <div class="kaart-titel-rij">
