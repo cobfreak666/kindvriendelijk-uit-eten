@@ -766,34 +766,61 @@ async function controleerLinks(adresjes) {
   const dodeLinks = [];
   const gecontroleerdeUrls = new Map();
 
-  async function testUrl(url) {
-    if (gecontroleerdeUrls.has(url)) return gecontroleerdeUrls.get(url);
+  const sluitingsWoorden = [
+    'definitief gesloten',
+    'permanent gesloten',
+    'sluit de deuren',
+    'wij stoppen ermee',
+    'faillissement',
+    'failliet verklaard',
+    'over te nemen'
+  ];
+
+  async function testUrl(url, isWebsite) {
+    const cacheKey = `${isWebsite ? 'W' : 'F'}_${url}`;
+    if (gecontroleerdeUrls.has(cacheKey)) return gecontroleerdeUrls.get(cacheKey);
 
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 7000);
 
     try {
       let res = await fetch(url, {
-        method: 'HEAD',
+        method: isWebsite ? 'GET' : 'HEAD',
         signal: controller.signal,
         headers: { 'User-Agent': 'Mozilla/5.0 (compatible; LinkChecker/1.0)' }
       });
-      // Sommige websites blokkeren HEAD-verzoeken (405/403), probeer dan GET
-      if (res.status === 405 || res.status === 403) {
+      if (!isWebsite && (res.status === 405 || res.status === 403)) {
         res = await fetch(url, {
           method: 'GET',
           signal: controller.signal,
           headers: { 'User-Agent': 'Mozilla/5.0 (compatible; LinkChecker/1.0)' }
         });
       }
+
+      if (res.status >= 400) {
+        clearTimeout(timeout);
+        gecontroleerdeUrls.set(cacheKey, `HTTP ${res.status}`);
+        return gecontroleerdeUrls.get(cacheKey);
+      }
+
+      if (isWebsite) {
+        const html = (await res.text()).toLowerCase();
+        const gevondenTerm = sluitingsWoorden.find(woord => html.includes(woord));
+        if (gevondenTerm) {
+          clearTimeout(timeout);
+          const melding = `Mogelijk gesloten (tekst "${gevondenTerm}" op pagina)`;
+          gecontroleerdeUrls.set(cacheKey, melding);
+          return melding;
+        }
+      }
+
       clearTimeout(timeout);
-      const ok = res.status < 400;
-      gecontroleerdeUrls.set(url, ok ? null : `HTTP ${res.status}`);
-      return gecontroleerdeUrls.get(url);
+      gecontroleerdeUrls.set(cacheKey, null);
+      return null;
     } catch (err) {
       clearTimeout(timeout);
       const reden = err.name === 'AbortError' ? 'Time-out (>7s)' : 'Onbereikbaar';
-      gecontroleerdeUrls.set(url, reden);
+      gecontroleerdeUrls.set(cacheKey, reden);
       return reden;
     }
   }
@@ -802,16 +829,16 @@ async function controleerLinks(adresjes) {
   const taken = [];
   adresjes.forEach(plek => {
     const web = veiligeUrl(plek.website);
-    if (web) taken.push({ naam: plek.naam, gemeente: plek.gemeente, type: 'Website', url: web });
+    if (web) taken.push({ naam: plek.naam, gemeente: plek.gemeente, type: 'Website', url: web, isWebsite: true });
     (plek.fotos || []).forEach(fotoUrl => {
-      taken.push({ naam: plek.naam, gemeente: plek.gemeente, type: 'Foto', url: fotoUrl });
+      taken.push({ naam: plek.naam, gemeente: plek.gemeente, type: 'Foto', url: fotoUrl, isWebsite: false });
     });
   });
 
   for (let i = 0; i < taken.length; i += 10) {
     const groep = taken.slice(i, i + 10);
     await Promise.all(groep.map(async taak => {
-      const fout = await testUrl(taak.url);
+      const fout = await testUrl(taak.url, taak.isWebsite);
       if (fout) {
         dodeLinks.push({ ...taak, fout });
       }
