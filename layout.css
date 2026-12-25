@@ -1762,6 +1762,24 @@ opacity: 0.65;
 cursor: not-allowed;
 pointer-events: none;
 }
+.meld-fout-link {
+  display: block;
+  width: 100%;
+  margin-top: 14px;
+  padding: 6px 0 0;
+  background: none;
+  border: none;
+  color: #6c7a73;
+  font-size: 12.5px;
+  text-decoration: underline;
+  text-align: center;
+  cursor: pointer;
+  transition: color 0.2s;
+}
+
+.meld-fout-link:hover {
+  color: #2b7a78;
+}
 /* Vakantie & Feestdag start-pop-up */
 .vakantie-modal-inhoud {
 max-width: 440px;
