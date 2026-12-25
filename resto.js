@@ -844,98 +844,106 @@ function toonLijst(resultaten) {
     infoKolom.appendChild(badgesKolom);
     kaartje.appendChild(infoKolom);
 
-    // 2. RECHTERKOLOM: Swipebare fotocarrousel + afstand-pil
-    var geldigeFotos = plek.fotos || [];
-    if (geldigeFotos.length > 0) {
-      kaartje.classList.add('met-foto-rechts');
+    // 2. RECHTERKOLOM: Swipebare fotocarrousel (of eigen placeholder-afbeelding) + afstand-pil
+    var cat = (plek.categorie || 'buiten').toLowerCase();
+    var standaardFoto = 'images/' + (cat === 'binnen' || cat === 'beide' ? cat : 'buiten') + '.jpg';
+    var echteFotos = plek.fotos || [];
+    var isPlaceholder = echteFotos.length === 0;
+    var geldigeFotos = isPlaceholder ? [standaardFoto] : echteFotos;
 
-      var mediaBox = document.createElement('div');
-      mediaBox.className = 'kaart-media-box';
+    kaartje.classList.add('met-foto-rechts');
 
-      var slider = document.createElement('div');
-      slider.className = 'kaart-foto-slider';
+    var mediaBox = document.createElement('div');
+    mediaBox.className = 'kaart-media-box' + (isPlaceholder ? ' is-placeholder' : '');
 
-      geldigeFotos.forEach(function(fotoUrl, index) {
-        var img = document.createElement('img');
-        img.src = fotoUrl;
-        img.alt = plek.naam + ' foto ' + (index + 1);
-        img.className = 'kaart-slide-img';
-        img.loading = 'lazy';
-        img.onerror = function() {
+    var slider = document.createElement('div');
+    slider.className = 'kaart-foto-slider';
+
+    geldigeFotos.forEach(function(fotoUrl, index) {
+      var img = document.createElement('img');
+      img.src = fotoUrl;
+      img.alt = isPlaceholder ? ('Illustratie ' + plek.type) : (plek.naam + ' foto ' + (index + 1));
+      img.className = 'kaart-slide-img';
+      img.loading = 'lazy';
+      img.onerror = function() {
+        if (!isPlaceholder && this.src.indexOf(standaardFoto) === -1) {
+          this.src = standaardFoto;
+        } else {
           this.remove();
           if (slider.children.length === 0) {
             mediaBox.remove();
             kaartje.classList.remove('met-foto-rechts');
           }
-        };
-        slider.appendChild(img);
-      });
-
-      // Voorkom dat swipen/slepen op de foto het kaartje opent
-      slider.addEventListener('click', function(e) {
-        if (geldigeFotos.length > 1) {
-          e.stopPropagation();
         }
-      });
+      };
+      slider.appendChild(img);
+    });
 
-      mediaBox.appendChild(slider);
-
-            // Bolletjes + klikbare pijltjes (‹ en ›) voor op desktop
+    // Voorkom dat swipen/slepen op de foto het kaartje opent
+    slider.addEventListener('click', function(e) {
       if (geldigeFotos.length > 1) {
-        var dots = document.createElement('div');
-        dots.className = 'foto-dots';
-        geldigeFotos.forEach(function(_, idx) {
-          var dot = document.createElement('span');
-          dot.className = 'foto-dot' + (idx === 0 ? ' actief' : '');
-          dots.appendChild(dot);
+        e.stopPropagation();
+      }
+    });
+
+    mediaBox.appendChild(slider);
+
+    // Bolletjes + klikbare pijltjes (‹ en ›) voor op desktop
+    if (geldigeFotos.length > 1) {
+      var dots = document.createElement('div');
+      dots.className = 'foto-dots';
+      geldigeFotos.forEach(function(_, idx) {
+        var dot = document.createElement('span');
+        dot.className = 'foto-dot' + (idx === 0 ? ' actief' : '');
+        dots.appendChild(dot);
+      });
+      mediaBox.appendChild(dots);
+
+      var vorigeKnop = document.createElement('button');
+      vorigeKnop.type = 'button';
+      vorigeKnop.className = 'foto-pijl vorige';
+      vorigeKnop.setAttribute('aria-label', 'Vorige foto');
+      vorigeKnop.innerHTML = '&#8249;';
+
+      var volgendeKnop = document.createElement('button');
+      volgendeKnop.type = 'button';
+      volgendeKnop.className = 'foto-pijl volgende';
+      volgendeKnop.setAttribute('aria-label', 'Volgende foto');
+      volgendeKnop.innerHTML = '&#8250;';
+
+      function bladerFoto(richting, e) {
+        e.stopPropagation();
+        var breedte = slider.clientWidth || 1;
+        var huidig = Math.round(slider.scrollLeft / breedte);
+        var nieuw = (huidig + richting + geldigeFotos.length) % geldigeFotos.length;
+        slider.scrollTo({ left: nieuw * breedte, behavior: 'smooth' });
+      }
+
+      vorigeKnop.addEventListener('click', function(e) { bladerFoto(-1, e); });
+      volgendeKnop.addEventListener('click', function(e) { bladerFoto(1, e); });
+
+      mediaBox.appendChild(vorigeKnop);
+      mediaBox.appendChild(volgendeKnop);
+
+      slider.addEventListener('scroll', function() {
+        var breedte = slider.clientWidth || 1;
+        var actiefIdx = Math.round(slider.scrollLeft / breedte);
+        dots.querySelectorAll('.foto-dot').forEach(function(d, i) {
+          d.classList.toggle('actief', i === actiefIdx);
         });
-        mediaBox.appendChild(dots);
-
-        var vorigeKnop = document.createElement('button');
-        vorigeKnop.type = 'button';
-        vorigeKnop.className = 'foto-pijl vorige';
-        vorigeKnop.setAttribute('aria-label', 'Vorige foto');
-        vorigeKnop.innerHTML = '&#8249;';
-
-        var volgendeKnop = document.createElement('button');
-        volgendeKnop.type = 'button';
-        volgendeKnop.className = 'foto-pijl volgende';
-        volgendeKnop.setAttribute('aria-label', 'Volgende foto');
-        volgendeKnop.innerHTML = '&#8250;';
-
-        function bladerFoto(richting, e) {
-          e.stopPropagation();
-          var breedte = slider.clientWidth || 1;
-          var huidig = Math.round(slider.scrollLeft / breedte);
-          var nieuw = (huidig + richting + geldigeFotos.length) % geldigeFotos.length;
-          slider.scrollTo({ left: nieuw * breedte, behavior: 'smooth' });
-        }
-
-        vorigeKnop.addEventListener('click', function(e) { bladerFoto(-1, e); });
-        volgendeKnop.addEventListener('click', function(e) { bladerFoto(1, e); });
-
-        mediaBox.appendChild(vorigeKnop);
-        mediaBox.appendChild(volgendeKnop);
-
-        slider.addEventListener('scroll', function() {
-          var breedte = slider.clientWidth || 1;
-          var actiefIdx = Math.round(slider.scrollLeft / breedte);
-          dots.querySelectorAll('.foto-dot').forEach(function(d, i) {
-            d.classList.toggle('actief', i === actiefIdx);
-          });
-        }, { passive: true });
-      }
-
-      // Witte afstand-pil onderaan rechts in de foto
-      if (referentieLocatie && plek.afstand !== undefined) {
-        var afstandPil = document.createElement('span');
-        afstandPil.className = 'foto-afstand-pil';
-        afstandPil.innerHTML = kleinePinSvg + ' ' + plek.afstand.toFixed(1).replace('.', ',') + ' km';
-        mediaBox.appendChild(afstandPil);
-      }
-
-      kaartje.appendChild(mediaBox);
+      }, { passive: true });
     }
+
+    // Witte afstand-pil onderaan rechts in de foto
+    if (referentieLocatie && plek.afstand !== undefined) {
+      var afstandPil = document.createElement('span');
+      afstandPil.className = 'foto-afstand-pil';
+      afstandPil.innerHTML = kleinePinSvg + ' ' + plek.afstand.toFixed(1).replace('.', ',') + ' km';
+      mediaBox.appendChild(afstandPil);
+    }
+
+    kaartje.appendChild(mediaBox);
+
 
     // Hover & Klik interactie
     kaartje.addEventListener('mouseenter', function() {
@@ -993,6 +1001,11 @@ function toonLijst(resultaten) {
 // PINNETJES OP DE KAART
 // =====================================
 
+function haalStandaardFoto(plek) {
+  var cat = (plek.categorie || 'buiten').toLowerCase();
+  return 'images/' + (cat === 'binnen' || cat === 'beide' ? cat : 'buiten') + '.jpg';
+}
+
 function toonPinnetjes(resultaten) {
   markersWordenVerverst = true;
   pinnetjesLaag.clearLayers();
@@ -1026,15 +1039,21 @@ function toonPinnetjes(resultaten) {
     var popupInhoud = document.createElement('div');
     popupInhoud.className = 'kaart-popup';
 
-      if (plek.fotos && plek.fotos.length > 0) {
-      var popupImg = document.createElement('img');
-      popupImg.src = plek.fotos[0];
-      popupImg.alt = 'Foto van ' + plek.naam;
-      popupImg.className = 'popup-foto';
-      popupImg.loading = 'lazy';
-      popupImg.onerror = function() { this.remove(); };
-      popupInhoud.appendChild(popupImg);
-    }
+    var popupStandaardFoto = haalStandaardFoto(plek);
+    var heeftEchtePopupFoto = plek.fotos && plek.fotos.length > 0;
+    var popupImg = document.createElement('img');
+    popupImg.src = heeftEchtePopupFoto ? plek.fotos[0] : popupStandaardFoto;
+    popupImg.alt = heeftEchtePopupFoto ? ('Foto van ' + plek.naam) : ('Illustratie ' + plek.type);
+    popupImg.className = 'popup-foto';
+    popupImg.loading = 'lazy';
+    popupImg.onerror = function() {
+      if (this.src.indexOf(popupStandaardFoto) === -1) {
+        this.src = popupStandaardFoto;
+      } else {
+        this.remove();
+      }
+    };
+    popupInhoud.appendChild(popupImg);
 
 
     var popupBody = document.createElement('div');
@@ -1266,78 +1285,85 @@ function resetFilters() {
 function openRestaurantModal(plek) {
   laatstActiefElement = document.activeElement;
 
-    var details = document.getElementById('restaurantDetails');
+  var details = document.getElementById('restaurantDetails');
   details.innerHTML = '';
 
-      if (plek.fotos && plek.fotos.length > 0) {
-    var modalMediaBox = document.createElement('div');
-    modalMediaBox.className = 'modal-media-box';
+  var modalStandaardFoto = haalStandaardFoto(plek);
+  var echteModalFotos = plek.fotos || [];
+  var isModalPlaceholder = echteModalFotos.length === 0;
+  var modalFotos = isModalPlaceholder ? [modalStandaardFoto] : echteModalFotos;
 
-    var modalSlider = document.createElement('div');
-    modalSlider.className = 'kaart-foto-slider';
+  var modalMediaBox = document.createElement('div');
+  modalMediaBox.className = 'modal-media-box';
 
-    plek.fotos.forEach(function(fotoUrl, index) {
-      var modalImg = document.createElement('img');
-      modalImg.src = fotoUrl;
-      modalImg.alt = 'Foto ' + (index + 1) + ' van ' + plek.naam;
-      modalImg.className = 'kaart-slide-img';
-      modalImg.onerror = function() {
+  var modalSlider = document.createElement('div');
+  modalSlider.className = 'kaart-foto-slider';
+
+  modalFotos.forEach(function(fotoUrl, index) {
+    var modalImg = document.createElement('img');
+    modalImg.src = fotoUrl;
+    modalImg.alt = isModalPlaceholder ? ('Illustratie ' + plek.type) : ('Foto ' + (index + 1) + ' van ' + plek.naam);
+    modalImg.className = 'kaart-slide-img';
+    modalImg.onerror = function() {
+      if (!isModalPlaceholder && this.src.indexOf(modalStandaardFoto) === -1) {
+        this.src = modalStandaardFoto;
+      } else {
         this.remove();
         if (modalSlider.children.length === 0) {
           modalMediaBox.remove();
         }
-      };
-      modalSlider.appendChild(modalImg);
-    });
-
-    modalMediaBox.appendChild(modalSlider);
-
-    if (plek.fotos.length > 1) {
-      var modalDots = document.createElement('div');
-      modalDots.className = 'foto-dots';
-      plek.fotos.forEach(function(_, idx) {
-        var dot = document.createElement('span');
-        dot.className = 'foto-dot' + (idx === 0 ? ' actief' : '');
-        modalDots.appendChild(dot);
-      });
-      modalMediaBox.appendChild(modalDots);
-
-      var modalVorige = document.createElement('button');
-      modalVorige.type = 'button';
-      modalVorige.className = 'foto-pijl vorige';
-      modalVorige.setAttribute('aria-label', 'Vorige foto');
-      modalVorige.innerHTML = '&#8249;';
-
-      var modalVolgende = document.createElement('button');
-      modalVolgende.type = 'button';
-      modalVolgende.className = 'foto-pijl volgende';
-      modalVolgende.setAttribute('aria-label', 'Volgende foto');
-      modalVolgende.innerHTML = '&#8250;';
-
-      function bladerModalFoto(richting) {
-        var breedte = modalSlider.clientWidth || 1;
-        var huidig = Math.round(modalSlider.scrollLeft / breedte);
-        var nieuw = (huidig + richting + plek.fotos.length) % plek.fotos.length;
-        modalSlider.scrollTo({ left: nieuw * breedte, behavior: 'smooth' });
       }
+    };
+    modalSlider.appendChild(modalImg);
+  });
 
-      modalVorige.addEventListener('click', function() { bladerModalFoto(-1); });
-      modalVolgende.addEventListener('click', function() { bladerModalFoto(1); });
+  modalMediaBox.appendChild(modalSlider);
 
-      modalMediaBox.appendChild(modalVorige);
-      modalMediaBox.appendChild(modalVolgende);
+  if (modalFotos.length > 1) {
+    var modalDots = document.createElement('div');
+    modalDots.className = 'foto-dots';
+    modalFotos.forEach(function(_, idx) {
+      var dot = document.createElement('span');
+      dot.className = 'foto-dot' + (idx === 0 ? ' actief' : '');
+      modalDots.appendChild(dot);
+    });
+    modalMediaBox.appendChild(modalDots);
 
-      modalSlider.addEventListener('scroll', function() {
-        var breedte = modalSlider.clientWidth || 1;
-        var actiefIdx = Math.round(modalSlider.scrollLeft / breedte);
-        modalDots.querySelectorAll('.foto-dot').forEach(function(d, i) {
-          d.classList.toggle('actief', i === actiefIdx);
-        });
-      }, { passive: true });
+    var modalVorige = document.createElement('button');
+    modalVorige.type = 'button';
+    modalVorige.className = 'foto-pijl vorige';
+    modalVorige.setAttribute('aria-label', 'Vorige foto');
+    modalVorige.innerHTML = '&#8249;';
+
+    var modalVolgende = document.createElement('button');
+    modalVolgende.type = 'button';
+    modalVolgende.className = 'foto-pijl volgende';
+    modalVolgende.setAttribute('aria-label', 'Volgende foto');
+    modalVolgende.innerHTML = '&#8250;';
+
+    function bladerModalFoto(richting) {
+      var breedte = modalSlider.clientWidth || 1;
+      var huidig = Math.round(modalSlider.scrollLeft / breedte);
+      var nieuw = (huidig + richting + modalFotos.length) % modalFotos.length;
+      modalSlider.scrollTo({ left: nieuw * breedte, behavior: 'smooth' });
     }
 
-    details.appendChild(modalMediaBox);
+    modalVorige.addEventListener('click', function() { bladerModalFoto(-1); });
+    modalVolgende.addEventListener('click', function() { bladerModalFoto(1); });
+
+    modalMediaBox.appendChild(modalVorige);
+    modalMediaBox.appendChild(modalVolgende);
+
+    modalSlider.addEventListener('scroll', function() {
+      var breedte = modalSlider.clientWidth || 1;
+      var actiefIdx = Math.round(modalSlider.scrollLeft / breedte);
+      modalDots.querySelectorAll('.foto-dot').forEach(function(d, i) {
+        d.classList.toggle('actief', i === actiefIdx);
+      });
+    }, { passive: true });
   }
+
+  details.appendChild(modalMediaBox);
 
   var header = document.createElement('div');
   header.className = 'modal-header';
