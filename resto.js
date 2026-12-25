@@ -118,6 +118,20 @@ function verwerkStartActies() {
     pasFiltersToe(false);
   }
 
+  var wijzigSlug = urlParams.get('wijzig');
+  if (wijzigSlug) {
+    var teWijzigen = adresjes.find(function(plek) {
+      return maakRestaurantSlug(plek) === wijzigSlug || maakSlug(plek.naam) === wijzigSlug;
+    });
+    if (teWijzigen) {
+      openSuggestieVoorWijziging(teWijzigen);
+      if (history.replaceState) {
+        history.replaceState(null, '', window.location.pathname);
+      }
+      return;
+    }
+  }
+
   var hash = window.location.hash.replace('#', '');
   var restaurantGeopendViaLink = false;
 
