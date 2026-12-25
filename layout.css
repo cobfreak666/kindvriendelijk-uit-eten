@@ -2556,3 +2556,51 @@ h1, h2, h3, .header-badge {
   }
 }
 
+/* Zwevend pijltje onderaan in het midden van de lijst */
+.terug-naar-boven {
+  position: absolute;
+  bottom: 22px;
+  left: 50%;
+  z-index: 600;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid #d5e2dd;
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: #2b7a78;
+  box-shadow: 0 6px 18px rgba(27, 79, 77, 0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  opacity: 0;
+  visibility: hidden;
+  transform: translate(-50%, 10px);
+  transition: opacity 0.25s ease, transform 0.25s ease, visibility 0.25s, background 0.2s, color 0.2s;
+}
+
+.terug-naar-boven.zichtbaar {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-50%, 0);
+}
+
+.terug-naar-boven:hover {
+  background: #2b7a78;
+  color: #ffffff;
+  border-color: #2b7a78;
+  transform: translate(-50%, -2px);
+}
+
+@media (max-width: 850px) {
+  .terug-naar-boven {
+    position: fixed;
+    bottom: calc(72px + env(safe-area-inset-bottom));
+    left: 50%;
+    z-index: 1450;
+  }
+}
+
+
