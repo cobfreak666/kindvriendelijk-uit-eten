@@ -2730,6 +2730,40 @@ if (vakantieModalEl) {
   });
 }
 
+// =====================================
+// TERUG NAAR BOVEN KNOP IN DE LIJST
+// =====================================
+
+(function() {
+  var bovenKnop = document.getElementById('terugNaarBovenKnop');
+  var lijstEl = document.getElementById('restaurantLijst');
+  var resultatenSectie = document.getElementById('resultaten');
+  if (!bovenKnop || !lijstEl) return;
+
+  function controleerScrollPositie() {
+    if (window.innerWidth <= 850) {
+      var isLijstActief = resultatenSectie && resultatenSectie.classList.contains('toon-lijst');
+      var paginaScroll = window.scrollY || document.documentElement.scrollTop || 0;
+      bovenKnop.classList.toggle('zichtbaar', Boolean(isLijstActief && paginaScroll > 350));
+    } else {
+      bovenKnop.classList.toggle('zichtbaar', lijstEl.scrollTop > 300);
+    }
+  }
+
+  lijstEl.addEventListener('scroll', controleerScrollPositie, { passive: true });
+  window.addEventListener('scroll', controleerScrollPositie, { passive: true });
+  window.addEventListener('resize', controleerScrollPositie);
+
+  bovenKnop.addEventListener('click', function() {
+    if (window.innerWidth <= 850) {
+      var doelEl = resultatenSectie || document.body;
+      doelEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } else {
+      lijstEl.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  });
+})();
+
 
 laadRestaurantsUitSheet();
 
