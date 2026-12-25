@@ -761,12 +761,98 @@ function genereerGemeentePagina(gemeente, plekken) {
 </html>`;
 }
 
+async function controleerLinks(adresjes) {
+  console.log('\nControleren van website- en foto-links...');
+  const dodeLinks = [];
+  const gecontroleerdeUrls = new Map();
+
+  async function testUrl(url) {
+    if (gecontroleerdeUrls.has(url)) return gecontroleerdeUrls.get(url);
+
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 7000);
+
+    try {
+      let res = await fetch(url, {
+        method: 'HEAD',
+        signal: controller.signal,
+        headers: { 'User-Agent': 'Mozilla/5.0 (compatible; LinkChecker/1.0)' }
+      });
+      // Sommige websites blokkeren HEAD-verzoeken (405/403), probeer dan GET
+      if (res.status === 405 || res.status === 403) {
+        res = await fetch(url, {
+          method: 'GET',
+          signal: controller.signal,
+          headers: { 'User-Agent': 'Mozilla/5.0 (compatible; LinkChecker/1.0)' }
+        });
+      }
+      clearTimeout(timeout);
+      const ok = res.status < 400;
+      gecontroleerdeUrls.set(url, ok ? null : `HTTP ${res.status}`);
+      return gecontroleerdeUrls.get(url);
+    } catch (err) {
+      clearTimeout(timeout);
+      const reden = err.name === 'AbortError' ? 'Time-out (>7s)' : 'Onbereikbaar';
+      gecontroleerdeUrls.set(url, reden);
+      return reden;
+    }
+  }
+
+  // Controleer in groepjes van 10 tegelijk zodat het snel klaar is
+  const taken = [];
+  adresjes.forEach(plek => {
+    const web = veiligeUrl(plek.website);
+    if (web) taken.push({ naam: plek.naam, gemeente: plek.gemeente, type: 'Website', url: web });
+    (plek.fotos || []).forEach(fotoUrl => {
+      taken.push({ naam: plek.naam, gemeente: plek.gemeente, type: 'Foto', url: fotoUrl });
+    });
+  });
+
+  for (let i = 0; i < taken.length; i += 10) {
+    const groep = taken.slice(i, i + 10);
+    await Promise.all(groep.map(async taak => {
+      const fout = await testUrl(taak.url);
+      if (fout) {
+        dodeLinks.push({ ...taak, fout });
+      }
+    }));
+  }
+
+  if (dodeLinks.length === 0) {
+    console.log('✓ Alle website- en foto-links zijn bereikbaar!\n');
+  } else {
+    console.warn(`\n⚠️  OPGELET: ${dodeLinks.length} onbereikbare link(s) gevonden in je Google Sheet:`);
+    dodeLinks.forEach(item => {
+      console.warn(`   - [${item.type}] ${item.naam} (${item.gemeente}): ${item.url} -> ${item.fout}`);
+    });
+    console.warn('');
+
+    const tekst = dodeLinks
+      .map(item => `• [${item.type}] ${item.naam} (${item.gemeente}): ${item.url} -> ${item.fout}`)
+      .join('\n');
+
+    await fetch('https://api.' + 'https://web3forms.com', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify({
+        access_key: '3f11c7a8-3034-4ac0-85cb-63071f2c0e09',
+        subject: `⚠️ ${dodeLinks.length} dode link(s) gevonden op Kindvriendelijk Uit Eten`,
+        from_name: 'Linkchecker Build-Script',
+        Bericht: `De volgende links in je Google Sheet reageerden niet tijdens het bouwen:\n\n${tekst}`
+      })
+    }).catch(() => {});
+  }
+}
+
+
 async function run() {
   console.log('Ophalen van restaurants uit Google Sheets...');
   const res = await fetch(SHEET_JSON_URL);
   const ruweData = await res.json();
   const adresjes = verwerkData(ruweData);
   console.log(`${adresjes.length} geldige restaurants gevonden.`);
+
+  await controleerLinks(adresjes);
 
   fs.rmSync('restaurant', { recursive: true, force: true });
   fs.rmSync('gemeente', { recursive: true, force: true });
