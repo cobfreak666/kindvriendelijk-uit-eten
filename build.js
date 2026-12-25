@@ -348,7 +348,9 @@ function genereerRestaurantPagina(plek) {
         <a class="actie-knop kaart-knop" href="../index.html#${slug}" style="text-decoration:none;">Bekijk op de kaart</a>
         <button type="button" id="deelPlekjeKnop" class="actie-knop deel-knop">${deelSvg}<span>Deel dit plekje</span></button>
       </div>
+      <a href="../index.html?wijzig=${encodeURIComponent(slug)}" class="meld-fout-link" style="text-decoration:underline;">Klopt er iets niet of is deze zaak gesloten? Meld het ons</a>
     </article>
+
   </main>
 
   <footer class="container" style="max-width: 780px; text-align: center; font-size: 12.5px; color: #6c7a73; padding-top: 8px; padding-bottom: 28px;">
