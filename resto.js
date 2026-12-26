@@ -66,6 +66,7 @@ var filterOpKaartGebied = false;
 var opgeslagenZoekterm = '';
 var automatischeKaartBeweging = false;
 var geselecteerdRestaurantSlug = null;
+var gefocusdRestaurantNaam = null;
 var laatstActiefElement = null;
 var referentieLocatie = null;
 
@@ -341,6 +342,13 @@ function updateActieveZoekTags() {
     container.appendChild(maakActieveTag(locTekst, 'Locatiefilter wissen', function() {
       referentieLocatie = null;
       gebruikerLaag.clearLayers();
+      filterOpKaartGebied = false;
+      pasFiltersToe(false);
+    }));
+  } else if (gefocusdRestaurantNaam) {
+    container.appendChild(maakActieveTag('Restaurant: ' + gefocusdRestaurantNaam, 'Restaurantfilter wissen', function() {
+      gefocusdRestaurantNaam = null;
+      geselecteerdRestaurantSlug = null;
       filterOpKaartGebied = false;
       pasFiltersToe(false);
     }));
@@ -1154,6 +1162,7 @@ function toonPinnetjes(resultaten) {
 
 function stelLocatieInOpKaart(lat, lng, label, isGps) {
   referentieLocatie = { lat: lat, lng: lng, label: label, isGps: isGps };
+  gefocusdRestaurantNaam = null;
   toonStatusMelding('');
 
   gebruikerLaag.clearLayers();
@@ -1198,6 +1207,7 @@ function zoekInMijnBuurt() {
 
 function toonHeelDeRegio() {
   filterOpKaartGebied = false;
+  gefocusdRestaurantNaam = null;
   geselecteerdRestaurantSlug = null;
   pasFiltersToe(false);
 }
@@ -1273,6 +1283,7 @@ function resetFilters() {
   gebruikerLaag.clearLayers();
   filterOpKaartGebied = false;
   opgeslagenZoekterm = '';
+  gefocusdRestaurantNaam = null;
   geselecteerdRestaurantSlug = null;
   toonStatusMelding('');
 
@@ -2065,11 +2076,14 @@ function scrollNaarResultaten() {
 }
 
 function focusOpRestaurant(plek) {
+  var plekSlug = maakRestaurantSlug(plek);
   referentieLocatie = null;
   gebruikerLaag.clearLayers();
   opgeslagenZoekterm = '';
+  gefocusdRestaurantNaam = plek.naam;
   toonStatusMelding('');
-  var plekSlug = maakRestaurantSlug(plek); geselecteerdRestaurantSlug = plekSlug;
+  geselecteerdRestaurantSlug = plekSlug;
+
 
   verplaatsKaartAutomatisch(function() {
     kaart.setView([plek.lat, plek.lng], 14, { animate: false });
