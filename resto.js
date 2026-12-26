@@ -879,6 +879,7 @@ function toonLijst(resultaten) {
       img.alt = isPlaceholder ? ('Illustratie ' + plek.type) : (plek.naam + ' foto ' + (index + 1));
       img.className = 'kaart-slide-img';
       img.loading = 'lazy';
+      img.decoding = 'async';
       img.onerror = function() {
         if (!isPlaceholder && this.src.indexOf(standaardFoto) === -1) {
           this.src = standaardFoto;
@@ -959,22 +960,28 @@ function toonLijst(resultaten) {
     kaartje.appendChild(mediaBox);
 
 
-    // Hover & Klik interactie
-    kaartje.addEventListener('mouseenter', function() {
-      pinnetjesLaag.eachLayer(function(marker) {
-      if (marker.plekSlug !== plekSlug) return;
-        var zichtbaar = pinnetjesLaag.getVisibleParent(marker);
-        if (!zichtbaar || !zichtbaar._icon) return;
+    // Hover & Klik interactie (met korte vertraging zodat scrollen niet hapert)
+    var kaartHoverTimer = null;
 
-        if (zichtbaar === marker) {
-          zichtbaar._icon.classList.add('pin-actief');
-        } else {
-          zichtbaar._icon.classList.add('cluster-actief');
-        }
-      });
+    kaartje.addEventListener('mouseenter', function() {
+      clearTimeout(kaartHoverTimer);
+      kaartHoverTimer = setTimeout(function() {
+        pinnetjesLaag.eachLayer(function(marker) {
+          if (marker.plekSlug !== plekSlug) return;
+          var zichtbaar = pinnetjesLaag.getVisibleParent(marker);
+          if (!zichtbaar || !zichtbaar._icon) return;
+
+          if (zichtbaar === marker) {
+            zichtbaar._icon.classList.add('pin-actief');
+          } else {
+            zichtbaar._icon.classList.add('cluster-actief');
+          }
+        });
+      }, 80);
     });
 
     kaartje.addEventListener('mouseleave', function() {
+      clearTimeout(kaartHoverTimer);
       pinnetjesLaag.eachLayer(function(marker) {
         if (marker.plekSlug !== plekSlug) return;
         var zichtbaar = pinnetjesLaag.getVisibleParent(marker);
