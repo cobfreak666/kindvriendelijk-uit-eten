@@ -2084,8 +2084,15 @@ function focusOpRestaurant(plek) {
   toonStatusMelding('');
   geselecteerdRestaurantSlug = plekSlug;
 
+  // Zorg dat op mobiel de kaartweergave actief is zodat de kaart zichtbaar is
+  var resultatenSectie = document.getElementById('resultaten');
+  var mobielKaartKnop = document.getElementById('mobielKaartKnop');
+  if (resultatenSectie && resultatenSectie.classList.contains('toon-lijst') && mobielKaartKnop) {
+    wisselMobielWeergave('kaart', mobielKaartKnop);
+  }
 
   verplaatsKaartAutomatisch(function() {
+    kaart.invalidateSize(true);
     kaart.setView([plek.lat, plek.lng], 14, { animate: false });
   });
 
@@ -2094,15 +2101,19 @@ function focusOpRestaurant(plek) {
   scrollNaarResultaten();
 
   setTimeout(function() {
-    pinnetjesLaag.eachLayer(function(marker) {
-      if (marker.plekSlug === plekSlug) {
-        pinnetjesLaag.zoomToShowLayer(marker, function() {
-          marker.openPopup();
-        });
-      }
+    verplaatsKaartAutomatisch(function() {
+      kaart.invalidateSize(true);
+      kaart.setView([plek.lat, plek.lng], 14, { animate: false });
+      pinnetjesLaag.eachLayer(function(marker) {
+        if (marker.plekSlug === plekSlug) {
+          pinnetjesLaag.zoomToShowLayer(marker, function() {
+            marker.openPopup();
+          });
+        }
+      });
     });
     markeerKaartjeInLijst(plekSlug, true);
-  }, 100);
+  }, 450);
 }
 
 async function voerZoekactieUit() {
