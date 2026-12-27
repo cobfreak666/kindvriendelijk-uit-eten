@@ -961,35 +961,20 @@ async function controleerLinks(adresjes) {
       .join('\n');
 
     try {
-      const mailRes = await fetch('https://' + 'api.' + 'https://web3forms.com', {
+      const mailRes = await fetch(SHEET_JSON_URL, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Accept': 'application/json',
-          'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
-          'Origin': SITE_URL,
-          'Referer': `${SITE_URL}/`
-        },
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify({
-          access_key: '3f11c7a8-3034-4ac0-85cb-63071f2c0e09',
-          subject: `${dodeLinks.length} dode link(s) gevonden op Kindvriendelijk Uit Eten`,
-          from_name: 'Kindvriendelijk Uit Eten Linkchecker',
-          Bericht: `De volgende links in je Google Sheet reageerden niet tijdens het bouwen:\n\n${tekst}`
+          actie: 'stuurLinkMelding',
+          subject: `⚠️ ${dodeLinks.length} dode link(s) gevonden op Kindvriendelijk Uit Eten`,
+          bericht: `De volgende links in je Google Sheet reageerden niet tijdens het bouwen:\n\n${tekst}`
         })
       });
-      const ruweAntwoord = await mailRes.text();
-      let mailData = {};
-      try {
-        mailData = JSON.parse(ruweAntwoord);
-      } catch (parseErr) {
-        console.warn(`⚠️ Web3Forms gaf geen JSON terug (HTTP ${mailRes.status}):`, ruweAntwoord.slice(0, 160));
-        return;
-      }
-
-      if (mailData.success) {
+      const mailData = await mailRes.json();
+      if (mailData && mailData.ok) {
         console.log('✓ E-mailmelding over dode links is verstuurd!');
       } else {
-        console.warn('⚠️ Mail versturen via Web3Forms mislukt:', mailData.message || mailData);
+        console.warn('⚠️ Mail versturen via Apps Script mislukt:', mailData);
       }
     } catch (e) {
       console.warn('⚠️ Fout bij versturen van linkchecker-mail:', e.message);
