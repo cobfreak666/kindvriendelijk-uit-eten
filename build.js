@@ -1006,6 +1006,8 @@ async function run() {
 
   fs.writeFileSync('gemeenten.html', overzichtHtml, 'utf8');
   sitemapUrls.push({ loc: `${SITE_URL}/gemeenten.html`, priority: '0.8', changefreq: 'weekly' });
+  sitemapUrls.push({ loc: `${SITE_URL}/over-ons.html`, priority: '0.6', changefreq: 'monthly' });
+
 
     // Zet op index.html enkel één nette link in de footer
   const netteFooterLink = [
