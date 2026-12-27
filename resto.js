@@ -2327,6 +2327,7 @@ function werkLijstVoorKaartGebiedBij() {
     var oudeScroll = lijstEl ? lijstEl.scrollTop : 0;
 
     toonLijst(resultaten);
+    toonPinnetjes(resultaten);
 
     if (lijstEl) {
       lijstEl.scrollTop = oudeScroll;
