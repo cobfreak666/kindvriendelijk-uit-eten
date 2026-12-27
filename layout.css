@@ -2919,6 +2919,17 @@ h1, h2, h3, .header-badge {
   gap: 8px;
 }
 
+.detail-badges-rij .badge-speel,
+.detail-badges-rij .badge-reviews {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12.5px;
+  padding: 5px 12px;
+  border-radius: 20px;
+  line-height: 1.2;
+}
+
 .detail-beschrijving {
   font-size: 15.5px;
   line-height: 1.65;
