@@ -846,6 +846,246 @@ function genereerGemeentePagina(gemeente, plekken) {
 </html>`;
 }
 
+async function controleerLinks(adresjes) {
+  console.log('\nControleren van website- en foto-links...');
+  const dodeLinks = [];
+  const gecontroleerdeUrls = new Map();
+
+  const sluitingsWoorden = [
+    'definitief gesloten',
+    'permanent gesloten',
+    'sluit de deuren',
+    'wij stoppen ermee',
+    'faillissement',
+    'failliet verklaard',
+    'over te nemen'
+  ];
+
+  async function testUrl(url, isWebsite) {
+    const cacheKey = `${isWebsite ? 'W' : 'F'}_${url}`;
+    if (gecontroleerdeUrls.has(cacheKey)) return gecontroleerdeUrls.get(cacheKey);
+
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 7000);
+
+    try {
+      let res = await fetch(url, {
+        method: isWebsite ? 'GET' : 'HEAD',
+        signal: controller.signal,
+        headers: { 'User-Agent': 'Mozilla/5.0 (compatible; LinkChecker/1.0)' }
+      });
+      if (!isWebsite && (res.status === 405 || res.status === 403)) {
+        res = await fetch(url, {
+          method: 'GET',
+          signal: controller.signal,
+          headers: { 'User-Agent': 'Mozilla/5.0 (compatible; LinkChecker/1.0)' }
+        });
+      }
+
+      if (res.status >= 400) {
+        clearTimeout(timeout);
+        gecontroleerdeUrls.set(cacheKey, `HTTP ${res.status}`);
+        return gecontroleerdeUrls.get(cacheKey);
+      }
+
+      if (isWebsite) {
+        const html = (await res.text()).toLowerCase();
+        const gevondenTerm = sluitingsWoorden.find(woord => html.includes(woord));
+        if (gevondenTerm) {
+          clearTimeout(timeout);
+          const melding = `Mogelijk gesloten (tekst "${gevondenTerm}" op pagina)`;
+          gecontroleerdeUrls.set(cacheKey, melding);
+          return melding;
+        }
+      }
+
+      clearTimeout(timeout);
+      gecontroleerdeUrls.set(cacheKey, null);
+      return null;
+    } catch (err) {
+      clearTimeout(timeout);
+      const reden = err.name === 'AbortError' ? 'Time-out (>7s)' : 'Onbereikbaar';
+      gecontroleerdeUrls.set(cacheKey, reden);
+      return reden;
+    }
+  }
+
+  const taken = [];
+  adresjes.forEach(plek => {
+    const web = veiligeUrl(plek.website);
+    if (web) taken.push({ naam: plek.naam, gemeente: plek.gemeente, type: 'Website', url: web, isWebsite: true });
+    (plek.fotos || []).forEach(fotoUrl => {
+      taken.push({ naam: plek.naam, gemeente: plek.gemeente, type: 'Foto', url: fotoUrl, isWebsite: false });
+    });
+  });
+
+  for (let i = 0; i < taken.length; i += 10) {
+    const groep = taken.slice(i, i + 10);
+    await Promise.all(groep.map(async taak => {
+      const fout = await testUrl(taak.url, taak.isWebsite);
+      if (fout) {
+        dodeLinks.push({ ...taak, fout });
+      }
+    }));
+  }
+
+  if (dodeLinks.length === 0) {
+    console.log('✓ Alle website- en foto-links zijn bereikbaar!\n');
+  } else {
+    console.warn(`\n⚠️  OPGELET: ${dodeLinks.length} onbereikbare link(s) gevonden in je Google Sheet:`);
+    dodeLinks.forEach(item => {
+      console.warn(`   - [${item.type}] ${item.naam} (${item.gemeente}): ${item.url} -> ${item.fout}`);
+    });
+    console.warn('');
+
+    const tekst = dodeLinks
+      .map(item => `• [${item.type}] ${item.naam} (${item.gemeente}): ${item.url} -> ${item.fout}`)
+      .join('\n');
+
+    await fetch('https://' + 'https://web3forms.com', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify({
+        access_key: '3f11c7a8-3034-4ac0-85cb-63071f2c0e09',
+        subject: `⚠️ ${dodeLinks.length} dode link(s) gevonden op Kindvriendelijk Uit Eten`,
+        from_name: 'Linkchecker Build-Script',
+        Bericht: `De volgende links in je Google Sheet reageerden niet tijdens het bouwen:\n\n${tekst}`
+      })
+    }).catch(() => {});
+  }
+}
+
+async function run() {
+  console.log('Ophalen van restaurants uit Google Sheets...');
+  const res = await fetch(SHEET_JSON_URL);
+  const ruweData = await res.json();
+  const adresjes = verwerkData(ruweData);
+  console.log(`${adresjes.length} geldige restaurants gevonden.`);
+
+  await controleerLinks(adresjes);
+
+  fs.rmSync('restaurant', { recursive: true, force: true });
+  fs.rmSync('gemeente', { recursive: true, force: true });
+  fs.mkdirSync('restaurant', { recursive: true });
+  fs.mkdirSync('gemeente', { recursive: true });
+
+  const gebruikteSlugs = {};
+  adresjes.forEach(plek => {
+    const basisSlug = maakRestaurantSlug(plek);
+    if (gebruikteSlugs[basisSlug]) {
+      gebruikteSlugs[basisSlug] += 1;
+      plek.slug = `${basisSlug}-${gebruikteSlugs[basisSlug]}`;
+    } else {
+      gebruikteSlugs[basisSlug] = 1;
+      plek.slug = basisSlug;
+    }
+  });
+
+  const perGemeente = {};
+  const sitemapUrls = [
+    { loc: `${SITE_URL}/`, priority: '1.0', changefreq: 'daily' }
+  ];
+
+  // 1. Bouw pagina per restaurant
+  adresjes.forEach(plek => {
+    const slug = plek.slug;
+    fs.writeFileSync(path.join('restaurant', `${slug}.html`), genereerRestaurantPagina(plek), 'utf8');
+    sitemapUrls.push({ loc: `${SITE_URL}/restaurant/${slug}.html`, priority: '0.8', changefreq: 'weekly' });
+
+    const gem = (plek.gemeente || 'Overig').trim();
+    if (!perGemeente[gem]) perGemeente[gem] = [];
+    perGemeente[gem].push(plek);
+  });
+
+  // 2. Bouw pagina per gemeente
+  const gesorteerdeGemeenten = Object.keys(perGemeente).sort((a, b) => a.localeCompare(b, 'nl'));
+  gesorteerdeGemeenten.forEach(gem => {
+    const gSlug = maakSlug(gem);
+    fs.writeFileSync(path.join('gemeente', `${gSlug}.html`), genereerGemeentePagina(gem, perGemeente[gem]), 'utf8');
+    sitemapUrls.push({ loc: `${SITE_URL}/gemeente/${gSlug}.html`, priority: '0.7', changefreq: 'weekly' });
+  });
+
+  // 3. Werk index.html bij
+  let indexHtml = fs.readFileSync('index.html', 'utf8');
+  indexHtml = indexHtml.replace(/https:\/\/jouwdomein\.be/g, SITE_URL);
+
+  const itemListJson = {
+    '@context': 'https://' + 'schema.org',
+    '@type': 'ItemList',
+    name: 'Kindvriendelijke restaurants en cafés met speeltuin in België',
+    numberOfItems: adresjes.length,
+    itemListElement: adresjes.map((p, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      item: {
+        '@type': 'Restaurant',
+        name: p.naam,
+        description: p.info,
+        address: {
+          '@type': 'PostalAddress',
+          addressLocality: p.gemeente,
+          streetAddress: p.adres || '',
+          addressCountry: 'BE'
+        },
+        url: `${SITE_URL}/restaurant/${p.slug}.html`
+      }
+    }))
+  };
+
+  const itemListScript = `<!-- BUILD:ITEMLIST -->\n<script type="application/ld+json">\n${JSON.stringify(itemListJson)}\n</script>`;
+  indexHtml = indexHtml.replace(/<!-- BUILD:ITEMLIST -->[\s\S]*?(?=\n\s*<link|\n\s*<\/head>)/, `${itemListScript}\n`);
+
+  // 3b. Maak één overzichtelijke A-Z overzichtspagina (gemeenten.html)
+  const overzichtBroodkruimel = maakBroodkruimel([
+    { naam: 'Home', url: 'index.html', volledigeUrl: `${SITE_URL}/` },
+    { naam: 'Alle gemeenten (A–Z)' }
+  ]);
+
+  const overzichtHtml = `<!DOCTYPE html>
+<html lang="nl-BE">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Alle gemeenten &amp; kindvriendelijke restaurants (A–Z) | Kindvriendelijk Uit Eten</title>
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="${SITE_URL}/gemeenten.html">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg?v=3">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+  <link rel="stylesheet" href="layout.css">
+  ${overzichtBroodkruimel.schemaScript}
+</head>
+<body>
+  <div class="header-wrapper">
+    <header class="site-header" style="padding: 32px 24px 44px;">
+      <span class="header-decoratie" aria-hidden="true">
+        <span class="header-bollen"></span>
+      </span>
+      <div class="header-inner">
+        <a href="index.html" class="header-badge" style="text-decoration:none;">← Terug naar kaart &amp; zoeken</a>
+        <h1 style="font-size:32px;">Overzicht per gemeente (A–Z)</h1>
+        <p>Kies een gemeente om alle kindvriendelijke restaurants en cafés met speeltuin te bekijken.</p>
+      </div>
+    </header>
+  </div>
+  <main class="container" style="max-width: 820px; margin-top: -24px;">
+    <section class="zoek-paneel">
+      ${overzichtBroodkruimel.html}
+      <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px;">
+        ${gesorteerdeGemeenten.map(g => `<a href="gemeente/${maakSlug(g)}.html" style="color: #2b7a78; text-decoration: none; background: #f8faf8; border: 1px solid #e5e9e5; padding: 10px 14px; border-radius: 10px; font-weight: 600; font-size: 14px;">${escapeHtml(g)} <span style="color:#6c7a73; font-weight:400;">(${perGemeente[g].length})</span></a>`).join('\n        ')}
+      </div>
+    </section>
+  </main>
+  <footer class="container" style="max-width: 820px; text-align: center; font-size: 12.5px; color: #6c7a73; padding-top: 8px; padding-bottom: 28px;">
+    <div style="border-top: 1px solid #dce3df; padding-top: 16px;">
+      <p style="margin: 0 0 6px;">
+        <a href="index.html" style="color: #2b7a78; font-weight: 600; text-decoration: none;">Interactieve kaart</a>
+      </p>
+      <p style="margin: 0;">&copy; 2026 Kindvriendelijk Uit Eten België — Alle rechten voorbehouden</p>
+    </div>
+  </footer>
+</body>
+</html>`;
+
   fs.writeFileSync('gemeenten.html', overzichtHtml, 'utf8');
   sitemapUrls.push({ loc: `${SITE_URL}/gemeenten.html`, priority: '0.8', changefreq: 'weekly' });
   sitemapUrls.push({ loc: `${SITE_URL}/over-ons.html`, priority: '0.6', changefreq: 'monthly' });
@@ -883,7 +1123,7 @@ ${sitemapUrls.map(u => `  <url>
   fs.writeFileSync('robots.txt', robotsTxt, 'utf8');
 
   console.log('Klaar! Alle pagina’s, index.html, sitemap.xml en robots.txt zijn gegenereerd.');
-
+}
 run().catch(err => {
   console.error(err);
   process.exit(1);
