@@ -241,11 +241,11 @@ function genereerRestaurantPagina(plek) {
   const isPlaceholder = !plek.fotos || plek.fotos.length === 0;
   const toonFotos = isPlaceholder ? [standaardFoto] : plek.fotos;
 
-  const mediaHtml = `
-    <div class="detail-media-box" id="paginaMediaBox">
-      <div class="kaart-foto-slider" id="paginaFotoSlider">
-        ${toonFotos.map((fotoUrl, i) => `<img src="${escapeHtml(fotoUrl)}" alt="${isPlaceholder ? `Illustratie ${escapeHtml(plek.type || 'Speeltuin')}` : `Foto ${i + 1} van ${escapeHtml(plek.naam)}`}" class="kaart-slide-img" loading="lazy" onerror="if(this.src.indexOf('${standaardFoto.replace('..', '')}')===-1){this.src='${standaardFoto}';}else{this.remove();}">`).join('')}
-      </div>
+    const mediaHtml = `
+      <div class="gemeente-media-box">
+        <div class="kaart-foto-slider">
+          ${toonFotos.map((fotoUrl, i) => `<div class="kaart-slide-item"><img src="${escapeHtml(fotoUrl)}" alt="${isPlaceholder ? `Illustratie ${escapeHtml(p.type || 'Speeltuin')}` : `Foto ${i + 1} van ${escapeHtml(p.naam)}`}" class="kaart-slide-img" loading="lazy" onerror="if(this.src.indexOf('${standaardFoto.replace('..', '')}')===-1){this.src='${standaardFoto}';}else{this.parentElement.remove();}"></div>`).join('')}
+        </div>
       ${toonFotos.length > 1 ? `
       <span class="foto-teller-badge" id="paginaFotoTeller">1 / ${toonFotos.length} foto's</span>
       <div class="foto-dots" id="paginaFotoDots">
