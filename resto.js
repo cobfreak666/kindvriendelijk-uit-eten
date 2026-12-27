@@ -1191,11 +1191,14 @@ function stelLocatieInOpKaart(lat, lng, label, isGps) {
     .bindPopup('<b>' + (isGps ? 'Jouw huidige locatie' : escapeHtml(label)) + '</b>')
     .addTo(gebruikerLaag);
 
-    verplaatsKaartAutomatisch(function() {
+  var resultatenSectie = document.getElementById('resultaten');
+  var isMobielLijst = window.innerWidth <= 850 && resultatenSectie && resultatenSectie.classList.contains('toon-lijst');
+
+  verplaatsKaartAutomatisch(function() {
     kaart.setView([lat, lng], 12, { animate: false });
   });
 
-  filterOpKaartGebied = true;
+  filterOpKaartGebied = !isMobielLijst;
   pasFiltersToe(true);
 }
 
@@ -1977,6 +1980,7 @@ function renderSuggestieLijst(suggesties) {
 
     li.addEventListener('mousedown', function(e) {
       e.preventDefault();
+      invoer.blur();
       invoer.value = item.tekst;
       if (item.lat !== undefined && item.lng !== undefined) {
         sluitZoekSuggesties();
@@ -2100,41 +2104,40 @@ function focusOpRestaurant(plek) {
   toonStatusMelding('');
   geselecteerdRestaurantSlug = plekSlug;
 
-  // Zorg dat op mobiel de kaartweergave actief is zodat de kaart zichtbaar is
   var resultatenSectie = document.getElementById('resultaten');
-  var mobielKaartKnop = document.getElementById('mobielKaartKnop');
-  if (resultatenSectie && resultatenSectie.classList.contains('toon-lijst') && mobielKaartKnop) {
-    wisselMobielWeergave('kaart', mobielKaartKnop);
-  }
+  var isMobielLijst = window.innerWidth <= 850 && resultatenSectie && resultatenSectie.classList.contains('toon-lijst');
 
   verplaatsKaartAutomatisch(function() {
-    kaart.invalidateSize(true);
+    if (!isMobielLijst) kaart.invalidateSize(true);
     kaart.setView([plek.lat, plek.lng], 14, { animate: false });
   });
 
-  filterOpKaartGebied = true;
+  filterOpKaartGebied = !isMobielLijst;
   pasFiltersToe(true);
   scrollNaarResultaten();
 
   setTimeout(function() {
-    verplaatsKaartAutomatisch(function() {
-      kaart.invalidateSize(true);
-      kaart.setView([plek.lat, plek.lng], 14, { animate: false });
-      pinnetjesLaag.eachLayer(function(marker) {
-        if (marker.plekSlug === plekSlug) {
-          pinnetjesLaag.zoomToShowLayer(marker, function() {
-            marker.openPopup();
-          });
-        }
+    if (!isMobielLijst) {
+      verplaatsKaartAutomatisch(function() {
+        kaart.invalidateSize(true);
+        kaart.setView([plek.lat, plek.lng], 14, { animate: false });
+        pinnetjesLaag.eachLayer(function(marker) {
+          if (marker.plekSlug === plekSlug) {
+            pinnetjesLaag.zoomToShowLayer(marker, function() {
+              marker.openPopup();
+            });
+          }
+        });
       });
-    });
+    }
     markeerKaartjeInLijst(plekSlug, true);
-  }, 450);
+  }, 300);
 }
 
 async function voerZoekactieUit() {
   sluitZoekSuggesties();
   var invoerVeld = document.getElementById('zoekGemeente');
+  if (invoerVeld) invoerVeld.blur();
   var ruweInvoer = invoerVeld.value.trim();
   var term = ruweInvoer.toLowerCase();
   invoerVeld.value = '';
@@ -2264,7 +2267,17 @@ function wisselMobielWeergave(weergave, knop) {
   } else {
     resultatenSectie.classList.remove('toon-lijst');
     setTimeout(function() {
-      kaart.invalidateSize(true);
+      verplaatsKaartAutomatisch(function() {
+        kaart.invalidateSize(true);
+        if (referentieLocatie) {
+          kaart.setView([referentieLocatie.lat, referentieLocatie.lng], 12, { animate: false });
+        } else if (geselecteerdRestaurantSlug) {
+          var gekozen = adresjes.find(function(p) { return maakRestaurantSlug(p) === geselecteerdRestaurantSlug; });
+          if (gekozen) {
+            kaart.setView([gekozen.lat, gekozen.lng], 14, { animate: false });
+          }
+        }
+      });
     }, 100);
   }
 }
