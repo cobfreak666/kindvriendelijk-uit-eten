@@ -10,6 +10,7 @@ body {
   margin: 0;
   background: #f6f7f2;
   color: #303d38;
+  overflow-x: clip;
 }
 
 .header-wrapper {
@@ -29,8 +30,16 @@ body {
   box-shadow: 0 10px 30px rgba(27, 79, 77, 0.16);
 }
 
-.site-header::before,
-.site-header::after,
+.header-decoratie {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.header-decoratie::before,
+.header-decoratie::after,
 .header-bollen,
 .header-bollen::before,
 .header-bollen::after {
@@ -41,20 +50,19 @@ body {
   pointer-events: none;
 }
 
-.site-header::before {
+.header-decoratie::before {
   width: 310px;
   height: 310px;
   top: -120px;
   left: -70px;
 }
 
-.site-header::after {
+.header-decoratie::after {
   width: 250px;
   height: 250px;
   bottom: -95px;
   right: -45px;
 }
-
 .header-bollen {
   width: 90px;
   height: 90px;
