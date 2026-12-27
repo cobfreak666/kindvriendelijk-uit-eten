@@ -259,7 +259,10 @@ function genereerRestaurantPagina(plek) {
 </head>
 <body>
   <div class="header-wrapper">
-    <header class="site-header" style="padding: 32px 24px 44px;">
+        <header class="site-header" style="padding: 32px 24px 44px;">
+      <span class="header-decoratie" aria-hidden="true">
+        <span class="header-bollen"></span>
+      </span>
       <div class="header-inner">
         <a href="../index.html" class="header-badge" style="text-decoration:none;">← Terug naar kaart &amp; overzicht</a>
         <h1 style="font-size:32px;">${escapeHtml(plek.naam)}</h1>
@@ -734,7 +737,10 @@ function genereerGemeentePagina(gemeente, plekken) {
 </head>
 <body>
   <div class="header-wrapper">
-    <header class="site-header" style="padding: 32px 24px 44px;">
+        <header class="site-header" style="padding: 32px 24px 44px;">
+      <span class="header-decoratie" aria-hidden="true">
+        <span class="header-bollen"></span>
+      </span>
       <div class="header-inner">
         <a href="../index.html" class="header-badge" style="text-decoration:none;">← Terug naar heel België</a>
         <h1 style="font-size:32px;">Kindvriendelijk uit eten in ${escapeHtml(gemeente)}</h1>
@@ -977,7 +983,10 @@ async function run() {
 </head>
 <body>
   <div class="header-wrapper">
-    <header class="site-header" style="padding: 32px 24px 44px;">
+        <header class="site-header" style="padding: 32px 24px 44px;">
+      <span class="header-decoratie" aria-hidden="true">
+        <span class="header-bollen"></span>
+      </span>
       <div class="header-inner">
         <a href="index.html" class="header-badge" style="text-decoration:none;">← Terug naar kaart &amp; zoeken</a>
         <h1 style="font-size:32px;">Overzicht per gemeente (A–Z)</h1>
