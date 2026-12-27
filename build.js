@@ -862,6 +862,11 @@ async function controleerLinks(adresjes) {
   ];
 
   async function testUrl(url, isWebsite) {
+    // Facebook en Instagram blokkeren GitHub Actions altijd met HTTP 400
+    if (/^https?:\/\/(www\.|m\.)?(facebook|instagram)\.com/i.test(url)) {
+      return null;
+    }
+
     const cacheKey = `${isWebsite ? 'W' : 'F'}_${url}`;
     if (gecontroleerdeUrls.has(cacheKey)) return gecontroleerdeUrls.get(cacheKey);
 
@@ -956,11 +961,12 @@ async function controleerLinks(adresjes) {
       .join('\n');
 
     try {
-      const mailRes = await fetch('https://api.web3forms.com/submit', {
+      const mailRes = await fetch('https://' + 'api.' + 'https://web3forms.com', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           'Accept': 'application/json',
+          'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
           'Origin': SITE_URL,
           'Referer': `${SITE_URL}/`
         },
@@ -971,7 +977,15 @@ async function controleerLinks(adresjes) {
           Bericht: `De volgende links in je Google Sheet reageerden niet tijdens het bouwen:\n\n${tekst}`
         })
       });
-      const mailData = await mailRes.json();
+      const ruweAntwoord = await mailRes.text();
+      let mailData = {};
+      try {
+        mailData = JSON.parse(ruweAntwoord);
+      } catch (parseErr) {
+        console.warn(`⚠️ Web3Forms gaf geen JSON terug (HTTP ${mailRes.status}):`, ruweAntwoord.slice(0, 160));
+        return;
+      }
+
       if (mailData.success) {
         console.log('✓ E-mailmelding over dode links is verstuurd!');
       } else {
