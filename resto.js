@@ -119,6 +119,22 @@ function verwerkStartActies() {
     pasFiltersToe(false);
   }
 
+  if (urlParams.get('contact') === '1') {
+    openSuggestieVoorContact();
+    if (history.replaceState) {
+      history.replaceState(null, '', window.location.pathname);
+    }
+    return;
+  }
+
+  if (urlParams.get('suggestie') === '1') {
+    openSuggestieModal();
+    if (history.replaceState) {
+      history.replaceState(null, '', window.location.pathname);
+    }
+    return;
+  }
+
   var wijzigSlug = urlParams.get('wijzig');
   if (wijzigSlug) {
     var teWijzigen = adresjes.find(function(plek) {
@@ -2373,8 +2389,49 @@ function deelRestaurant(plek, knop, deelSvg, vinkSvg) {
 
 
 // =====================================
+// HEADER DROPDOWN MENU
+// =====================================
+
+function wisselHeaderMenu() {
+  var lijst = document.getElementById('headerMenuLijst');
+  var knop = document.getElementById('headerMenuKnop');
+  if (!lijst || !knop) return;
+  var isOpen = lijst.classList.toggle('open');
+  knop.classList.toggle('open', isOpen);
+  knop.setAttribute('aria-expanded', String(isOpen));
+}
+
+function sluitHeaderMenu() {
+  var lijst = document.getElementById('headerMenuLijst');
+  var knop = document.getElementById('headerMenuKnop');
+  if (lijst) lijst.classList.remove('open');
+  if (knop) {
+    knop.classList.remove('open');
+    knop.setAttribute('aria-expanded', 'false');
+  }
+}
+
+document.addEventListener('click', function(e) {
+  var dropdown = document.querySelector('.header-dropdown');
+  if (dropdown && !dropdown.contains(e.target)) {
+    sluitHeaderMenu();
+  }
+});
+
+// =====================================
 // SUGGESTIEFORMULIER & MODAL SLUITEN
 // =====================================
+
+function openSuggestieVoorContact() {
+  openSuggestieModal();
+  var contactRadio = document.querySelector('input[name="sugActieType"][value="Vraag of samenwerking"]');
+  if (contactRadio) {
+    contactRadio.checked = true;
+    werkSuggestieModusBij();
+  }
+  var onderwerpVeld = document.getElementById('sugOnderwerp');
+  if (onderwerpVeld) onderwerpVeld.focus();
+}
 
 function openSuggestieModal() {
   laatstActiefElement = document.activeElement;
@@ -2433,27 +2490,70 @@ if (sugGemeentenDatalist && typeof ALLE_BELGISCHE_GEMEENTEN !== 'undefined') {
 
 function werkSuggestieModusBij() {
   var gekozenActie = document.querySelector('input[name="sugActieType"]:checked');
-  var isWijziging = gekozenActie && gekozenActie.value === 'Wijziging bestaande locatie';
+  var actie = gekozenActie ? gekozenActie.value : 'Nieuw adresje';
+  var isWijziging = actie === 'Wijziging bestaande locatie';
+  var isContact = actie === 'Vraag of samenwerking';
 
+  var modalTitel = document.getElementById('suggestieModalTitel');
   var subTitel = document.getElementById('suggestieModalSub');
+  var onderwerpGroep = document.getElementById('sugOnderwerpGroep');
+  var naamGroep = document.getElementById('sugNaamGroep');
+  var gemeenteGroep = document.getElementById('sugGemeenteGroep');
   var speelGroep = document.getElementById('sugSpeelGroep');
+  var voorzGroep = document.getElementById('sugVoorzieningenGroep');
+
+  var naamVeld = document.getElementById('sugNaam');
+  var gemeenteVeld = document.getElementById('sugGemeente');
+  var opmerkingLabel = document.getElementById('sugOpmerkingLabel');
+  var emailVeld = document.getElementById('sugEmail');
+  var emailLabel = document.getElementById('sugEmailLabel');
   var verzendBtn = document.querySelector('#suggestieForm button[type="submit"]');
 
-  if (subTitel) {
-    subTitel.textContent = isWijziging
-      ? 'Klopt er iets niet bij een bestaand adresje? Geef het hieronder door.'
-      : 'Help andere ouders door een leuk plekje in België toe te voegen.';
+  if (modalTitel) {
+    modalTitel.textContent = isContact ? 'Contact & samenwerking' : 'Tip of wijziging doorgeven';
   }
-  if (speelGroep) {
-    speelGroep.style.display = isWijziging ? 'none' : '';
+  if (subTitel) {
+    if (isContact) {
+      subTitel.textContent = 'Heb je een vraag of wil je samenwerken? Stuur ons gerust een bericht.';
+    } else if (isWijziging) {
+      subTitel.textContent = 'Klopt er iets niet bij een bestaand adresje? Geef het hieronder door.';
+    } else {
+      subTitel.textContent = 'Help andere ouders door een leuk plekje in België toe te voegen.';
+    }
+  }
+
+  if (onderwerpGroep) onderwerpGroep.style.display = isContact ? '' : 'none';
+  if (naamGroep) naamGroep.style.display = isContact ? 'none' : '';
+  if (gemeenteGroep) gemeenteGroep.style.display = isContact ? 'none' : '';
+  if (speelGroep) speelGroep.style.display = (isWijziging || isContact) ? 'none' : '';
+  if (voorzGroep) voorzGroep.style.display = isContact ? 'none' : '';
+
+  if (naamVeld) naamVeld.required = !isContact;
+  if (gemeenteVeld) gemeenteVeld.required = !isContact;
+
+  if (opmerkingLabel) {
+    opmerkingLabel.textContent = isContact ? 'Je bericht *' : 'Extra opmerkingen (optioneel)';
   }
   if (sugOpmerkingVeld) {
-    sugOpmerkingVeld.placeholder = isWijziging
-      ? 'Wat is er gewijzigd of klopt er niet meer? (bijv. gesloten, andere openingsuren, ...)'
-      : 'Bijv. omheinde tuin, speelhoek zichtbaar vanaf het terras, ...';
+    sugOpmerkingVeld.required = isContact;
+    sugOpmerkingVeld.placeholder = isContact
+      ? 'Typ hier je vraag of voorstel...'
+      : (isWijziging
+          ? 'Wat is er gewijzigd of klopt er niet meer? (bijv. gesloten, andere openingsuren, ...)'
+          : 'Bijv. omheinde tuin, speelhoek zichtbaar vanaf het terras, ...');
   }
+
+  if (emailVeld) emailVeld.required = isContact;
+  if (emailLabel) {
+    emailLabel.textContent = isContact
+      ? 'Je e-mailadres *'
+      : 'Je e-mailadres (optioneel)';
+  }
+
   if (verzendBtn && !verzendBtn.disabled) {
-    verzendBtn.textContent = isWijziging ? 'Verstuur wijziging →' : 'Verstuur suggestie →';
+    verzendBtn.textContent = isContact
+      ? 'Verstuur bericht →'
+      : (isWijziging ? 'Verstuur wijziging →' : 'Verstuur suggestie →');
   }
 }
 
@@ -2488,6 +2588,7 @@ document.getElementById('suggestieModal')
 // Houd focus binnen geopende modals (WCAG focus-trap) & sluit met Escape
 document.addEventListener('keydown', function(e) {
     if (e.key === 'Escape') {
+    sluitHeaderMenu();
     sluitRestaurantModal();
     sluitSuggestieModal();
     sluitVakantieModal();
@@ -2672,9 +2773,22 @@ if (sugDropzone) {
 async function verstuurSuggestie(e) {
   e.preventDefault();
 
+  var gekozenActie = document.querySelector('input[name="sugActieType"]:checked');
+  var actieWaarde = gekozenActie ? gekozenActie.value : 'Nieuw adresje';
+  var isWijziging = actieWaarde === 'Wijziging bestaande locatie';
+  var isContact = actieWaarde === 'Vraag of samenwerking';
+
   var naamVeld = document.getElementById('sugNaam');
   var gemeenteVeld = document.getElementById('sugGemeente');
-  if (!naamVeld.value.trim() || !gemeenteVeld.value.trim()) {
+  var emailInvoer = document.getElementById('sugEmail');
+  var ingevuldEmail = emailInvoer ? emailInvoer.value.trim() : '';
+
+  if (isContact) {
+    if (!sugOpmerkingVeld.value.trim() || !ingevuldEmail) {
+      alert('Vul je bericht en je e-mailadres in zodat we kunnen antwoorden.');
+      return;
+    }
+  } else if (!naamVeld.value.trim() || !gemeenteVeld.value.trim()) {
     alert('Vul zowel de naam van het restaurant als de gemeente in.');
     return;
   }
@@ -2698,7 +2812,7 @@ async function verstuurSuggestie(e) {
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify({
           actie: 'uploadFotos',
-          restaurant: document.getElementById('sugNaam').value,
+          restaurant: isContact ? 'Contactbericht' : naamVeld.value.trim(),
           fotos: verwerkteFotos
         })
       });
@@ -2718,19 +2832,24 @@ async function verstuurSuggestie(e) {
 
   verzendKnop.textContent = 'Bezig met versturen...';
 
-  var emailInvoer = document.getElementById('sugEmail');
-  var ingevuldEmail = emailInvoer ? emailInvoer.value.trim() : '';
-
   function haalKeuzeWaarde(naam) {
     var gekozen = document.querySelector('input[name="' + naam + '"]:checked');
     return gekozen ? gekozen.value : 'Onbekend';
   }
 
-  var gekozenActie = document.querySelector('input[name="sugActieType"]:checked');
-  var actieWaarde = gekozenActie ? gekozenActie.value : 'Nieuw adresje';
-  var isWijziging = actieWaarde === 'Wijziging bestaande locatie';
+  var onderwerpKeuze = document.getElementById('sugOnderwerp') ? document.getElementById('sugOnderwerp').value : 'Algemene vraag';
 
-  var gegevens = {
+  var gegevens = isContact ? {
+    access_key: '3f11c7a8-3034-4ac0-85cb-63071f2c0e09',
+    subject: 'Contactbericht (' + onderwerpKeuze + ')',
+    from_name: 'Kindvriendelijk Uit Eten Website',
+    replyto: ingevuldEmail,
+    Melding: actieWaarde,
+    Onderwerp: onderwerpKeuze,
+    Bericht: sugOpmerkingVeld.value.trim(),
+    Fotos: fotoUrls.length > 0 ? fotoUrls.join('\n') : 'Geen bijlagen',
+    Email_inzender: ingevuldEmail
+  } : {
     access_key: '3f11c7a8-3034-4ac0-85cb-63071f2c0e09',
     subject: (isWijziging ? 'Wijziging doorgegeven: ' : 'Nieuwe tip: ') + naamVeld.value.trim(),
     from_name: 'Kindvriendelijk Uit Eten Website',
@@ -2742,12 +2861,12 @@ async function verstuurSuggestie(e) {
     Kindermenu: haalKeuzeWaarde('sugKindermenu'),
     Kinderstoelen: haalKeuzeWaarde('sugKinderstoelen'),
     Verschoontafel: haalKeuzeWaarde('sugVerschoontafel'),
-    Opmerking: document.getElementById('sugOpmerking').value || 'Geen extra opmerking',
+    Opmerking: sugOpmerkingVeld.value || 'Geen extra opmerking',
     Fotos: fotoUrls.length > 0 ? fotoUrls.join('\n') : 'Geen foto\'s meegestuurd',
     Email_inzender: ingevuldEmail || 'Niet opgegeven'
   };
 
-  fetch('https://api.web3forms.com/submit', {
+  fetch('https://web3forms.com', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -2760,7 +2879,7 @@ async function verstuurSuggestie(e) {
     })
     .then(function(resultaat) {
       if (resultaat.success) {
-        verzendKnop.textContent = '✓ Bedankt! Tip is verstuurd';
+        verzendKnop.textContent = isContact ? '✓ Bedankt! Je bericht is verstuurd' : '✓ Bedankt! Tip is verstuurd';
         setTimeout(function() {
           sluitSuggestieModal();
           document.getElementById('suggestieForm').reset();
