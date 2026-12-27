@@ -241,11 +241,11 @@ function genereerRestaurantPagina(plek) {
   const isPlaceholder = !plek.fotos || plek.fotos.length === 0;
   const toonFotos = isPlaceholder ? [standaardFoto] : plek.fotos;
 
-    const mediaHtml = `
-      <div class="gemeente-media-box">
-        <div class="kaart-foto-slider">
-          ${toonFotos.map((fotoUrl, i) => `<div class="kaart-slide-item"><img src="${escapeHtml(fotoUrl)}" alt="${isPlaceholder ? `Illustratie ${escapeHtml(p.type || 'Speeltuin')}` : `Foto ${i + 1} van ${escapeHtml(p.naam)}`}" class="kaart-slide-img" loading="lazy" onerror="if(this.src.indexOf('${standaardFoto.replace('..', '')}')===-1){this.src='${standaardFoto}';}else{this.parentElement.remove();}"></div>`).join('')}
-        </div>
+  const mediaHtml = `
+    <div class="detail-media-box" id="paginaMediaBox">
+      <div class="kaart-foto-slider" id="paginaFotoSlider">
+        ${toonFotos.map((fotoUrl, i) => `<div class="kaart-slide-item"><img src="${escapeHtml(fotoUrl)}" alt="${isPlaceholder ? `Illustratie ${escapeHtml(plek.type || 'Speeltuin')}` : `Foto ${i + 1} van ${escapeHtml(plek.naam)}`}" class="kaart-slide-img" loading="lazy" onerror="if(this.src.indexOf('${standaardFoto.replace('..', '')}')===-1){this.src='${standaardFoto}';}else{this.parentElement.remove();}"></div>`).join('')}
+      </div>
       ${toonFotos.length > 1 ? `
       <span class="foto-teller-badge" id="paginaFotoTeller">1 / ${toonFotos.length} foto's</span>
       <div class="foto-dots" id="paginaFotoDots">
@@ -740,7 +740,7 @@ function genereerGemeentePagina(gemeente, plekken) {
     const mediaHtml = `
       <div class="gemeente-media-box">
         <div class="kaart-foto-slider">
-          ${toonFotos.map((fotoUrl, i) => `<img src="${escapeHtml(fotoUrl)}" alt="${isPlaceholder ? `Illustratie ${escapeHtml(p.type || 'Speeltuin')}` : `Foto ${i + 1} van ${escapeHtml(p.naam)}`}" class="kaart-slide-img" loading="lazy" onerror="if(this.src.indexOf('${standaardFoto.replace('..', '')}')===-1){this.src='${standaardFoto}';}else{this.remove();}">`).join('')}
+          ${toonFotos.map((fotoUrl, i) => `<div class="kaart-slide-item"><img src="${escapeHtml(fotoUrl)}" alt="${isPlaceholder ? `Illustratie ${escapeHtml(p.type || 'Speeltuin')}` : `Foto ${i + 1} van ${escapeHtml(p.naam)}`}" class="kaart-slide-img" loading="lazy" onerror="if(this.src.indexOf('${standaardFoto.replace('..', '')}')===-1){this.src='${standaardFoto}';}else{this.parentElement.remove();}"></div>`).join('')}
         </div>
         ${toonFotos.length > 1 ? `
         <div class="foto-dots">
@@ -865,21 +865,34 @@ async function controleerLinks(adresjes) {
     const cacheKey = `${isWebsite ? 'W' : 'F'}_${url}`;
     if (gecontroleerdeUrls.has(cacheKey)) return gecontroleerdeUrls.get(cacheKey);
 
+    const browserHeaders = {
+      'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
+      'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8',
+      'Accept-Language': 'nl-BE,nl;q=0.9,en;q=0.8'
+    };
+
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 7000);
+    const timeout = setTimeout(() => controller.abort(), 12000);
 
     try {
       let res = await fetch(url, {
         method: isWebsite ? 'GET' : 'HEAD',
         signal: controller.signal,
-        headers: { 'User-Agent': 'Mozilla/5.0 (compatible; LinkChecker/1.0)' }
+        headers: browserHeaders
       });
       if (!isWebsite && (res.status === 405 || res.status === 403)) {
         res = await fetch(url, {
           method: 'GET',
           signal: controller.signal,
-          headers: { 'User-Agent': 'Mozilla/5.0 (compatible; LinkChecker/1.0)' }
+          headers: browserHeaders
         });
+      }
+
+      // 403 is meestal een bot-firewall (Cloudflare/WordPress) terwijl de site wel werkt
+      if (res.status === 403) {
+        clearTimeout(timeout);
+        gecontroleerdeUrls.set(cacheKey, null);
+        return null;
       }
 
       if (res.status >= 400) {
@@ -942,16 +955,31 @@ async function controleerLinks(adresjes) {
       .map(item => `• [${item.type}] ${item.naam} (${item.gemeente}): ${item.url} -> ${item.fout}`)
       .join('\n');
 
-    await fetch('https://' + 'https://web3forms.com', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-      body: JSON.stringify({
-        access_key: '3f11c7a8-3034-4ac0-85cb-63071f2c0e09',
-        subject: `⚠️ ${dodeLinks.length} dode link(s) gevonden op Kindvriendelijk Uit Eten`,
-        from_name: 'Linkchecker Build-Script',
-        Bericht: `De volgende links in je Google Sheet reageerden niet tijdens het bouwen:\n\n${tekst}`
-      })
-    }).catch(() => {});
+    try {
+      const mailRes = await fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json',
+          'Origin': SITE_URL,
+          'Referer': `${SITE_URL}/`
+        },
+        body: JSON.stringify({
+          access_key: '3f11c7a8-3034-4ac0-85cb-63071f2c0e09',
+          subject: `${dodeLinks.length} dode link(s) gevonden op Kindvriendelijk Uit Eten`,
+          from_name: 'Kindvriendelijk Uit Eten Linkchecker',
+          Bericht: `De volgende links in je Google Sheet reageerden niet tijdens het bouwen:\n\n${tekst}`
+        })
+      });
+      const mailData = await mailRes.json();
+      if (mailData.success) {
+        console.log('✓ E-mailmelding over dode links is verstuurd!');
+      } else {
+        console.warn('⚠️ Mail versturen via Web3Forms mislukt:', mailData.message || mailData);
+      }
+    } catch (e) {
+      console.warn('⚠️ Fout bij versturen van linkchecker-mail:', e.message);
+    }
   }
 }
 
