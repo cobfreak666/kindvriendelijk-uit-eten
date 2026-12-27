@@ -883,7 +883,6 @@ ${sitemapUrls.map(u => `  <url>
   fs.writeFileSync('robots.txt', robotsTxt, 'utf8');
 
   console.log('Klaar! Alle pagina’s, index.html, sitemap.xml en robots.txt zijn gegenereerd.');
-}
 
 run().catch(err => {
   console.error(err);
