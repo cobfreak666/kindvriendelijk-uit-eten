@@ -20,10 +20,10 @@ body {
 
 .site-header {
   position: relative;
-  overflow: hidden;
+  overflow: visible;
   background: linear-gradient(135deg, #1b4f4d 0%, #2b7a78 52%, #3a9693 100%);
   color: white;
-  padding: 46px 24px 72px;
+  padding: 22px 24px 72px;
   text-align: center;
   border-radius: 26px;
   box-shadow: 0 10px 30px rgba(27, 79, 77, 0.16);
@@ -1911,7 +1911,7 @@ min-height: 76px;
 
 .sug-type-tabs {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(3, 1fr);
   gap: 6px;
   background: #eef2ef;
   padding: 4px;
@@ -2478,7 +2478,7 @@ h1, h2, h3, .header-badge {
     padding: 0 10px;
   }
   .site-header {
-    padding: 32px 16px 54px;
+    padding: 18px 16px 54px;
     border-radius: 20px;
   }
   .site-header h1 {
@@ -2625,4 +2625,171 @@ h1, h2, h3, .header-badge {
   }
 }
 
+/* =====================================
+   HEADER DROPDOWN MENU & OVER ONS
+   ===================================== */
+.header-top-nav {
+  position: relative;
+  z-index: 20;
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 10px;
+}
+
+.header-dropdown {
+  position: relative;
+}
+
+.header-menu-knop {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: rgba(18, 56, 54, 0.42);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-radius: 20px;
+  padding: 7px 15px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.15s;
+}
+
+.header-menu-knop:hover,
+.header-menu-knop.open {
+  background: rgba(18, 56, 54, 0.68);
+}
+
+.header-dropdown-lijst {
+  display: none;
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  min-width: 245px;
+  background: #ffffff;
+  border: 1px solid #cfd8d4;
+  border-radius: 14px;
+  padding: 6px;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.18);
+  text-align: left;
+  z-index: 1200;
+}
+
+.header-dropdown-lijst.open {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.header-dropdown-lijst a,
+.header-dropdown-lijst button {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  padding: 10px 13px;
+  border: none;
+  background: transparent;
+  border-radius: 9px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  color: #303d38;
+  text-decoration: none;
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.15s, color 0.15s;
+}
+
+.header-dropdown-lijst a:hover,
+.header-dropdown-lijst button:hover {
+  background: #eaf4f1;
+  color: #205e5c;
+}
+
+/* Over ons pagina blokken */
+.over-ons-blok {
+  margin-bottom: 24px;
+}
+
+.over-ons-blok h2 {
+  color: #2b7a78;
+  font-size: 21px;
+  margin: 0 0 10px;
+}
+
+.over-ons-blok p {
+  line-height: 1.65;
+  margin: 0 0 12px;
+}
+
+.over-ons-pijlers {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  margin: 20px 0 26px;
+}
+
+.over-ons-pijler {
+  background: #f8faf8;
+  border: 1px solid #e5e9e5;
+  border-radius: 14px;
+  padding: 16px;
+}
+
+.over-ons-pijler h3 {
+  margin: 0 0 6px;
+  font-size: 15.5px;
+  color: #205e5c;
+}
+
+.over-ons-pijler p {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: #525e58;
+}
+
+.over-ons-cta {
+  background: #eaf4f1;
+  border: 1px solid #b8d8d2;
+  border-radius: 14px;
+  padding: 20px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.over-ons-cta h3 {
+  margin: 0 0 4px;
+  color: #205e5c;
+  font-size: 17px;
+}
+
+.over-ons-cta p {
+  margin: 0;
+  font-size: 14px;
+  color: #303d38;
+}
+
+.over-ons-cta-knoppen {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+@media (max-width: 700px) {
+  .over-ons-pijlers {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 440px) {
+  .sug-type-tab {
+    font-size: 12px;
+    padding: 8px 4px;
+  }
+}
 
