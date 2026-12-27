@@ -814,7 +814,7 @@ function haalGefilterdeAdressen() {
   }
 
   return gefilterd;
-
+}
 // =====================================
 // FILTERS TOEPASSEN
 // =====================================
@@ -2965,7 +2965,7 @@ async function verstuurSuggestie(e) {
     Email_inzender: ingevuldEmail || 'Niet opgegeven'
   };
 
-  fetch('https://web3forms.com', {
+  fetch('https://api.web3forms.com/submit', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
