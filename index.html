@@ -71,6 +71,35 @@
         <div class="header-wrapper">
     <header class="site-header">
       <span class="header-bollen" aria-hidden="true"></span>
+
+      <nav class="header-top-nav" aria-label="Snelmenu">
+        <div class="header-dropdown">
+          <button type="button" class="header-menu-knop" id="headerMenuKnop" aria-expanded="false" aria-controls="headerMenuLijst" onclick="wisselHeaderMenu()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+            <span>Menu</span>
+          </button>
+
+          <div class="header-dropdown-lijst" id="headerMenuLijst" role="menu">
+            <a href="gemeenten.html" role="menuitem">
+              <span>Overzicht per gemeente (A–Z)</span>
+            </a>
+            <a href="over-ons.html" role="menuitem">
+              <span>Over ons</span>
+            </a>
+            <button type="button" role="menuitem" onclick="sluitHeaderMenu(); openSuggestieModal();">
+              <span>+ Adresje doorgeven</span>
+            </button>
+            <button type="button" role="menuitem" onclick="sluitHeaderMenu(); openSuggestieVoorContact();">
+              <span>Contact &amp; samenwerking</span>
+            </button>
+          </div>
+        </div>
+      </nav>
+
       <div class="header-inner">
                 <span class="header-badge">
           <svg class="vlag-icoon" width="18" height="13" viewBox="0 0 18 13" aria-hidden="true">
@@ -343,15 +372,28 @@
             </label>
             <label class="sug-type-tab">
               <input type="radio" name="sugActieType" value="Wijziging bestaande locatie">
-              <span>Wijziging doorgeven</span>
+              <span>Wijziging</span>
+            </label>
+            <label class="sug-type-tab">
+              <input type="radio" name="sugActieType" value="Vraag of samenwerking">
+              <span>Vraag / Contact</span>
             </label>
           </div>
 
-          <div class="form-groep">
+          <div class="form-groep" id="sugOnderwerpGroep" style="display:none;">
+            <label for="sugOnderwerp">Onderwerp *</label>
+            <select id="sugOnderwerp">
+              <option value="Algemene vraag">Algemene vraag</option>
+              <option value="Samenwerking / Uitbater">Samenwerking / Horeca-uitbater</option>
+              <option value="Overig">Overig</option>
+            </select>
+          </div>
+
+          <div class="form-groep" id="sugNaamGroep">
             <label for="sugNaam">Naam van het restaurant *</label>
             <input type="text" id="sugNaam" placeholder="bijv. Brasserie De Bosrand" required>
           </div>
-          <div class="form-groep">
+          <div class="form-groep" id="sugGemeenteGroep">
             <label for="sugGemeente">Gemeente *</label>
             <input type="text" id="sugGemeente" list="sugGemeentenLijst" placeholder="bijv. Leuven" autocomplete="off" required>
             <datalist id="sugGemeentenLijst"></datalist>
@@ -364,7 +406,7 @@
               <option value="Binnen- & buitenspeeltuin">Binnen- &amp; buitenspeeltuin</option>
             </select>
           </div>
-          <div class="form-groep">
+          <div class="form-groep" id="sugVoorzieningenGroep">
             <span class="form-label-titel">Voorzieningen</span>
             <div class="sug-keuze-lijst">
               <div class="sug-keuze-rij">
@@ -406,12 +448,12 @@
           </div>
 
           <div class="form-groep">
-            <label for="sugOpmerking">Extra opmerkingen (optioneel)</label>
+            <label for="sugOpmerking" id="sugOpmerkingLabel">Extra opmerkingen (optioneel)</label>
             <textarea id="sugOpmerking" rows="3" placeholder="Bijv. omheinde tuin, speelhoek zichtbaar vanaf het terras, ..."></textarea>
           </div>
 
           <div class="form-groep">
-            <span class="form-label-titel">Foto's van de speeltuin of het restaurant (optioneel)</span>
+            <span class="form-label-titel">Foto's (optioneel)</span>
             <label for="sugFotos" id="sugFotoDropzone" class="foto-dropzone">
               <input type="file" id="sugFotos" class="foto-input-verborgen" accept="image/*" multiple>
               <span class="foto-dropzone-icoon" aria-hidden="true">
@@ -427,7 +469,7 @@
             <div id="sugFotoPreview" class="foto-preview-rij"></div>
           </div>
           <div class="form-groep">
-            <label for="sugEmail">Je e-mailadres (optioneel)</label>
+            <label for="sugEmail" id="sugEmailLabel">Je e-mailadres (optioneel)</label>
             <input type="email" id="sugEmail" placeholder="bijv. naam@voorbeeld.be (handig als we een vraag hebben)">
           </div>
           <button type="submit" class="zoek-knop" style="width:100%;">Verstuur suggestie →</button>
