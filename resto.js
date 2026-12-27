@@ -1170,20 +1170,83 @@ function toonPinnetjes(resultaten) {
     popupInhoud.className = 'kaart-popup';
 
     var popupStandaardFoto = haalStandaardFoto(plek);
-    var heeftEchtePopupFoto = plek.fotos && plek.fotos.length > 0;
-    var popupImg = document.createElement('img');
-    popupImg.src = heeftEchtePopupFoto ? plek.fotos[0] : popupStandaardFoto;
-    popupImg.alt = heeftEchtePopupFoto ? ('Foto van ' + plek.naam) : ('Illustratie ' + plek.type);
-    popupImg.className = 'popup-foto';
-    popupImg.loading = 'lazy';
-    popupImg.onerror = function() {
-      if (this.src.indexOf(popupStandaardFoto) === -1) {
-        this.src = popupStandaardFoto;
-      } else {
-        this.remove();
+    var echtePopupFotos = plek.fotos || [];
+    var isPopupPlaceholder = echtePopupFotos.length === 0;
+    var popupFotos = isPopupPlaceholder ? [popupStandaardFoto] : echtePopupFotos;
+
+    var popupMediaBox = document.createElement('div');
+    popupMediaBox.className = 'popup-media-box';
+
+    var popupSlider = document.createElement('div');
+    popupSlider.className = 'kaart-foto-slider';
+
+    popupFotos.forEach(function(fotoUrl, index) {
+      var popupImg = document.createElement('img');
+      popupImg.src = fotoUrl;
+      popupImg.alt = isPopupPlaceholder ? ('Illustratie ' + plek.type) : ('Foto ' + (index + 1) + ' van ' + plek.naam);
+      popupImg.className = 'kaart-slide-img';
+      popupImg.loading = 'lazy';
+      popupImg.onerror = function() {
+        if (!isPopupPlaceholder && this.src.indexOf(popupStandaardFoto) === -1) {
+          this.src = popupStandaardFoto;
+        } else {
+          this.remove();
+          if (popupSlider.children.length === 0) {
+            popupMediaBox.remove();
+          }
+        }
+      };
+      popupSlider.appendChild(popupImg);
+    });
+
+    popupMediaBox.appendChild(popupSlider);
+
+    if (popupFotos.length > 1) {
+      var popupDots = document.createElement('div');
+      popupDots.className = 'foto-dots';
+      popupFotos.forEach(function(_, idx) {
+        var dot = document.createElement('span');
+        dot.className = 'foto-dot' + (idx === 0 ? ' actief' : '');
+        popupDots.appendChild(dot);
+      });
+      popupMediaBox.appendChild(popupDots);
+
+      var popupVorige = document.createElement('button');
+      popupVorige.type = 'button';
+      popupVorige.className = 'foto-pijl vorige';
+      popupVorige.setAttribute('aria-label', 'Vorige foto');
+      popupVorige.innerHTML = '&#8249;';
+
+      var popupVolgende = document.createElement('button');
+      popupVolgende.type = 'button';
+      popupVolgende.className = 'foto-pijl volgende';
+      popupVolgende.setAttribute('aria-label', 'Volgende foto');
+      popupVolgende.innerHTML = '&#8250;';
+
+      function bladerPopupFoto(richting, e) {
+        e.stopPropagation();
+        var breedte = popupSlider.clientWidth || 1;
+        var huidig = Math.round(popupSlider.scrollLeft / breedte);
+        var nieuw = (huidig + richting + popupFotos.length) % popupFotos.length;
+        popupSlider.scrollTo({ left: nieuw * breedte, behavior: 'smooth' });
       }
-    };
-    popupInhoud.appendChild(popupImg);
+
+      popupVorige.addEventListener('click', function(e) { bladerPopupFoto(-1, e); });
+      popupVolgende.addEventListener('click', function(e) { bladerPopupFoto(1, e); });
+
+      popupMediaBox.appendChild(popupVorige);
+      popupMediaBox.appendChild(popupVolgende);
+
+      popupSlider.addEventListener('scroll', function() {
+        var breedte = popupSlider.clientWidth || 1;
+        var actiefIdx = Math.round(popupSlider.scrollLeft / breedte);
+        popupDots.querySelectorAll('.foto-dot').forEach(function(d, i) {
+          d.classList.toggle('actief', i === actiefIdx);
+        });
+      }, { passive: true });
+    }
+
+    popupInhoud.appendChild(popupMediaBox);
 
 
     var popupBody = document.createElement('div');
