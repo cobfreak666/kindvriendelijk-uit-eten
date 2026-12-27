@@ -3247,3 +3247,61 @@ h1, h2, h3, .header-badge {
     grid-template-columns: 1fr;
   }
 }
+/* =====================================
+   FOTOCARROUSEL IN KAART-POPUP & GEMEENTEPAGINA
+   ===================================== */
+.popup-media-box {
+  position: relative;
+  width: 100%;
+  height: 130px;
+  overflow: hidden;
+  background: #eaf4f1;
+}
+
+.popup-media-box:hover .foto-pijl,
+.popup-media-box .foto-pijl:focus-visible {
+  opacity: 1;
+}
+
+.gemeente-kaart {
+  margin-bottom: 12px;
+}
+
+.gemeente-kaart-titel-link {
+  color: #2b7a78;
+  text-decoration: none;
+}
+
+.gemeente-kaart-titel-link:hover {
+  text-decoration: underline;
+}
+
+.gemeente-media-box {
+  position: relative;
+  width: 220px;
+  min-height: 146px;
+  aspect-ratio: 172 / 114;
+  border-radius: 12px;
+  overflow: hidden;
+  flex-shrink: 0;
+  background: #eaf4f1;
+}
+
+.gemeente-media-box:hover .foto-pijl,
+.gemeente-media-box .foto-pijl:focus-visible {
+  opacity: 1;
+}
+
+@media (max-width: 600px) {
+  .gemeente-media-box {
+    width: 100%;
+    min-height: 0;
+    aspect-ratio: 16 / 9;
+  }
+}
+
+@media (max-width: 500px) {
+  .popup-media-box {
+    height: 92px;
+  }
+}
