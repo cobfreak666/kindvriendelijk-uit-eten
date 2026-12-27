@@ -120,8 +120,8 @@ function maakBroodkruimel(stappen) {
 
 function formatteerOpeningsurenHtml(ruweUren, status) {
   if (status === 'CLOSED_TEMPORARILY') {
-    const waarschuwingSvg = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px; margin-right:6px;" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>';
-    return `<p style="color:#b45309; background:#fef3c7; padding:10px 14px; border-radius:10px; font-weight:600; font-size:14px;">${waarschuwingSvg}Deze zaak is volgens Google momenteel tijdelijk gesloten.</p>`;
+    const waarschuwingSvg = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>';
+    return `<p class="tijdelijk-gesloten-melding">${waarschuwingSvg}Deze zaak is volgens Google momenteel tijdelijk gesloten.</p>`;
   }
   if (!ruweUren) return '';
 
@@ -159,10 +159,10 @@ function formatteerOpeningsurenHtml(ruweUren, status) {
 
   if (!rijen) return '';
 
-  const infoSvg = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#2b7a78" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0; margin-top:1px;" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>';
+  const infoSvg = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>';
 
-  return `<h3>Openingsuren</h3>
-    <table class="uren-tabel"><tbody>${rijen}</tbody></table>
+  return `<h3 class="zijbalk-uren-titel">Openingsuren</h3>
+    <table class="uren-tabel uren-tabel--compact"><tbody>${rijen}</tbody></table>
     <p class="openingsuren-opmerking">${infoSvg}<span>Opgelet: tijdens schoolvakanties en op feestdagen kunnen de openingsuren afwijken.</span></p>`;
 }
 
@@ -181,20 +181,20 @@ function genereerRestaurantPagina(plek) {
     { naam: plek.naam }
   ]);
 
-  const bestekSvg = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>';
-  const stoelSvg = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 19v-8a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8"/><path d="M6 14h12"/><path d="M8 9V4h8v5"/></svg>';
-  const babySvg = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M6 20v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/></svg>';
+  const bestekSvg = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>';
+  const stoelSvg = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 19v-8a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8"/><path d="M6 14h12"/><path d="M8 9V4h8v5"/></svg>';
+  const babySvg = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M6 20v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/></svg>';
 
-  const telSvg = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>';
-  const webSvg = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>';
-  const pinSvg = '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 0 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg>';
-  const sterSvg = '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" style="vertical-align:-2px; margin-right:4px;" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>';
+  const telSvg = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>';
+  const webSvg = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>';
+  const pinSvg = '<svg class="tekst-pin-icoon" width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 0 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg>';
+  const sterSvg = '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>';
   const kopieerSvg = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>';
   const deelSvg = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>';
-  const vorkSvg = '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11 9H9V2H7v7H5V2H3v7c0 2.12 1.66 3.84 3.75 3.97V22h2.5v-9.03C11.34 12.84 13 11.12 13 9V2h-2v7zm5-3v8h2.5v8H21V2c-2.76 0-5 2.24-5 4z"/></svg>';
+  const vorkSvg = '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11 9H9V2H7v7H5V2H3v7c0 2.12 1.66 3.84 3.75 3.97V22h2.5v-9.03C11.34 12.84 13 11.12 13 9V2h-2v7zm5-3v8h2.5v8H21V2c-2.76 0-5 2.24-5 4z"/></svg>';
 
   const jsonLd = {
-    '@context': 'https://' + 'schema.org',
+    '@context': 'https://schema.org',
     '@type': 'Restaurant',
     name: plek.naam,
     description: plek.info || `Kindvriendelijk restaurant in ${plek.gemeente}`,
@@ -212,7 +212,7 @@ function genereerRestaurantPagina(plek) {
     url: paginaUrl
   };
 
-    if (plek.telefoon) jsonLd.telephone = plek.telefoon;
+  if (plek.telefoon) jsonLd.telephone = plek.telefoon;
   if (plek.foto) jsonLd.image = plek.foto;
   if (plek.vorkjesAantal > 0) {
     jsonLd.aggregateRating = {
@@ -236,6 +236,26 @@ function genereerRestaurantPagina(plek) {
     paginaUrl: paginaUrl
   };
 
+  const cat = String(plek.categorie || 'buiten').toLowerCase();
+  const standaardFoto = `../images/${cat === 'binnen' || cat === 'beide' ? cat : 'buiten'}.jpg`;
+  const isPlaceholder = !plek.fotos || plek.fotos.length === 0;
+  const toonFotos = isPlaceholder ? [standaardFoto] : plek.fotos;
+
+  const mediaHtml = `
+    <div class="detail-media-box" id="paginaMediaBox">
+      <div class="kaart-foto-slider" id="paginaFotoSlider">
+        ${toonFotos.map((fotoUrl, i) => `<img src="${escapeHtml(fotoUrl)}" alt="${isPlaceholder ? `Illustratie ${escapeHtml(plek.type || 'Speeltuin')}` : `Foto ${i + 1} van ${escapeHtml(plek.naam)}`}" class="kaart-slide-img" loading="lazy" onerror="if(this.src.indexOf('${standaardFoto.replace('..', '')}')===-1){this.src='${standaardFoto}';}else{this.remove();}">`).join('')}
+      </div>
+      ${toonFotos.length > 1 ? `
+      <span class="foto-teller-badge" id="paginaFotoTeller">1 / ${toonFotos.length} foto's</span>
+      <div class="foto-dots" id="paginaFotoDots">
+        ${toonFotos.map((_, i) => `<span class="foto-dot${i === 0 ? ' actief' : ''}"></span>`).join('')}
+      </div>
+      <button type="button" class="foto-pijl vorige" id="paginaVorigeFoto" aria-label="Vorige foto">&#8249;</button>
+      <button type="button" class="foto-pijl volgende" id="paginaVolgendeFoto" aria-label="Volgende foto">&#8250;</button>
+      ` : ''}
+    </div>`;
+
   return `<!DOCTYPE html>
 <html lang="nl-BE">
 <head>
@@ -253,116 +273,124 @@ function genereerRestaurantPagina(plek) {
   <meta property="og:description" content="${escapeHtml(plek.info || '')}">
   <meta property="og:url" content="${paginaUrl}">
   ${plek.foto ? `<meta property="og:image" content="${escapeHtml(plek.foto)}">` : `<meta property="og:image" content="${SITE_URL}/apple-touch-icon.png">`}
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800&display=swap">
   <link rel="stylesheet" href="../layout.css">
   <script type="application/ld+json">${JSON.stringify(jsonLd)}</script>
   ${broodkruimel.schemaScript}
 </head>
 <body>
   <div class="header-wrapper">
-        <header class="site-header" style="padding: 32px 24px 44px;">
+    <header class="site-header site-header--compact">
       <span class="header-decoratie" aria-hidden="true">
         <span class="header-bollen"></span>
       </span>
       <div class="header-inner">
-        <a href="../index.html" class="header-badge" style="text-decoration:none;">← Terug naar kaart &amp; overzicht</a>
-        <h1 style="font-size:32px;">${escapeHtml(plek.naam)}</h1>
-        <p>${escapeHtml(plek.adres || plek.gemeente)}</p>
+        <a href="../index.html" class="header-badge header-badge-link">← Terug naar kaart &amp; overzicht</a>
+        <h1>${escapeHtml(plek.naam)}</h1>
+        <p>${escapeHtml(plek.gemeente)} · ${escapeHtml(plek.type || 'Speeltuin')}</p>
       </div>
     </header>
   </div>
 
-  <main class="container" style="max-width: 780px; margin-top: -24px;">
-      <article class="zoek-paneel">
+  <main class="container subpagina-container">
+    <article class="restaurant-detail-kaart">
       ${broodkruimel.html}
-      ${(() => {
-        const cat = String(plek.categorie || 'buiten').toLowerCase();
-        const standaardFoto = `../images/${cat === 'binnen' || cat === 'beide' ? cat : 'buiten'}.jpg`;
-        const isPlaceholder = !plek.fotos || plek.fotos.length === 0;
-        const toonFotos = isPlaceholder ? [standaardFoto] : plek.fotos;
-        return `
-      <div class="modal-media-box" id="paginaMediaBox" style="width:100%; margin:0 0 18px 0; border-radius:12px;">
-        <div class="kaart-foto-slider" id="paginaFotoSlider">
-          ${toonFotos.map((fotoUrl, i) => `<img src="${escapeHtml(fotoUrl)}" alt="${isPlaceholder ? `Illustratie ${escapeHtml(plek.type || 'Speeltuin')}` : `Foto ${i + 1} van ${escapeHtml(plek.naam)}`}" class="kaart-slide-img" loading="lazy" onerror="if(this.src.indexOf('${standaardFoto.replace('..', '')}')===-1){this.src='${standaardFoto}';}else{this.remove();}">`).join('')}
-        </div>
-        ${toonFotos.length > 1 ? `
-        <div class="foto-dots" id="paginaFotoDots">
-          ${toonFotos.map((_, i) => `<span class="foto-dot${i === 0 ? ' actief' : ''}"></span>`).join('')}
-        </div>
-        <button type="button" class="foto-pijl vorige" id="paginaVorigeFoto" aria-label="Vorige foto">&#8249;</button>
-        <button type="button" class="foto-pijl volgende" id="paginaVolgendeFoto" aria-label="Volgende foto">&#8250;</button>
-        ` : ''}
-      </div>`;
-      })()}
 
-      <div class="modal-adres-rij">
+      <div class="restaurant-detail-grid">
+        <div class="detail-hoofd-kolom">
+          ${mediaHtml}
 
-        <p class="modal-adres">${pinSvg}<span>${escapeHtml(plek.adres || plek.gemeente)}</span></p>
-        <button type="button" id="kopieerAdresKnop" class="kopieer-adres-knop" title="Kopieer adres voor Waze of gps">
-          ${kopieerSvg}<span>Kopieer adres</span>
-        </button>
+          <div class="detail-titel-balk">
+            <h2>Over ${escapeHtml(plek.naam)}</h2>
+            <div class="detail-badges-rij">
+              <a href="../gemeente/${gemeenteSlug}.html" class="badge-speel badge-link-geen-lijn">Meer in ${escapeHtml(plek.gemeente)}</a>
+              <a class="badge-reviews" href="${mapsUrl}" target="_blank" rel="noopener noreferrer">${sterSvg}Google-beoordelingen ↗</a>
+            </div>
+          </div>
+
+          <p class="detail-beschrijving">${escapeHtml(plek.info)}</p>
+
+          <h3 class="detail-subtitel">Kindvriendelijke voorzieningen</h3>
+          <div class="detail-voorzieningen-grid">
+            <div class="detail-voorz-tegel voorz-menu ${plek.kindermenu === true ? 'aanwezig' : ''}">
+              <span class="detail-voorz-icoon">${bestekSvg}</span>
+              <div class="detail-voorz-tekst">
+                <strong>Kindermenu</strong>
+                <span>${plek.kindermenu === true ? 'Aanwezig' : (plek.kindermenu === false ? 'Niet aanwezig' : 'Onbekend')}</span>
+              </div>
+            </div>
+
+            <div class="detail-voorz-tegel voorz-stoel ${plek.kinderstoelen === true ? 'aanwezig' : ''}">
+              <span class="detail-voorz-icoon">${stoelSvg}</span>
+              <div class="detail-voorz-tekst">
+                <strong>Kinderstoelen</strong>
+                <span>${plek.kinderstoelen === true ? 'Aanwezig' : (plek.kinderstoelen === false ? 'Niet aanwezig' : 'Onbekend')}</span>
+              </div>
+            </div>
+
+            <div class="detail-voorz-tegel voorz-luier ${plek.verschoontafel === true ? 'aanwezig' : ''}">
+              <span class="detail-voorz-icoon">${babySvg}</span>
+              <div class="detail-voorz-tekst">
+                <strong>Verschoontafel</strong>
+                <span>${plek.verschoontafel === true ? 'Aanwezig' : (plek.verschoontafel === false ? 'Niet aanwezig' : 'Onbekend')}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <aside class="detail-zijbalk">
+          <div class="zijbalk-blok">
+            <div class="zijbalk-status-rij">
+              <span id="liveOpenStatus"></span>
+              <span class="badge-speel speel-${escapeHtml(plek.categorie || 'buiten')}">${escapeHtml(plek.type || 'Speeltuin')}</span>
+            </div>
+
+            <div class="zijbalk-adres-blok">
+              <p class="zijbalk-adres">${pinSvg}<span>${escapeHtml(plek.adres || plek.gemeente)}</span></p>
+              <button type="button" id="kopieerAdresKnop" class="kopieer-adres-knop" title="Kopieer adres voor Waze of gps">
+                ${kopieerSvg}<span>Kopieer</span>
+              </button>
+            </div>
+
+            ${formatteerOpeningsurenHtml(plek.openingsuren, plek.status)}
+          </div>
+
+          <div class="vorkjes-kaartje-warm">
+            <div class="vorkjes-kaartje-header">
+              <h3>Beoordeling van ouders</h3>
+              <span id="titelVorkBadge" class="vorkjes-score-groot${plek.vorkjesAantal > 0 ? '' : ' verborgen'}">
+                ${vorkSvg} ${Number(plek.vorkjesGemiddelde).toFixed(1).replace('.', ',')} / 5 (${plek.vorkjesAantal})
+              </span>
+            </div>
+            <div id="vorkjesRij" class="vorkjes-rij"></div>
+            <span id="vorkjesTekst" class="vorkjes-tekst">Ben je hier geweest? Geef vorkjes:</span>
+          </div>
+
+          <div class="zijbalk-acties">
+            <a class="actie-knop primair" href="${mapsUrl}" target="_blank" rel="noopener noreferrer">${pinSvg}<span>Open in Google Maps &amp; route ↗</span></a>
+            <div class="zijbalk-sub-knoppen">
+              ${plek.telefoon ? `<a class="actie-knop" href="tel:${escapeHtml(plek.telefoon.replace(/\s+/g, ''))}">${telSvg}<span>${escapeHtml(plek.telefoon)}</span></a>` : `<span class="actie-knop uitgeschakeld">${telSvg}<span>Geen telefoon</span></span>`}
+              ${websiteUrl ? `<a class="actie-knop" href="${websiteUrl}" target="_blank" rel="noopener noreferrer">${webSvg}<span>Website ↗</span></a>` : `<span class="actie-knop uitgeschakeld">${webSvg}<span>Geen website</span></span>`}
+            </div>
+            <a class="actie-knop zijbalk-kaart-link" href="../index.html#${slug}">Bekijk op de kaart</a>
+            <button type="button" id="deelPlekjeKnop" class="actie-knop deel-knop">${deelSvg}<span>Deel dit plekje</span></button>
+            <a href="../index.html?wijzig=${encodeURIComponent(slug)}" class="meld-fout-link zijbalk-fout-link">Klopt er iets niet of is deze zaak gesloten? Meld het ons</a>
+          </div>
+        </aside>
       </div>
-
-      <div class="modal-badges" style="margin-bottom: 18px;">
-        <span class="badge-speel speel-${escapeHtml(plek.categorie || 'buiten')}">${escapeHtml(plek.type || 'Speeltuin')}</span>
-        <span id="liveOpenStatus"></span>
-        <a href="../gemeente/${gemeenteSlug}.html" class="badge-speel" style="text-decoration:none;">Meer in ${escapeHtml(plek.gemeente)}</a>
-        <span id="titelVorkBadge" class="vorkjes-lijst-badge" style="${plek.vorkjesAantal > 0 ? '' : 'display:none;'}">
-          ${vorkSvg} ${Number(plek.vorkjesGemiddelde).toFixed(1).replace('.', ',')} (${plek.vorkjesAantal})
-        </span>
-        <a class="badge-reviews" href="${mapsUrl}" target="_blank" rel="noopener noreferrer">${sterSvg}Google-beoordelingen ↗</a>
-      </div>
-
-      <h2>Over ${escapeHtml(plek.naam)}</h2>
-      <p style="line-height:1.6;">${escapeHtml(plek.info)}</p>
-
-            <h3>Kindvriendelijke voorzieningen</h3>
-      <div class="voorzieningen-grid" style="margin-bottom: 20px;">
-        <div class="voorziening-tegel ${plek.kindermenu === true ? 'aanwezig' : ''}">
-          <span style="color:#2b7a78; display:inline-block; margin-bottom:2px;">${bestekSvg}</span>
-          <strong>Kindermenu</strong>
-          <span>${plek.kindermenu === true ? 'Aanwezig' : (plek.kindermenu === false ? 'Niet aanwezig' : 'Onbekend')}</span>
-        </div>
-        <div class="voorziening-tegel ${plek.kinderstoelen === true ? 'aanwezig' : ''}">
-          <span style="color:#2b7a78; display:inline-block; margin-bottom:2px;">${stoelSvg}</span>
-          <strong>Kinderstoelen</strong>
-          <span>${plek.kinderstoelen === true ? 'Aanwezig' : (plek.kinderstoelen === false ? 'Niet aanwezig' : 'Onbekend')}</span>
-        </div>
-        <div class="voorziening-tegel ${plek.verschoontafel === true ? 'aanwezig' : ''}">
-          <span style="color:#2b7a78; display:inline-block; margin-bottom:2px;">${babySvg}</span>
-          <strong>Verschoontafel</strong>
-          <span>${plek.verschoontafel === true ? 'Aanwezig' : (plek.verschoontafel === false ? 'Niet aanwezig' : 'Onbekend')}</span>
-        </div>
-      </div>
-
-      ${formatteerOpeningsurenHtml(plek.openingsuren, plek.status)}
-
-      <div class="modal-sectie" style="margin-top: 22px;">
-        <h3>Jouw ervaring</h3>
-        <div class="vorkjes-box">
-          <div id="vorkjesRij" class="vorkjes-rij"></div>
-          <span id="vorkjesTekst" class="vorkjes-tekst">Geef dit plekje een score:</span>
-        </div>
-      </div>
-
-      <div class="actie-knoppen" style="margin-top: 24px;">
-        ${plek.telefoon ? `<a class="actie-knop" href="tel:${escapeHtml(plek.telefoon.replace(/\s+/g, ''))}">${telSvg}<span>${escapeHtml(plek.telefoon)}</span></a>` : `<span class="actie-knop uitgeschakeld">${telSvg}<span>Geen telefoon</span></span>`}
-        ${websiteUrl ? `<a class="actie-knop" href="${websiteUrl}" target="_blank" rel="noopener noreferrer">${webSvg}<span>Officiële website ↗</span></a>` : `<span class="actie-knop uitgeschakeld">${webSvg}<span>Geen website</span></span>`}
-        <a class="actie-knop primair" href="${mapsUrl}" target="_blank" rel="noopener noreferrer">${pinSvg}<span>Open in Google Maps &amp; route ↗</span></a>
-        <a class="actie-knop kaart-knop" href="../index.html#${slug}" style="text-decoration:none;">Bekijk op de kaart</a>
-        <button type="button" id="deelPlekjeKnop" class="actie-knop deel-knop">${deelSvg}<span>Deel dit plekje</span></button>
-      </div>
-      <a href="../index.html?wijzig=${encodeURIComponent(slug)}" class="meld-fout-link" style="text-decoration:underline;">Klopt er iets niet of is deze zaak gesloten? Meld het ons</a>
     </article>
-
   </main>
 
-  <footer class="container" style="max-width: 780px; text-align: center; font-size: 12.5px; color: #6c7a73; padding-top: 8px; padding-bottom: 28px;">
-    <div style="border-top: 1px solid #dce3df; padding-top: 16px;">
-      <p style="margin: 0 0 6px;">
-        <a href="../index.html" style="color: #2b7a78; font-weight: 600; text-decoration: none;">Interactieve kaart</a> ·
-        <a href="../gemeenten.html" style="color: #2b7a78; font-weight: 600; text-decoration: none;">Alle gemeenten (A–Z)</a>
+  <footer class="container subpagina-footer">
+    <div class="subpagina-footer-inner">
+      <p class="subpagina-footer-links">
+        <a href="../index.html">Interactieve kaart</a> ·
+        <a href="../gemeenten.html">Alle gemeenten (A–Z)</a> ·
+        <a href="../over-ons.html">Over ons</a>
       </p>
-      <p style="margin: 0;">&copy; 2026 Kindvriendelijk Uit Eten België — Alle rechten voorbehouden</p>
+      <p class="subpagina-footer-copy">&copy; 2026 Kindvriendelijk Uit Eten België — Alle rechten voorbehouden</p>
     </div>
   </footer>
 
@@ -370,17 +398,18 @@ function genereerRestaurantPagina(plek) {
     (function() {
       var plek = ${JSON.stringify(paginaData).replace(/</g, '\\u003c')};
 
-            // 0. Fotocarrousel op restaurantpagina
+      // 0. Fotocarrousel & fototeller op restaurantpagina
       var pSlider = document.getElementById('paginaFotoSlider');
       var pVorige = document.getElementById('paginaVorigeFoto');
       var pVolgende = document.getElementById('paginaVolgendeFoto');
       var pDots = document.getElementById('paginaFotoDots');
+      var pTeller = document.getElementById('paginaFotoTeller');
       if (pSlider && pVorige && pVolgende && pDots) {
+        var totaalFotos = pSlider.children.length || 1;
         function bladerPaginaFoto(richting) {
           var breedte = pSlider.clientWidth || 1;
           var huidig = Math.round(pSlider.scrollLeft / breedte);
-          var totaal = pSlider.children.length || 1;
-          var nieuw = (huidig + richting + totaal) % totaal;
+          var nieuw = (huidig + richting + totaalFotos) % totaalFotos;
           pSlider.scrollTo({ left: nieuw * breedte, behavior: 'smooth' });
         }
         pVorige.addEventListener('click', function() { bladerPaginaFoto(-1); });
@@ -391,6 +420,9 @@ function genereerRestaurantPagina(plek) {
           pDots.querySelectorAll('.foto-dot').forEach(function(d, i) {
             d.classList.toggle('actief', i === actiefIdx);
           });
+          if (pTeller) {
+            pTeller.textContent = (actiefIdx + 1) + ' / ' + totaalFotos + " foto's";
+          }
         }, { passive: true });
       }
 
@@ -432,9 +464,7 @@ function genereerRestaurantPagina(plek) {
       var vandaagNaam = dagenVol[new Date().getDay()];
       var vandaagRij = document.querySelector('.uren-tabel tr[data-dag="' + vandaagNaam + '"]');
       if (vandaagRij) {
-        vandaagRij.style.background = '#eaf4f1';
-        vandaagRij.style.color = '#205e5c';
-        vandaagRij.style.fontWeight = 'bold';
+        vandaagRij.classList.add('vandaag');
       }
 
       function toonLiveOpenStatus() {
@@ -456,7 +486,7 @@ function genereerRestaurantPagina(plek) {
           sat: 6, saturday: 6, za: 6, zaterdag: 6
         };
 
-                var ruw = Array.isArray(plek.openingsuren)
+        var ruw = Array.isArray(plek.openingsuren)
           ? plek.openingsuren.join('\\n')
           : String(plek.openingsuren)
               .replace(/^\\s*\\[|\\]\\s*$/g, '')
@@ -464,7 +494,7 @@ function genereerRestaurantPagina(plek) {
               .replace(/"/g, '')
               .trim();
         var regels = ruw
-          .replace(/\\s*(\\|\\|;|\\n|\\r)\\s*/g, '\\n')
+          .replace(/\\s*(\\|\\||;|\\n|\\r)\\s*/g, '\\n')
           .replace(/,?\\s*\\b(monday|tuesday|wednesday|thursday|friday|saturday|sunday|mon|tue|tues|wed|thu|thur|thurs|fri|sat|sun|maandag|dinsdag|woensdag|donderdag|vrijdag|zaterdag|zondag|ma|di|wo|woe|do|vr|vrij|za|zat|zo|zon)(?=\\s*:|\\s+\\d|\\s+closed|\\s+gesloten|\\s+open)/gi, '\\n$1')
           .split('\\n');
         var urenPerDag = {};
@@ -490,7 +520,7 @@ function genereerRestaurantPagina(plek) {
           return uur * 60 + min;
         }
 
-                function checkDag(idx, tijdMin) {
+        function checkDag(idx, tijdMin) {
           var txt = (urenPerDag[idx] || '').toLowerCase();
           if (!txt || txt.includes('closed') || txt.includes('gesloten')) return false;
           if (txt.includes('24 hours') || txt.includes('24 uur')) {
@@ -511,7 +541,7 @@ function genereerRestaurantPagina(plek) {
         }
 
         var isOpen = checkDag(dagIdx, nuMin) || checkDag(gisterenIdx, nuMin + 24 * 60);
-        var stip = '<span style="display:inline-block; width:8px; height:8px; border-radius:50%; background:' + (isOpen ? '#1e8e54' : '#c93b3b') + '; margin-right:5px; vertical-align:middle;"></span>';
+        var stip = '<span class="status-stip ' + (isOpen ? 'open' : 'gesloten') + '"></span>';
         statusEl.className = 'status-badge ' + (isOpen ? 'open' : 'gesloten');
         statusEl.innerHTML = stip + (isOpen ? 'Nu open' : 'Gesloten');
       }
@@ -519,9 +549,9 @@ function genereerRestaurantPagina(plek) {
 
       // 4. Interactieve vorkjes-stemfunctie
       var vorkSvgGroot = '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11 9H9V2H7v7H5V2H3v7c0 2.12 1.66 3.84 3.75 3.97V22h2.5v-9.03C11.34 12.84 13 11.12 13 9V2h-2v7zm5-3v8h2.5v8H21V2c-2.76 0-5 2.24-5 4z"/></svg>';
-      var vorkSvgKlein = '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11 9H9V2H7v7H5V2H3v7c0 2.12 1.66 3.84 3.75 3.97V22h2.5v-9.03C11.34 12.84 13 11.12 13 9V2h-2v7zm5-3v8h2.5v8H21V2c-2.76 0-5 2.24-5 4z"/></svg>';
+      var vorkSvgKlein = '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11 9H9V2H7v7H5V2H3v7c0 2.12 1.66 3.84 3.75 3.97V22h2.5v-9.03C11.34 12.84 13 11.12 13 9V2h-2v7zm5-3v8h2.5v8H21V2c-2.76 0-5 2.24-5 4z"/></svg>';
 
-            var stemSleutel = (plek.paginaUrl.split('/').pop() || '').replace(/\.html$/, '') || plek.naam;
+      var stemSleutel = (plek.paginaUrl.split('/').pop() || '').replace(/\.html$/, '') || plek.naam;
 
       function haalStemmerId() {
         try {
@@ -567,14 +597,14 @@ function genereerRestaurantPagina(plek) {
       wisBtn.textContent = 'Score wissen';
 
       function updateTekst(hover) {
-        wisBtn.style.display = eigenStem > 0 ? 'inline-block' : 'none';
+        wisBtn.classList.toggle('verborgen', eigenStem === 0);
         if (hover) {
           var labels = ['', '1 vorkje (Matig)', '2 vorkjes (Oké)', '3 vorkjes (Goed)', '4 vorkjes (Heel goed)', '5 vorkjes (Topplek!)'];
           vorkTekst.textContent = labels[hover];
         } else if (eigenStem > 0) {
           vorkTekst.textContent = 'Jouw score: ' + eigenStem + '/5 (klik om te wijzigen)';
         } else {
-          vorkTekst.textContent = 'Geef dit plekje een score:';
+          vorkTekst.textContent = 'Ben je hier geweest? Geef vorkjes:';
         }
       }
 
@@ -617,10 +647,10 @@ function genereerRestaurantPagina(plek) {
 
             if (titelBadge) {
               if (plek.vorkjesAantal > 0) {
-                titelBadge.style.display = 'inline-flex';
-                titelBadge.innerHTML = vorkSvgKlein + ' ' + plek.vorkjesGemiddelde.toFixed(1).replace('.', ',') + ' (' + plek.vorkjesAantal + ')';
+                titelBadge.classList.remove('verborgen');
+                titelBadge.innerHTML = vorkSvgKlein + ' ' + plek.vorkjesGemiddelde.toFixed(1).replace('.', ',') + ' / 5 (' + plek.vorkjesAantal + ')';
               } else {
-                titelBadge.style.display = 'none';
+                titelBadge.classList.add('verborgen');
               }
             }
           })
