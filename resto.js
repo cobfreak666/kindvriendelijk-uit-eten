@@ -422,6 +422,79 @@ function berekenAfstandKm(lat1, lon1, lat2, lon2) {
   return R * (2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
 }
 
+var routeAfstandCache = {};
+var routeAanvraagTeller = 0;
+
+function formatteerAfstandTekst(plek) {
+  if (plek.afstand === undefined) return '';
+  var prefix = plek.isRouteAfstand ? '' : '~';
+  return prefix + plek.afstand.toFixed(1).replace('.', ',') + ' km';
+}
+
+async function verfijnRijAfstanden(startLocatie, kandidaten) {
+  var teBerekenen = kandidaten.slice(0, 25);
+  if (!startLocatie || teBerekenen.length === 0) return;
+
+  var startKey = startLocatie.lat.toFixed(4) + ',' + startLocatie.lng.toFixed(4);
+  var ontbrekend = teBerekenen.filter(function(p) {
+    var sleutel = startKey + '->' + maakRestaurantSlug(p);
+    if (routeAfstandCache[sleutel] !== undefined) {
+      p.afstand = routeAfstandCache[sleutel];
+      p.isRouteAfstand = true;
+      return false;
+    }
+    return true;
+  });
+
+  if (ontbrekend.length === 0) return;
+
+  var huidigeAanvraag = ++routeAanvraagTeller;
+  var coords = [startLocatie.lng + ',' + startLocatie.lat]
+    .concat(ontbrekend.map(function(p) { return p.lng + ',' + p.lat; }))
+    .join(';');
+
+  try {
+    var url = 'https://' + 'router.project-osrm.org/table/v1/driving/' + coords + '?sources=0&annotations=distance';
+    var res = await fetch(url);
+    var data = await res.json();
+
+    if (huidigeAanvraag !== routeAanvraagTeller || !referentieLocatie) return;
+
+    if (data && data.code === 'Ok' && Array.isArray(data.distances) && Array.isArray(data.distances[0])) {
+      var afstandenMeter = data.distances[0].slice(1);
+      var gewijzigd = false;
+
+      ontbrekend.forEach(function(plek, idx) {
+        var meters = afstandenMeter[idx];
+        if (typeof meters === 'number' && meters > 0) {
+          var km = meters / 1000;
+          plek.afstand = km;
+          plek.isRouteAfstand = true;
+          routeAfstandCache[startKey + '->' + maakRestaurantSlug(plek)] = km;
+          gewijzigd = true;
+        }
+      });
+
+      if (gewijzigd) {
+        kandidaten.sort(function(a, b) {
+          return a.afstand - b.afstand;
+        });
+        var lijstEl = document.getElementById('restaurantLijst');
+        var oudeScroll = lijstEl ? lijstEl.scrollTop : 0;
+
+        toonLijst(kandidaten);
+        toonPinnetjes(kandidaten);
+
+        if (lijstEl) {
+          lijstEl.scrollTop = oudeScroll;
+        }
+      }
+    }
+  } catch (e) {
+    // Valt stil terug op de geschatte afstand bij een netwerkfout
+  }
+}
+
 function maakTijdInMinuten(uurStr, minStr, ampm) {
   var u = parseInt(uurStr, 10);
   var m = parseInt(minStr || '0', 10);
@@ -719,16 +792,28 @@ function haalGefilterdeAdressen() {
   });
 
   if (referentieLocatie) {
+    var startKey = referentieLocatie.lat.toFixed(4) + ',' + referentieLocatie.lng.toFixed(4);
     gefilterd.forEach(function(plek) {
-      plek.afstand = berekenAfstandKm(referentieLocatie.lat, referentieLocatie.lng, plek.lat, plek.lng);
+      var sleutel = startKey + '->' + maakRestaurantSlug(plek);
+      if (routeAfstandCache[sleutel] !== undefined) {
+        plek.afstand = routeAfstandCache[sleutel];
+        plek.isRouteAfstand = true;
+      } else {
+        plek.afstand = berekenAfstandKm(referentieLocatie.lat, referentieLocatie.lng, plek.lat, plek.lng) * 1.25;
+        plek.isRouteAfstand = false;
+      }
     });
     gefilterd.sort(function(a, b) {
       return a.afstand - b.afstand;
     });
+
+    var huidigeLocatie = referentieLocatie;
+    setTimeout(function() {
+      verfijnRijAfstanden(huidigeLocatie, gefilterd);
+    }, 0);
   }
 
   return gefilterd;
-}
 
 // =====================================
 // FILTERS TOEPASSEN
@@ -977,7 +1062,7 @@ function toonLijst(resultaten) {
     if (referentieLocatie && plek.afstand !== undefined) {
       var afstandPil = document.createElement('span');
       afstandPil.className = 'foto-afstand-pil';
-      afstandPil.innerHTML = kleinePinSvg + ' ' + plek.afstand.toFixed(1).replace('.', ',') + ' km';
+      afstandPil.innerHTML = kleinePinSvg + ' ' + formatteerAfstandTekst(plek);
       mediaBox.appendChild(afstandPil);
     }
 
@@ -1078,7 +1163,7 @@ function toonPinnetjes(resultaten) {
 
         var afstandHtml = '';
     if (referentieLocatie && plek.afstand !== undefined) {
-      afstandHtml = ' <span class="afstand-badge">' + iconen.auto + plek.afstand.toFixed(1).replace('.', ',') + ' km</span>';
+      afstandHtml = ' <span class="afstand-badge">' + iconen.auto + formatteerAfstandTekst(plek) + '</span>';
     }
 
     var popupInhoud = document.createElement('div');
@@ -1503,7 +1588,7 @@ speelBadge.textContent = plek.type;
     var afstandBadge = document.createElement('span');
     afstandBadge.className = 'badge-speel';
     var vanafTekst = referentieLocatie.isGps ? ' van jou' : ' van ' + escapeHtml(referentieLocatie.label);
-    afstandBadge.innerHTML = iconen.auto + plek.afstand.toFixed(1).replace('.', ',') + ' km' + vanafTekst;
+    afstandBadge.innerHTML = iconen.auto + formatteerAfstandTekst(plek) + vanafTekst;
     badges.appendChild(afstandBadge);
   }
   badges.appendChild(reviewBadge);
