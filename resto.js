@@ -983,6 +983,9 @@ function toonLijst(resultaten) {
     slider.className = 'kaart-foto-slider';
 
     geldigeFotos.forEach(function(fotoUrl, index) {
+      var slideItem = document.createElement('div');
+      slideItem.className = 'kaart-slide-item';
+
       var img = document.createElement('img');
       img.src = fotoUrl;
       img.alt = isPlaceholder ? ('Illustratie ' + plek.type) : (plek.naam + ' foto ' + (index + 1));
@@ -993,14 +996,15 @@ function toonLijst(resultaten) {
         if (!isPlaceholder && this.src.indexOf(standaardFoto) === -1) {
           this.src = standaardFoto;
         } else {
-          this.remove();
+          slideItem.remove();
           if (slider.children.length === 0) {
             mediaBox.remove();
             kaartje.classList.remove('met-foto-rechts');
           }
         }
       };
-      slider.appendChild(img);
+      slideItem.appendChild(img);
+      slider.appendChild(slideItem);
     });
 
     // Voorkom dat swipen/slepen op de foto het kaartje opent
