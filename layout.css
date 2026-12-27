@@ -2804,6 +2804,27 @@ h1, h2, h3, .header-badge {
 /* =====================================
    RESTAURANT DETAILPAGINA (2-KOLOMS)
    ===================================== */
+.verborgen {
+  display: none !important;
+}
+
+.status-stip {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-right: 5px;
+  vertical-align: middle;
+}
+
+.status-stip.open {
+  background: #1e8e54;
+}
+
+.status-stip.gesloten {
+  background: #c93b3b;
+}
+
 .site-header--compact {
   padding: 28px 24px 52px;
 }
@@ -2911,7 +2932,7 @@ h1, h2, h3, .header-badge {
   margin: 0 0 12px;
 }
 
-/* Gekleurde voorzieningen-tegels (zoals in het ontwerp) */
+/* Gekleurde voorzieningen-tegels */
 .detail-voorzieningen-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -2954,7 +2975,6 @@ h1, h2, h3, .header-badge {
   display: block;
 }
 
-/* Kleurvarianten per voorziening wanneer aanwezig */
 .detail-voorz-tegel.aanwezig.voorz-menu {
   background: #eef8f4;
   border-color: #bfe4d5;
@@ -3227,4 +3247,3 @@ h1, h2, h3, .header-badge {
     grid-template-columns: 1fr;
   }
 }
-
