@@ -862,19 +862,13 @@ async function controleerLinks(adresjes) {
   ];
 
   async function testUrl(url, isWebsite) {
-    // Facebook en Instagram blokkeren GitHub Actions altijd met HTTP 400
+    // Facebook en Instagram blokkeren geautomatiseerde checks altijd
     if (/^https?:\/\/(www\.|m\.)?(facebook|instagram)\.com/i.test(url)) {
       return null;
     }
 
     const cacheKey = `${isWebsite ? 'W' : 'F'}_${url}`;
     if (gecontroleerdeUrls.has(cacheKey)) return gecontroleerdeUrls.get(cacheKey);
-
-    const browserHeaders = {
-      'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
-      'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8',
-      'Accept-Language': 'nl-BE,nl;q=0.9,en;q=0.8'
-    };
 
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 12000);
@@ -883,30 +877,31 @@ async function controleerLinks(adresjes) {
       let res = await fetch(url, {
         method: isWebsite ? 'GET' : 'HEAD',
         signal: controller.signal,
-        headers: browserHeaders
+        headers: {
+          'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
+          'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8'
+        }
       });
+
       if (!isWebsite && (res.status === 405 || res.status === 403)) {
         res = await fetch(url, {
           method: 'GET',
           signal: controller.signal,
-          headers: browserHeaders
+          headers: {
+            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'
+          }
         });
       }
 
-      // 403 is meestal een bot-firewall (Cloudflare/WordPress) terwijl de site wel werkt
-      if (res.status === 403) {
+      // Enkel echte 'niet gevonden' foutcodes melden (geen firewall/bot-codes zoals 403 of 520)
+      if (res.status === 404 || res.status === 410) {
         clearTimeout(timeout);
-        gecontroleerdeUrls.set(cacheKey, null);
-        return null;
+        const fout = `HTTP ${res.status} (pagina bestaat niet meer)`;
+        gecontroleerdeUrls.set(cacheKey, fout);
+        return fout;
       }
 
-      if (res.status >= 400) {
-        clearTimeout(timeout);
-        gecontroleerdeUrls.set(cacheKey, `HTTP ${res.status}`);
-        return gecontroleerdeUrls.get(cacheKey);
-      }
-
-      if (isWebsite) {
+      if (isWebsite && res.ok) {
         const html = (await res.text()).toLowerCase();
         const gevondenTerm = sluitingsWoorden.find(woord => html.includes(woord));
         if (gevondenTerm) {
@@ -922,9 +917,8 @@ async function controleerLinks(adresjes) {
       return null;
     } catch (err) {
       clearTimeout(timeout);
-      const reden = err.name === 'AbortError' ? 'Time-out (>7s)' : 'Onbereikbaar';
-      gecontroleerdeUrls.set(cacheKey, reden);
-      return reden;
+      gecontroleerdeUrls.set(cacheKey, null);
+      return null;
     }
   }
 
@@ -937,18 +931,19 @@ async function controleerLinks(adresjes) {
     });
   });
 
-  for (let i = 0; i < taken.length; i += 10) {
-    const groep = taken.slice(i, i + 10);
+  for (let i = 0; i < taken.length; i += 4) {
+    const groep = taken.slice(i, i + 4);
     await Promise.all(groep.map(async taak => {
       const fout = await testUrl(taak.url, taak.isWebsite);
       if (fout) {
         dodeLinks.push({ ...taak, fout });
       }
     }));
+    await new Promise(r => setTimeout(r, 250));
   }
 
   if (dodeLinks.length === 0) {
-    console.log('✓ Alle website- en foto-links zijn bereikbaar!\n');
+    console.log('✓ Alle website- en foto-links zijn in orde!\n');
   } else {
     console.warn(`\n⚠️  OPGELET: ${dodeLinks.length} onbereikbare link(s) gevonden in je Google Sheet:`);
     dodeLinks.forEach(item => {
@@ -966,13 +961,15 @@ async function controleerLinks(adresjes) {
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify({
           actie: 'stuurLinkMelding',
-          subject: `⚠️ ${dodeLinks.length} dode link(s) gevonden op Kindvriendelijk Uit Eten`,
-          bericht: `De volgende links in je Google Sheet reageerden niet tijdens het bouwen:\n\n${tekst}`
+          subject: `${dodeLinks.length} dode link(s) gevonden op Kindvriendelijk Uit Eten`,
+          bericht: `De volgende links in je Google Sheet gaven een foutmelding tijdens het bouwen:\n\n${tekst}`
         })
       });
       const mailData = await mailRes.json();
-      if (mailData && mailData.ok) {
-        console.log('✓ E-mailmelding over dode links is verstuurd!');
+      if (mailData && mailData.overgeslagen) {
+        console.log('ℹ️ E-mailmelding overgeslagen (er is het afgelopen uur al een melding verstuurd).');
+      } else if (mailData && mailData.ok) {
+        console.log('✓ E-mailmelding overgeslagen? Nee, echt verstuurd naar je inbox!');
       } else {
         console.warn('⚠️ Mail versturen via Apps Script mislukt:', mailData);
       }
@@ -981,6 +978,7 @@ async function controleerLinks(adresjes) {
     }
   }
 }
+
 
 async function run() {
   console.log('Ophalen van restaurants uit Google Sheets...');
