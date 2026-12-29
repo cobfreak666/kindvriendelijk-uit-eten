@@ -29,6 +29,8 @@ jobs:
           node-version: '22'
 
       - name: Genereer alle restaurant- en gemeentepagina's
+        env:
+          BUILD_SECRET: ${{ secrets.BUILD_SECRET }}
         run: node build.js
 
       - name: Upload website naar GitHub Pages
