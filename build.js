@@ -290,7 +290,7 @@ function genereerRestaurantPagina(plek) {
         ${toonFotos.map((fotoUrl, i) => `<div class="kaart-slide-item"><img src="${escapeHtml(fotoUrl)}" alt="${isPlaceholder ? `Illustratie ${escapeHtml(plek.type || 'Speeltuin')}` : `Foto ${i + 1} van ${escapeHtml(plek.naam)}`}" class="kaart-slide-img" loading="lazy" onerror="if(this.src.indexOf('${standaardFoto.replace('..', '')}')===-1){this.src='${standaardFoto}';}else{this.parentElement.remove();}"></div>`).join('')}
       </div>
       ${isPlaceholder ? `<a href="../index.html?wijzig=${encodeURIComponent(slug)}" class="placeholder-foto-badge">${cameraSvg}<span>Illustratieve foto · <strong>Heb jij een echte foto?</strong></span></a>` : ''}
-      ${toonFotos.length > 1 ? ` `
+      ${toonFotos.length > 1 ? `
       <span class="foto-teller-badge" id="paginaFotoTeller">1 / ${toonFotos.length} foto's</span>
       <div class="foto-dots" id="paginaFotoDots">
         ${toonFotos.map((_, i) => `<span class="foto-dot${i === 0 ? ' actief' : ''}"></span>`).join('')}
