@@ -18,6 +18,12 @@ function maakRestaurantSlug(plek) {
   return `${maakSlug(plek.naam)}-${maakSlug(plek.gemeente)}`;
 }
 
+function schoonAdres(adres) {
+  return String(adres || '')
+    .replace(/,\s*(Belgium|België|Belgique)\s*$/i, '')
+    .trim();
+}
+
 function escapeHtml(tekst) {
   if (tekst === null || tekst === undefined) return '';
   return String(tekst)
@@ -52,6 +58,7 @@ function verwerkData(data) {
 
     return {
       ...rij,
+      adres: schoonAdres(rij.adres),
       lat: parseFloat(String(rij.lat).replace(',', '.')),
       lng: parseFloat(String(rij.lng).replace(',', '.')),
       kindermenu: parseOptioneleBool(rij.kindermenu),
@@ -272,6 +279,7 @@ function genereerRestaurantPagina(plek) {
     type: plek.type || 'Speeltuin',
     adres: plek.adres || plek.gemeente,
     openingsuren: plek.openingsuren || '',
+    fotos: plek.fotos || [],
     vorkjesGemiddelde: Number(plek.vorkjesGemiddelde) || 0,
     vorkjesAantal: Number(plek.vorkjesAantal) || 0,
     sheetUrl: SHEET_JSON_URL,
@@ -321,6 +329,7 @@ function genereerRestaurantPagina(plek) {
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800&display=swap">
   <link rel="stylesheet" href="../layout.css">
+  <script defer src="https://cloud.umami.is/script.js" data-website-id="df4acbd6-4e85-40fd-96d8-1c6dec4dfb82"></script>
   <script type="application/ld+json">${JSON.stringify(jsonLd)}</script>
   ${broodkruimel.schemaScript}
 </head>
@@ -410,7 +419,7 @@ function genereerRestaurantPagina(plek) {
               </span>
             </div>
             <div id="vorkjesRij" class="vorkjes-rij"></div>
-            <span id="vorkjesTekst" class="vorkjes-tekst">Ben je hier geweest? Geef vorkjes:</span>
+            <span id="vorkjesTekst" class="vorkjes-tekst">Ben je hier geweest? Geef vorkjes</span>
           </div>
 
                     <div class="zijbalk-acties">
@@ -438,6 +447,14 @@ function genereerRestaurantPagina(plek) {
       <p class="subpagina-footer-copy">&copy; 2026 Kindvriendelijk Uit Eten België — Alle rechten voorbehouden</p>
     </div>
   </footer>
+
+    <div id="fotoLightbox" class="foto-lightbox" role="dialog" aria-modal="true" aria-label="Vergrote foto">
+    <button type="button" class="lightbox-sluiten" id="lightboxSluitKnop" aria-label="Sluiten">&times;</button>
+    <span class="lightbox-teller" id="lightboxTeller"></span>
+    <button type="button" class="lightbox-pijl vorige" id="lightboxVorige" aria-label="Vorige foto">&#8249;</button>
+    <div class="lightbox-slider" id="lightboxSlider"></div>
+    <button type="button" class="lightbox-pijl volgende" id="lightboxVolgende" aria-label="Volgende foto">&#8250;</button>
+    </div>
 
   <script>
     (function() {
@@ -649,7 +666,7 @@ function genereerRestaurantPagina(plek) {
         } else if (eigenStem > 0) {
           vorkTekst.textContent = 'Jouw score: ' + eigenStem + '/5 (klik om te wijzigen)';
         } else {
-          vorkTekst.textContent = 'Ben je hier geweest? Geef vorkjes:';
+          vorkTekst.textContent = 'Ben je hier geweest? Geef vorkjes';
         }
       }
 
@@ -741,6 +758,87 @@ function genereerRestaurantPagina(plek) {
 
         updateTekst(0);
       }
+
+      // 5. Lightbox voor vergrote foto's
+      var lbBox = document.getElementById('fotoLightbox');
+      var lbSlider = document.getElementById('lightboxSlider');
+      var lbTeller = document.getElementById('lightboxTeller');
+      var lbVorige = document.getElementById('lightboxVorige');
+      var lbVolgende = document.getElementById('lightboxVolgende');
+      var lbSluit = document.getElementById('lightboxSluitKnop');
+
+      function openPaginaLightbox(startIdx) {
+        if (!lbBox || !lbSlider || !plek.fotos || plek.fotos.length === 0) return;
+        lbSlider.innerHTML = '';
+        plek.fotos.forEach(function(url, idx) {
+          var slide = document.createElement('div');
+          slide.className = 'lightbox-slide';
+          var img = document.createElement('img');
+          img.src = url;
+          img.alt = 'Foto ' + (idx + 1) + ' van ' + plek.naam;
+          slide.appendChild(img);
+          lbSlider.appendChild(slide);
+        });
+        var meerdere = plek.fotos.length > 1;
+        if (lbTeller) {
+          lbTeller.style.display = meerdere ? 'inline-block' : 'none';
+          lbTeller.textContent = (startIdx + 1) + ' / ' + plek.fotos.length;
+        }
+        if (lbVorige) lbVorige.style.display = meerdere ? 'flex' : 'none';
+        if (lbVolgende) lbVolgende.style.display = meerdere ? 'flex' : 'none';
+
+        lbBox.classList.add('open');
+        document.body.style.overflow = 'hidden';
+        setTimeout(function() {
+          var breedte = lbSlider.clientWidth || 1;
+          lbSlider.scrollTo({ left: startIdx * breedte, behavior: 'auto' });
+        }, 10);
+        if (lbSluit) lbSluit.focus();
+      }
+
+      function bladerPaginaLightbox(richting) {
+        if (!lbSlider || !plek.fotos || plek.fotos.length <= 1) return;
+        var breedte = lbSlider.clientWidth || 1;
+        var huidig = Math.round(lbSlider.scrollLeft / breedte);
+        var nieuw = (huidig + richting + plek.fotos.length) % plek.fotos.length;
+        lbSlider.scrollTo({ left: nieuw * breedte, behavior: 'smooth' });
+      }
+
+      function sluitPaginaLightbox() {
+        if (!lbBox || !lbBox.classList.contains('open')) return;
+        lbBox.classList.remove('open');
+        document.body.style.overflow = '';
+      }
+
+      if (pSlider && plek.fotos && plek.fotos.length > 0) {
+        pSlider.querySelectorAll('.kaart-slide-img').forEach(function(img, idx) {
+          img.addEventListener('click', function() { openPaginaLightbox(idx); });
+        });
+      }
+      if (lbSluit) lbSluit.addEventListener('click', sluitPaginaLightbox);
+      if (lbVorige) lbVorige.addEventListener('click', function() { bladerPaginaLightbox(-1); });
+      if (lbVolgende) lbVolgende.addEventListener('click', function() { bladerPaginaLightbox(1); });
+      if (lbBox) {
+        lbBox.addEventListener('click', function(e) {
+          if (e.target === lbBox || e.target.classList.contains('lightbox-slide')) {
+            sluitPaginaLightbox();
+          }
+        });
+      }
+      if (lbSlider) {
+        lbSlider.addEventListener('scroll', function() {
+          if (!lbTeller || !plek.fotos || plek.fotos.length <= 1) return;
+          var breedte = lbSlider.clientWidth || 1;
+          var actiefIdx = Math.round(lbSlider.scrollLeft / breedte);
+          lbTeller.textContent = (actiefIdx + 1) + ' / ' + plek.fotos.length;
+        }, { passive: true });
+      }
+      document.addEventListener('keydown', function(e) {
+        if (!lbBox || !lbBox.classList.contains('open')) return;
+        if (e.key === 'Escape') sluitPaginaLightbox();
+        if (e.key === 'ArrowRight') bladerPaginaLightbox(1);
+        if (e.key === 'ArrowLeft') bladerPaginaLightbox(-1);
+      });
 
       document.addEventListener('click', function(e) {
         var dropdown = document.querySelector('.header-dropdown');
@@ -844,6 +942,7 @@ function genereerGemeentePagina(gemeente, plekken) {
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800&display=swap">
   <link rel="stylesheet" href="../layout.css">
+  <script defer src="https://cloud.umami.is/script.js" data-website-id="df4acbd6-4e85-40fd-96d8-1c6dec4dfb82"></script>
   ${broodkruimel.schemaScript}
 </head>
 <body>
@@ -1155,6 +1254,7 @@ async function run() {
   <link rel="icon" type="image/svg+xml" href="favicon.svg?v=3">
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
   <link rel="stylesheet" href="layout.css">
+  <script defer src="https://cloud.umami.is/script.js" data-website-id="df4acbd6-4e85-40fd-96d8-1c6dec4dfb82"></script>
   ${overzichtBroodkruimel.schemaScript}
 </head>
 <body>

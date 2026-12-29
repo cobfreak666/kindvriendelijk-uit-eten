@@ -15,9 +15,51 @@ function veiligeUrl(url) {
   return '';
 }
 
-var kaart = L.map('kaart').setView(
+var kaart = L.map('kaart', {
+  scrollWheelZoom: false
+}).setView(
   L.latLng(50.5039, 4.4699), window.innerWidth <= 850 ? 7 : 8
 );
+
+(function() {
+  var kaartEl = document.getElementById('kaart');
+  var meldingEl = document.getElementById('kaartScrollMelding');
+  if (!kaartEl) return;
+
+  var isMac = /Mac|iPhone|iPad/i.test(navigator.platform || navigator.userAgent);
+  if (meldingEl && isMac) {
+    meldingEl.textContent = 'Gebruik ⌘ + scroll om op de kaart in te zoomen';
+  }
+
+  var meldingTimer = null;
+
+  kaartEl.addEventListener('wheel', function(e) {
+    if (e.ctrlKey || e.metaKey) {
+      e.preventDefault();
+      if (!kaart.scrollWheelZoom.enabled()) {
+        kaart.scrollWheelZoom.enable();
+      }
+      if (meldingEl) meldingEl.classList.remove('zichtbaar');
+    } else {
+      if (kaart.scrollWheelZoom.enabled()) {
+        kaart.scrollWheelZoom.disable();
+      }
+      if (meldingEl) {
+        meldingEl.classList.add('zichtbaar');
+        clearTimeout(meldingTimer);
+        meldingTimer = setTimeout(function() {
+          meldingEl.classList.remove('zichtbaar');
+        }, 1400);
+      }
+    }
+  }, { passive: false });
+
+  document.addEventListener('keyup', function(e) {
+    if (e.key === 'Control' || e.key === 'Meta') {
+      kaart.scrollWheelZoom.disable();
+    }
+  });
+})();
 
 L.tileLayer(
   'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
@@ -92,6 +134,7 @@ function verwerkRuweData(data) {
   return data.map(function(rij) {
     return {
       ...rij,
+      adres: String(rij.adres || '').replace(/,\s*(Belgium|België|Belgique)\s*$/i, '').trim(),
       lat: parseFloat(String(rij.lat).replace(',', '.')),
       lng: parseFloat(String(rij.lng).replace(',', '.')),
       kindermenu: parseOptioneleBool(rij.kindermenu),
@@ -1497,6 +1540,11 @@ function openRestaurantModal(plek) {
     modalImg.src = fotoUrl;
     modalImg.alt = isModalPlaceholder ? ('Illustratie ' + plek.type) : ('Foto ' + (index + 1) + ' van ' + plek.naam);
     modalImg.className = 'kaart-slide-img';
+    if (!isModalPlaceholder) {
+      modalImg.addEventListener('click', function() {
+        openFotoLightbox(modalFotos, index, plek.naam);
+      });
+    }
     modalImg.onerror = function() {
       if (!isModalPlaceholder && this.src.indexOf(modalStandaardFoto) === -1) {
         this.src = modalStandaardFoto;
@@ -1866,7 +1914,7 @@ speelBadge.textContent = plek.type;
     if (eigenStem > 0) {
       vorkTekst.textContent = 'Jouw score: ' + eigenStem + '/5 (klik om te wijzigen)';
     } else {
-      vorkTekst.textContent = 'Geef dit plekje een score:';
+      vorkTekst.textContent = 'Geef dit plekje een score';
     }
   }
 
@@ -2754,9 +2802,112 @@ document.getElementById('suggestieModal')
     }
   });
 
+var lightboxFotosLijst = [];
+
+function openFotoLightbox(fotos, startIndex, naam) {
+  var box = document.getElementById('fotoLightbox');
+  var slider = document.getElementById('lightboxSlider');
+  var teller = document.getElementById('lightboxTeller');
+  var vorige = document.getElementById('lightboxVorige');
+  var volgende = document.getElementById('lightboxVolgende');
+  if (!box || !slider) return;
+
+  lightboxFotosLijst = fotos;
+  slider.innerHTML = '';
+
+  fotos.forEach(function(url, idx) {
+    var slide = document.createElement('div');
+    slide.className = 'lightbox-slide';
+    var img = document.createElement('img');
+    img.src = url;
+    img.alt = 'Foto ' + (idx + 1) + ' van ' + (naam || 'restaurant');
+    slide.appendChild(img);
+    slider.appendChild(slide);
+  });
+
+  var heeftMeerdere = fotos.length > 1;
+  if (teller) {
+    teller.style.display = heeftMeerdere ? 'inline-block' : 'none';
+    teller.textContent = ((startIndex || 0) + 1) + ' / ' + fotos.length;
+  }
+  if (vorige) vorige.style.display = heeftMeerdere ? 'flex' : 'none';
+  if (volgende) volgende.style.display = heeftMeerdere ? 'flex' : 'none';
+
+  box.classList.add('open');
+  document.body.style.overflow = 'hidden';
+
+  setTimeout(function() {
+    var breedte = slider.clientWidth || 1;
+    slider.scrollTo({ left: (startIndex || 0) * breedte, behavior: 'auto' });
+  }, 10);
+
+  var sluitKnop = document.getElementById('lightboxSluitKnop');
+  if (sluitKnop) sluitKnop.focus();
+}
+
+function bladerFotoLightbox(richting) {
+  var slider = document.getElementById('lightboxSlider');
+  if (!slider || lightboxFotosLijst.length <= 1) return;
+  var breedte = slider.clientWidth || 1;
+  var huidig = Math.round(slider.scrollLeft / breedte);
+  var nieuw = (huidig + richting + lightboxFotosLijst.length) % lightboxFotosLijst.length;
+  slider.scrollTo({ left: nieuw * breedte, behavior: 'smooth' });
+}
+
+function sluitFotoLightbox() {
+  var box = document.getElementById('fotoLightbox');
+  if (!box || !box.classList.contains('open')) return;
+  box.classList.remove('open');
+  var restModal = document.getElementById('restaurantModal');
+  if (!restModal || restModal.style.display !== 'flex') {
+    document.body.style.overflow = '';
+  }
+}
+
+(function() {
+  var box = document.getElementById('fotoLightbox');
+  var slider = document.getElementById('lightboxSlider');
+  var teller = document.getElementById('lightboxTeller');
+  var vorige = document.getElementById('lightboxVorige');
+  var volgende = document.getElementById('lightboxVolgende');
+  if (!box || !slider) return;
+
+  if (vorige) vorige.addEventListener('click', function() { bladerFotoLightbox(-1); });
+  if (volgende) volgende.addEventListener('click', function() { bladerFotoLightbox(1); });
+
+  box.addEventListener('click', function(e) {
+    if (e.target === box || e.target.classList.contains('lightbox-slide')) {
+      sluitFotoLightbox();
+    }
+  });
+
+  slider.addEventListener('scroll', function() {
+    if (!teller || lightboxFotosLijst.length <= 1) return;
+    var breedte = slider.clientWidth || 1;
+    var actiefIdx = Math.round(slider.scrollLeft / breedte);
+    teller.textContent = (actiefIdx + 1) + ' / ' + lightboxFotosLijst.length;
+  }, { passive: true });
+})();
+
 // Houd focus binnen geopende modals (WCAG focus-trap) & sluit met Escape
 document.addEventListener('keydown', function(e) {
+  var lightbox = document.getElementById('fotoLightbox');
+  if (lightbox && lightbox.classList.contains('open')) {
     if (e.key === 'Escape') {
+      sluitFotoLightbox();
+      return;
+    }
+    if (e.key === 'ArrowRight') {
+      bladerFotoLightbox(1);
+      return;
+    }
+    if (e.key === 'ArrowLeft') {
+      bladerFotoLightbox(-1);
+      return;
+    }
+  }
+
+  if (e.key === 'Escape') {
     sluitHeaderMenu();
     sluitRestaurantModal();
     sluitSuggestieModal();

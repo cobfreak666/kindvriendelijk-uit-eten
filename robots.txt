@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://jouwdomein.be/sitemap.xml
+Sitemap: https://cobfreak666.github.io/kindvriendelijk-uit-eten/sitemap.xml
