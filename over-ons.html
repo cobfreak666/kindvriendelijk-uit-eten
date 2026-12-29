@@ -9,6 +9,13 @@
   <link rel="canonical" href="https://cobfreak666.github.io/kindvriendelijk-uit-eten/over-ons.html">
   <link rel="icon" type="image/svg+xml" href="favicon.svg?v=3">
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="nl_BE">
+  <meta property="og:site_name" content="Kindvriendelijk Uit Eten België">
+  <meta property="og:title" content="Over ons | Kindvriendelijk Uit Eten België">
+  <meta property="og:description" content="Lees wie er achter Kindvriendelijk Uit Eten België zit en hoe wij restaurants, brasserieën en cafés met speeltuin verzamelen voor gezinnen.">
+  <meta property="og:url" content="https://jouwdomein.be">
+  <meta property="og:image" content="https://jouwdomein.be">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800&display=swap">
@@ -35,10 +42,28 @@
 </head>
 <body>
   <div class="header-wrapper">
-        <header class="site-header" style="padding: 32px 24px 44px;">
+        <header class="site-header site-header--compact">
       <span class="header-decoratie" aria-hidden="true">
         <span class="header-bollen"></span>
       </span>
+      <nav class="header-top-nav" aria-label="Snelmenu">
+        <div class="header-dropdown">
+          <button type="button" class="header-menu-knop" aria-expanded="false" onclick="var l=this.nextElementSibling; var o=l.classList.toggle('open'); this.classList.toggle('open', o); this.setAttribute('aria-expanded', String(o));">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+            <span>Menu</span>
+          </button>
+          <div class="header-dropdown-lijst" role="menu">
+            <a href="index.html" role="menuitem"><span>Interactieve kaart</span></a>
+            <a href="gemeenten.html" role="menuitem"><span>Overzicht per gemeente (A–Z)</span></a>
+            <a href="index.html?suggestie=1" role="menuitem"><span>Adresje doorgeven</span></a>
+            <a href="index.html?contact=1" role="menuitem"><span>Contact &amp; samenwerking</span></a>
+          </div>
+        </div>
+      </nav>
       <div class="header-inner">
         <a href="index.html" class="header-badge" style="text-decoration:none;">← Terug naar kaart &amp; zoeken</a>
         <h1 style="font-size:32px;">Over ons</h1>

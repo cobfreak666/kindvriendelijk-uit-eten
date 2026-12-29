@@ -265,16 +265,6 @@ function locatieTekst(plek) {
   return kleinePinSvg + '<span>' + escapeHtml(plek.adres || plek.gemeente) + '</span>';
 }
 
-
-
-function maakVoorzieningenBadgesHtml(plek) {
-  var html = '';
-  if (plek.kindermenu === true) html += '<span class="popup-mini-badge">' + iconen.bestek + 'Kindermenu</span>';
-  if (plek.kinderstoelen === true) html += '<span class="popup-mini-badge">' + iconen.stoel + 'Kinderstoel</span>';
-  if (plek.verschoontafel === true) html += '<span class="popup-mini-badge">' + iconen.baby + 'Verschoontafel</span>';
-  return html;
-}
-
 function kopieerTekstNaarKlembord(tekst, klaarCallback) {
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(tekst).then(klaarCallback).catch(function() {
@@ -1521,6 +1511,19 @@ function openRestaurantModal(plek) {
   });
 
   modalMediaBox.appendChild(modalSlider);
+
+  if (isModalPlaceholder) {
+    var cameraSvg = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1-2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>';
+    var placeholderBadge = document.createElement('button');
+    placeholderBadge.type = 'button';
+    placeholderBadge.className = 'placeholder-foto-badge';
+    placeholderBadge.innerHTML = cameraSvg + '<span>Illustratieve foto · <strong>Heb jij een echte foto?</strong></span>';
+    placeholderBadge.addEventListener('click', function() {
+      sluitRestaurantModal();
+      openSuggestieVoorWijziging(plek);
+    });
+    modalMediaBox.appendChild(placeholderBadge);
+  }
 
   if (modalFotos.length > 1) {
     var modalDots = document.createElement('div');
