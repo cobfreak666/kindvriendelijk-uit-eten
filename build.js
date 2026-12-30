@@ -195,7 +195,22 @@ function formatteerOpeningsurenHtml(ruweUren, status) {
 
 function maakSubpaginaMenuHtml(prefix) {
   return `<nav class="header-top-nav" aria-label="Snelmenu">
-        <div class="header-dropdown">
+        <a href="${prefix}index.html" class="header-brand">
+          <span class="header-logo-cirkel">
+            <img src="${prefix}favicon.svg?v=3" alt="" width="24" height="24" aria-hidden="true">
+          </span>
+          <span class="header-brand-naam">Kindvriendelijke Restaurants</span>
+        </a>
+
+        <div class="header-desktop-links">
+          <a href="${prefix}index.html" class="header-nav-link">Interactieve kaart</a>
+          <a href="${prefix}gemeenten.html" class="header-nav-link">Overzicht per gemeente (A–Z)</a>
+          <a href="${prefix}over-ons.html" class="header-nav-link">Over ons</a>
+          <a href="${prefix}index.html?contact=1" class="header-nav-link">Contact &amp; samenwerking</a>
+          <a href="${prefix}index.html?suggestie=1" class="header-cta-knop" style="text-decoration:none;">+ Adresje doorgeven</a>
+        </div>
+
+        <div class="header-dropdown header-mobiel-dropdown">
           <button type="button" class="header-menu-knop" aria-expanded="false" onclick="var l=this.nextElementSibling; var o=l.classList.toggle('open'); this.classList.toggle('open', o); this.setAttribute('aria-expanded', String(o));">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <line x1="3" y1="6" x2="21" y2="6"></line>

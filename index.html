@@ -23,13 +23,13 @@
   <meta property="og:title" content="Kindvriendelijk Uit Eten België | Restaurants &amp; Cafés met Speeltuin">
   <meta property="og:description" content="Vind snel een brasserie, café of restaurant met binnen- of buitenspeeltuin, kindermenu en kinderstoelen in heel België.">
   <meta property="og:url" content="https://cobfreak666.github.io/kindvriendelijk-uit-eten">
-  <meta property="og:image" content="https://cobfreak666.github.io/kindvriendelijk-uit-eten">
+  <meta property="og:image" content="https://cobfreak666.github.io/kindvriendelijk-uit-eten/apple-touch-icon.png">
 
   <!-- Twitter / X Card -->
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="Kindvriendelijk Uit Eten België | Restaurants met Speeltuin">
   <meta name="twitter:description" content="Vind snel een brasserie of restaurant met binnen- of buitenspeeltuin, kindermenu en kinderstoelen in heel België.">
-  <meta name="twitter:image" content="https://cobfreak666.github.io/kindvriendelijk-uit-eten">
+  <meta name="twitter:image" content="https://cobfreak666.github.io/kindvriendelijk-uit-eten/apple-touch-icon.png">
 
     <!-- Structured Data (JSON-LD) zodat Google je kaart en zoekfunctie direct begrijpt -->
   <script type="application/ld+json">
@@ -76,14 +76,31 @@
 </head>
 <body>
 
-        <div class="header-wrapper">
-        <header class="site-header">
+  <div class="header-wrapper">
+    <header class="site-header">
       <span class="header-decoratie" aria-hidden="true">
         <span class="header-bollen"></span>
       </span>
 
       <nav class="header-top-nav" aria-label="Snelmenu">
-        <div class="header-dropdown">
+        <!-- Merklogo linksboven -->
+        <a href="index.html" class="header-brand">
+          <span class="header-logo-cirkel">
+            <img src="favicon.svg?v=3" alt="" width="24" height="24" aria-hidden="true">
+          </span>
+          <span class="header-brand-naam">Kindvriendelijke Restaurants</span>
+        </a>
+
+        <!-- Directe links op desktop (rechts) -->
+        <div class="header-desktop-links">
+          <a href="gemeenten.html" class="header-nav-link">Overzicht per gemeente (A–Z)</a>
+          <a href="over-ons.html" class="header-nav-link">Over ons</a>
+          <button type="button" class="header-nav-link" onclick="openSuggestieVoorContact()">Contact &amp; samenwerking</button>
+          <button type="button" class="header-cta-knop" onclick="openSuggestieModal()">+ Adresje doorgeven</button>
+        </div>
+
+        <!-- Dropdown menu op mobiel (rechts) -->
+        <div class="header-dropdown header-mobiel-dropdown">
           <button type="button" class="header-menu-knop" id="headerMenuKnop" aria-expanded="false" aria-controls="headerMenuLijst" onclick="wisselHeaderMenu()">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <line x1="3" y1="6" x2="21" y2="6"></line>
@@ -111,7 +128,7 @@
       </nav>
 
       <div class="header-inner">
-                <span class="header-badge">
+        <span class="header-badge">
           <svg class="vlag-icoon" width="18" height="13" viewBox="0 0 18 13" aria-hidden="true">
             <rect width="6" height="13" x="0" y="0" fill="#1a1a1a"/>
             <rect width="6" height="13" x="6" y="0" fill="#fdda24"/>
@@ -119,6 +136,7 @@
           </svg>
           De gids voor gezinnen in heel België
         </span>
+      </div>
 
         <h1>Kindvriendelijk Uit Eten</h1>
         <p>Ontdek de leukste restaurants, brasserieën en cafés met binnen- of buitenspeeltuin waar jij rustig tafelt en je kinderen veilig spelen.</p>

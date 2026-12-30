@@ -14,8 +14,12 @@
   <meta property="og:site_name" content="Kindvriendelijk Uit Eten België">
   <meta property="og:title" content="Over ons | Kindvriendelijk Uit Eten België">
   <meta property="og:description" content="Lees wie er achter Kindvriendelijk Uit Eten België zit en hoe wij restaurants, brasserieën en cafés met speeltuin verzamelen voor gezinnen.">
-  <meta property="og:url" content="https://cobfreak666.github.io/kindvriendelijk-uit-eten">
-  <meta property="og:image" content="https://cobfreak666.github.io/kindvriendelijk-uit-eten">
+  <meta property="og:url" content="https://cobfreak666.github.io/kindvriendelijk-uit-eten/overn-ons.html">
+  <meta property="og:image" content="https://cobfreak666.github.io/kindvriendelijk-uit-eten/apple-touch-icon.png">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Over ons | Kindvriendelijk Uit Eten België">
+  <meta name="twitter:description" content="Lees wie er achter Kindvriendelijk Uit Eten België zit en hoe wij restaurants, brasserieën en cafés met speeltuin verzamelen voor gezinnen.">
+  <meta name="twitter:image" content="https://cobfreak666.github.io/kindvriendelijk-uit-eten/apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800&display=swap">
@@ -48,7 +52,24 @@
         <span class="header-bollen"></span>
       </span>
       <nav class="header-top-nav" aria-label="Snelmenu">
-        <div class="header-dropdown">
+        <!-- Merklogo linksboven -->
+        <a href="index.html" class="header-brand">
+          <span class="header-logo-cirkel">
+            <img src="favicon.svg?v=3" alt="" width="24" height="24" aria-hidden="true">
+          </span>
+          <span class="header-brand-naam">Kindvriendelijke Restaurants</span>
+        </a>
+
+        <!-- Directe links op desktop -->
+        <div class="header-desktop-links">
+          <a href="index.html" class="header-nav-link">Interactieve kaart</a>
+          <a href="gemeenten.html" class="header-nav-link">Overzicht per gemeente (A–Z)</a>
+          <a href="index.html?contact=1" class="header-nav-link">Contact &amp; samenwerking</a>
+          <a href="index.html?suggestie=1" class="header-cta-knop" style="text-decoration:none;">+ Adresje doorgeven</a>
+        </div>
+
+        <!-- Dropdown menu op mobiel -->
+        <div class="header-dropdown header-mobiel-dropdown">
           <button type="button" class="header-menu-knop" aria-expanded="false" onclick="var l=this.nextElementSibling; var o=l.classList.toggle('open'); this.classList.toggle('open', o); this.setAttribute('aria-expanded', String(o));">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <line x1="3" y1="6" x2="21" y2="6"></line>
@@ -131,5 +152,19 @@
       <p style="margin: 0;">&copy; 2026 Kindvriendelijk Uit Eten België — Alle rechten voorbehouden</p>
     </div>
   </footer>
+    <script>
+    document.addEventListener('click', function(e) {
+      var dropdown = document.querySelector('.header-dropdown');
+      if (dropdown && !dropdown.contains(e.target)) {
+        var lijst = dropdown.querySelector('.header-dropdown-lijst');
+        var knop = dropdown.querySelector('.header-menu-knop');
+        if (lijst) lijst.classList.remove('open');
+        if (knop) {
+          knop.classList.remove('open');
+          knop.setAttribute('aria-expanded', 'false');
+        }
+      }
+    });
+  </script>
 </body>
 </html>
