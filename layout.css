@@ -279,7 +279,7 @@ main.container {
 
 #zoekGemeente {
   width: 100%;
-  padding: 13px 14px 13px 40px;
+  padding: 13px 40px 13px 40px;
   border: 2px solid #dce3df;
   border-radius: 10px;
   font-size: 16px;
@@ -287,6 +287,61 @@ main.container {
   cursor: text;
   position: relative;
   z-index: 2;
+}
+
+.zoek-wis-knop {
+  position: absolute;
+  right: 11px;
+  z-index: 3;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: none;
+  background: #eaf0ed;
+  padding: 0;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  visibility: hidden;
+  transform: scale(0.85);
+  transition: opacity 0.16s ease, visibility 0.16s ease, transform 0.16s ease, background 0.18s ease;
+}
+
+.zoek-wis-knop.zichtbaar {
+  opacity: 1;
+  visibility: visible;
+  transform: scale(1);
+}
+
+.zoek-wis-knop::before,
+.zoek-wis-knop::after {
+  content: '';
+  position: absolute;
+  width: 10px;
+  height: 1.8px;
+  border-radius: 2px;
+  background: #525e58;
+  transition: background 0.18s ease;
+}
+
+.zoek-wis-knop::before {
+  transform: rotate(45deg);
+}
+
+.zoek-wis-knop::after {
+  transform: rotate(-45deg);
+}
+
+.zoek-wis-knop:hover {
+  background: #f46b8a;
+  transform: scale(1.08);
+}
+
+.zoek-wis-knop:hover::before,
+.zoek-wis-knop:hover::after {
+  background: #ffffff;
 }
 
 #zoekGemeente:focus {
@@ -1032,6 +1087,22 @@ main.container {
   color: #166534;
   border: 1.5px solid #86c9a0;
 }
+@keyframes liveOpenPulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(30, 142, 84, 0.45);
+  }
+  70% {
+    box-shadow: 0 0 0 6px rgba(30, 142, 84, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(30, 142, 84, 0);
+  }
+}
+
+.status-badge.open > span,
+.status-stip.open {
+  animation: liveOpenPulse 2.4s infinite ease-out;
+}
 
 .status-badge.gesloten {
   color: #a62c2c;
@@ -1315,30 +1386,6 @@ main.container {
   color: #ffffff !important;
 }
 
-/* Beter zichtbaar sluitkruisje op foto's in de kaart-pop-up */
-.custom-leaflet-popup a.leaflet-popup-close-button {
-  top: 8px;
-  right: 8px;
-  width: 28px;
-  height: 28px;
-  line-height: 26px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.95);
-  border: 1px solid rgba(27, 79, 77, 0.16);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.24);
-  color: #1f2e29;
-  font-size: 18px;
-  font-weight: 700;
-  text-align: center;
-  padding: 0;
-  transition: background 0.15s, color 0.15s, transform 0.15s;
-}
-
-.custom-leaflet-popup a.leaflet-popup-close-button:hover {
-  background: #ffffff;
-  color: #f46b8a;
-  transform: scale(1.08);
-}
 .kaart-popup {
   font-family: inherit;
   background: white;
@@ -1488,34 +1535,6 @@ padding: 28px;
 /* =====================================
    ONTBREKENDE HOVER-EFFECTEN
    ===================================== */
-
-/* 1. Sluitkruisje van alle modals (suggestie, detail, vakantie, privacy, disclaimer) */
-.modal-sluiten {
-  position: absolute;
-  top: 12px;
-  right: 16px;
-  z-index: 10;
-  border: 1px solid rgba(27, 79, 77, 0.14);
-  background: rgba(255, 255, 255, 0.94);
-  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.18);
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  font-size: 22px;
-  line-height: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  color: #303d38;
-  transition: background 0.2s, color 0.2s, transform 0.15s;
-}
-
-.modal-sluiten:hover {
-  background: #dce6e2;
-  color: #1b4f4d;
-  transform: scale(1.06);
-}
 
 /* 2. Wis-kruisje in actieve zoektag */
 .zoek-tag button {
@@ -2797,27 +2816,6 @@ h1, h2, h3, .header-badge {
   font-size: 15px;
   color: #1b4f4d;
   text-decoration: none;
-}
-
-.drawer-sluiten {
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  border: 1px solid #dce3df;
-  background: #f5f7f4;
-  color: #303d38;
-  font-size: 21px;
-  line-height: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition: background 0.15s, color 0.15s;
-}
-
-.drawer-sluiten:hover {
-  background: #eaf4f1;
-  color: #205e5c;
 }
 
 .drawer-nav-items {
@@ -4750,3 +4748,145 @@ h1, h2, h3, .header-badge {
     gap: 4px;
   }
 }
+/* =====================================
+   UNIFORME SLUITKNOPPEN (PERFECT GECENTREERD + FELROZE HOVER)
+   ===================================== */
+.modal-sluiten,
+.drawer-sluiten,
+.custom-leaflet-popup a.leaflet-popup-close-button {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid rgba(27, 79, 77, 0.14);
+  background: rgba(255, 255, 255, 0.95);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.14);
+  color: transparent !important;
+  font-size: 0 !important;
+  line-height: 0 !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  cursor: pointer;
+  transition: background 0.18s ease, border-color 0.18s ease, transform 0.15s ease, box-shadow 0.18s ease;
+}
+
+.modal-sluiten::before,
+.modal-sluiten::after,
+.drawer-sluiten::before,
+.drawer-sluiten::after,
+.custom-leaflet-popup a.leaflet-popup-close-button::before,
+.custom-leaflet-popup a.leaflet-popup-close-button::after,
+.lightbox-sluiten::before,
+.lightbox-sluiten::after,
+.zoek-tag button::before,
+.zoek-tag button::after {
+  content: '';
+  position: absolute;
+  width: 14px;
+  height: 2px;
+  border-radius: 2px;
+  background: #303d38;
+  transition: background 0.18s ease;
+}
+
+.modal-sluiten::before,
+.drawer-sluiten::before,
+.custom-leaflet-popup a.leaflet-popup-close-button::before,
+.lightbox-sluiten::before,
+.zoek-tag button::before {
+  transform: rotate(45deg);
+}
+
+.modal-sluiten::after,
+.drawer-sluiten::after,
+.custom-leaflet-popup a.leaflet-popup-close-button::after,
+.lightbox-sluiten::after,
+.zoek-tag button::after {
+  transform: rotate(-45deg);
+}
+
+/* Lightbox sluitknop: donkere stijl behouden + strak gecentreerd kruisje */
+.lightbox-sluiten {
+  color: transparent !important;
+  font-size: 0 !important;
+  line-height: 0 !important;
+}
+
+.lightbox-sluiten::before,
+.lightbox-sluiten::after {
+  width: 17px;
+  background: #ffffff;
+}
+
+/* Zoektag wis-kruisje: compacte versie + felroze hover */
+.zoek-tag button {
+  position: relative;
+  color: transparent !important;
+  font-size: 0 !important;
+  line-height: 0 !important;
+  transition: background 0.18s ease, transform 0.15s ease;
+}
+
+.zoek-tag button::before,
+.zoek-tag button::after {
+  width: 10px;
+  height: 1.8px;
+  background: #205e5c;
+}
+
+/* Felroze hover-effect voor alle sluit- en wisknoppen */
+.modal-sluiten:hover,
+.drawer-sluiten:hover,
+.custom-leaflet-popup a.leaflet-popup-close-button:hover,
+.lightbox-sluiten:hover,
+.zoek-tag button:hover {
+  background: #f46b8a;
+  border-color: #f46b8a;
+  box-shadow: 0 4px 12px rgba(244, 107, 138, 0.35);
+  transform: scale(1.06);
+}
+
+.modal-sluiten:hover::before,
+.modal-sluiten:hover::after,
+.drawer-sluiten:hover::before,
+.drawer-sluiten:hover::after,
+.custom-leaflet-popup a.leaflet-popup-close-button:hover::before,
+.custom-leaflet-popup a.leaflet-popup-close-button:hover::after,
+.lightbox-sluiten:hover::before,
+.lightbox-sluiten:hover::after,
+.zoek-tag button:hover::before,
+.zoek-tag button:hover::after {
+  background: #ffffff;
+}
+
+/* Positionering per onderdeel */
+.modal-sluiten {
+  position: absolute;
+  top: 12px;
+  right: 16px;
+  z-index: 10;
+}
+
+.drawer-sluiten {
+  position: relative;
+}
+
+.custom-leaflet-popup a.leaflet-popup-close-button {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+}
+
+@media (max-width: 500px) {
+  .custom-leaflet-popup a.leaflet-popup-close-button {
+    width: 28px;
+    height: 28px;
+  }
+
+  .custom-leaflet-popup a.leaflet-popup-close-button::before,
+  .custom-leaflet-popup a.leaflet-popup-close-button::after {
+    width: 12px;
+  }
+}
+

@@ -1701,6 +1701,7 @@ function resetFilters() {
   toonStatusMelding('');
 
   document.getElementById('zoekGemeente').value = '';
+  updateZoekWisKnop();
   document.getElementById('kindermenu').checked = false;
   document.getElementById('kinderstoelen').checked = false;
   document.getElementById('verschoontafel').checked = false;
@@ -2560,6 +2561,7 @@ async function voerZoekactieUit() {
   var ruweInvoer = invoerVeld.value.trim();
   var term = ruweInvoer.toLowerCase();
   invoerVeld.value = '';
+  updateZoekWisKnop();
 
   if (!term) {
     opgeslagenZoekterm = '';
@@ -2633,8 +2635,24 @@ async function voerZoekactieUit() {
 }
 
 var zoekVeldEl = document.getElementById('zoekGemeente');
+var zoekWisKnopEl = document.getElementById('zoekWisKnop');
+
+function updateZoekWisKnop() {
+  if (!zoekWisKnopEl || !zoekVeldEl) return;
+  zoekWisKnopEl.classList.toggle('zichtbaar', zoekVeldEl.value.length > 0);
+}
+
+if (zoekWisKnopEl) {
+  zoekWisKnopEl.addEventListener('click', function() {
+    zoekVeldEl.value = '';
+    updateZoekWisKnop();
+    sluitZoekSuggesties();
+    zoekVeldEl.focus();
+  });
+}
 
 zoekVeldEl.addEventListener('input', function() {
+  updateZoekWisKnop();
   toonZoekSuggesties(this.value);
 });
 
