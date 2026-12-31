@@ -18,6 +18,17 @@ function maakRestaurantSlug(plek) {
   return `${maakSlug(plek.naam)}-${maakSlug(plek.gemeente)}`;
 }
 
+function berekenAfstandKm(lat1, lon1, lat2, lon2) {
+  const R = 6371;
+  const dLat = (lat2 - lat1) * Math.PI / 180;
+  const dLon = (lon2 - lon1) * Math.PI / 180;
+  const a =
+    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+    Math.sin(dLon / 2) * Math.sin(dLon / 2);
+  return R * (2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
+}
+
 function schoonAdres(adres) {
   return String(adres || '')
     .replace(/,\s*(Belgium|België|Belgique)\s*$/i, '')
@@ -230,7 +241,7 @@ function maakSubpaginaMenuHtml(prefix) {
       </nav>`;
 }
 
-function genereerRestaurantPagina(plek) {
+function genereerRestaurantPagina(plek, allePlekken) {
   const slug = plek.slug || maakRestaurantSlug(plek);
   const gemeenteSlug = maakSlug(plek.gemeente);
   const paginaUrl = `${SITE_URL}/restaurant/${slug}.html`;
@@ -312,7 +323,10 @@ function genereerRestaurantPagina(plek) {
       <div class="kaart-foto-slider" id="paginaFotoSlider">
         ${toonFotos.map((fotoUrl, i) => `<div class="kaart-slide-item"><img src="${escapeHtml(fotoUrl)}" alt="${isPlaceholder ? `Illustratie ${escapeHtml(plek.type || 'Speeltuin')}` : `Foto ${i + 1} van ${escapeHtml(plek.naam)}`}" class="kaart-slide-img" loading="lazy" onerror="if(this.src.indexOf('${standaardFoto.replace('..', '')}')===-1){this.src='${standaardFoto}';}else{this.parentElement.remove();}"></div>`).join('')}
       </div>
-      ${isPlaceholder ? `<a href="../index.html?wijzig=${encodeURIComponent(slug)}" class="placeholder-foto-badge">${cameraSvg}<span>Illustratieve foto · <strong>Heb jij een echte foto?</strong></span></a>` : ''}
+            ${isPlaceholder
+        ? `<a href="../index.html?wijzig=${encodeURIComponent(slug)}" class="placeholder-foto-badge">${cameraSvg}<span>Illustratieve foto · <strong>Heb jij een echte foto?</strong></span></a>`
+        : `<span class="detail-vergroten-hint" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line><line x1="11" y1="8" x2="11" y2="14"></line><line x1="8" y1="11" x2="14" y2="11"></line></svg><span>Vergroten</span></span>`
+      }
       ${toonFotos.length > 1 ? `
       <span class="foto-teller-badge" id="paginaFotoTeller">1 / ${toonFotos.length} foto's</span>
       <div class="foto-dots" id="paginaFotoDots">
@@ -343,7 +357,7 @@ function genereerRestaurantPagina(plek) {
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800&display=swap">
-  <link rel="stylesheet" href="../layout.css">
+  <link rel="stylesheet" href="../layout.css?v=2">
   <script defer src="https://cloud.umami.is/script.js" data-website-id="df4acbd6-4e85-40fd-96d8-1c6dec4dfb82"></script>
   <script type="application/ld+json">${JSON.stringify(jsonLd)}</script>
   ${broodkruimel.schemaScript}
@@ -356,9 +370,9 @@ function genereerRestaurantPagina(plek) {
       </span>
       ${maakSubpaginaMenuHtml('../')}
       <div class="header-inner">
-        <a href="../index.html" class="header-badge header-badge-link">← Terug naar kaart &amp; overzicht</a>
         <h1>${escapeHtml(plek.naam)}</h1>
-        <p>${escapeHtml(plek.gemeente)} · ${escapeHtml(plek.type || 'Speeltuin')}</p>
+        <span class="header-accent-streep" aria-hidden="true"></span>
+        <p><span class="header-titel-accent">${escapeHtml(plek.gemeente)}</span> · ${escapeHtml(plek.type || 'Speeltuin')}</p>
       </div>
     </header>
   </div>
@@ -384,7 +398,7 @@ function genereerRestaurantPagina(plek) {
 
           <h3 class="detail-subtitel">Kindvriendelijke voorzieningen</h3>
           <div class="detail-voorzieningen-grid">
-            <div class="detail-voorz-tegel voorz-menu ${plek.kindermenu === true ? 'aanwezig' : ''}">
+            <div class="detail-voorz-tegel voorz-menu ${plek.kindermenu === true ? 'aanwezig' : (plek.kindermenu === false ? 'niet-aanwezig' : '')}">
               <span class="detail-voorz-icoon">${bestekSvg}</span>
               <div class="detail-voorz-tekst">
                 <strong>Kindermenu</strong>
@@ -392,7 +406,7 @@ function genereerRestaurantPagina(plek) {
               </div>
             </div>
 
-            <div class="detail-voorz-tegel voorz-stoel ${plek.kinderstoelen === true ? 'aanwezig' : ''}">
+            <div class="detail-voorz-tegel voorz-stoel ${plek.kinderstoelen === true ? 'aanwezig' : (plek.kinderstoelen === false ? 'niet-aanwezig' : '')}">
               <span class="detail-voorz-icoon">${stoelSvg}</span>
               <div class="detail-voorz-tekst">
                 <strong>Kinderstoelen</strong>
@@ -400,7 +414,7 @@ function genereerRestaurantPagina(plek) {
               </div>
             </div>
 
-            <div class="detail-voorz-tegel voorz-luier ${plek.verschoontafel === true ? 'aanwezig' : ''}">
+            <div class="detail-voorz-tegel voorz-luier ${plek.verschoontafel === true ? 'aanwezig' : (plek.verschoontafel === false ? 'niet-aanwezig' : '')}">
               <span class="detail-voorz-icoon">${babySvg}</span>
               <div class="detail-voorz-tekst">
                 <strong>Verschoontafel</strong>
@@ -445,21 +459,77 @@ function genereerRestaurantPagina(plek) {
             </div>
             <a class="actie-knop zijbalk-kaart-link" href="../index.html#${slug}">Bekijk op de kaart</a>
             <button type="button" id="deelPlekjeKnop" class="actie-knop deel-knop">${deelSvg}<span>Deel dit plekje</span></button>
-            <a href="../index.html?wijzig=${encodeURIComponent(slug)}" class="meld-fout-link zijbalk-fout-link">Klopt er iets niet of is deze zaak gesloten? Meld het ons</a>
+            <a href="../index.html?wijzig=${encodeURIComponent(slug)}" class="zijbalk-fout-knop">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+              <span>Foutje melden of wijziging doorgeven</span>
+            </a>
           </div>
         </aside>
       </div>
     </article>
+
+    ${(() => {
+      const overige = (allePlekken || []).filter(p => (p.slug || maakRestaurantSlug(p)) !== slug);
+      const zelfdeGemeente = overige.filter(p => (p.gemeente || '').trim().toLowerCase() === (plek.gemeente || '').trim().toLowerCase());
+      const buitenGemeente = overige
+        .filter(p => (p.gemeente || '').trim().toLowerCase() !== (plek.gemeente || '').trim().toLowerCase())
+        .map(p => ({
+          ...p,
+          afstandKm: berekenAfstandKm(plek.lat, plek.lng, p.lat, p.lng) * 1.25
+        }))
+        .sort((a, b) => a.afstandKm - b.afstandKm);
+
+      const aanbevolen = zelfdeGemeente.concat(buitenGemeente).slice(0, 3);
+      if (aanbevolen.length === 0) return '';
+
+      const heeftBuitenGemeente = aanbevolen.some(p => p.afstandKm !== undefined);
+      const sectieTitel = heeftBuitenGemeente
+        ? `Nog meer adresjes in de buurt van ${escapeHtml(plek.gemeente)}`
+        : `Nog meer adresjes in ${escapeHtml(plek.gemeente)}`;
+
+      const kaarten = aanbevolen.map(ander => {
+        const aSlug = ander.slug || maakRestaurantSlug(ander);
+        const aCat = String(ander.categorie || 'buiten').toLowerCase();
+        const aFallback = `../images/${aCat === 'binnen' || aCat === 'beide' ? aCat : 'buiten'}.jpg`;
+        const aFoto = (ander.fotos && ander.fotos[0]) ? ander.fotos[0] : aFallback;
+        const afstandLabel = ander.afstandKm !== undefined
+          ? `<span class="meer-kaart-locatie">${escapeHtml(ander.gemeente)} · ~${ander.afstandKm.toFixed(1).replace('.', ',')} km</span>`
+          : `<span class="meer-kaart-locatie">${escapeHtml(ander.gemeente)}</span>`;
+
+        return `<a href="${aSlug}.html" class="meer-kaart">
+          <img src="${escapeHtml(aFoto)}" alt="${escapeHtml(ander.naam)}" class="meer-kaart-foto" loading="lazy" onerror="this.src='${aFallback}';">
+          <div class="meer-kaart-body">
+            <div class="meer-kaart-meta">
+              <span class="speel-pill speel-${escapeHtml(ander.categorie || 'buiten')}">${escapeHtml(ander.type || 'Speeltuin')}</span>
+              ${afstandLabel}
+            </div>
+            <h3>${escapeHtml(ander.naam)}</h3>
+            <p>${escapeHtml(ander.info || '')}</p>
+          </div>
+        </a>`;
+      }).join('\n        ');
+
+      return `<section class="meer-in-gemeente-sectie" aria-label="${sectieTitel}">
+      <div class="meer-in-gemeente-header">
+        <h2>${sectieTitel}</h2>
+        <a href="../index.html?q=${encodeURIComponent(plek.gemeente)}" class="meer-in-gemeente-link">Bekijk deze regio op de kaart →</a>
+      </div>
+      <div class="meer-in-gemeente-grid">
+        ${kaarten}
+      </div>
+    </section>`;
+    })()}
   </main>
 
   <footer class="container subpagina-footer">
     <div class="subpagina-footer-inner">
-      <p class="subpagina-footer-links">
+            <p class="subpagina-footer-links">
         <a href="../index.html">Interactieve kaart</a> ·
         <a href="../gemeenten.html">Alle gemeenten (A–Z)</a> ·
-        <a href="../over-ons.html">Over ons</a>
+        <a href="../over-ons.html">Over ons</a> ·
+        <a href="../index.html?suggestie=1">Adresje doorgeven</a>
       </p>
-      <p class="subpagina-footer-copy">&copy; 2026 Kindvriendelijk Uit Eten België — Alle rechten voorbehouden</p>
+      <p class="subpagina-footer-copy">&copy; 2026 Kindvriendelijke Restaurants België — Alle rechten voorbehouden</p>
     </div>
   </footer>
 
@@ -956,7 +1026,7 @@ function genereerGemeentePagina(gemeente, plekken) {
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800&display=swap">
-  <link rel="stylesheet" href="../layout.css">
+  <link rel="stylesheet" href="../layout.css?v=2">
   <script defer src="https://cloud.umami.is/script.js" data-website-id="df4acbd6-4e85-40fd-96d8-1c6dec4dfb82"></script>
   ${broodkruimel.schemaScript}
 </head>
@@ -968,31 +1038,35 @@ function genereerGemeentePagina(gemeente, plekken) {
       </span>
       ${maakSubpaginaMenuHtml('../')}
       <div class="header-inner">
-        <a href="../index.html" class="header-badge header-badge-link">← Terug naar heel België</a>
-        <h1>Kindvriendelijk uit eten in ${escapeHtml(gemeente)}</h1>
+        <h1>Kindvriendelijk uit eten in <span class="header-titel-accent">${escapeHtml(gemeente)}</span></h1>
+        <span class="header-accent-streep" aria-hidden="true"></span>
         <p>${plekken.length} adresje(s) met binnen- of buitenspeeltuin gevonden in ${escapeHtml(gemeente)}.</p>
       </div>
     </header>
   </div>
 
-  <main class="container subpagina-container subpagina-container--smal">
+  <main class="container subpagina-container subpagina-container--medium">
     <section class="zoek-paneel">
       ${broodkruimel.html}
+      <div class="gemeente-kaart-balk">
+        <span>Liever de ligging van deze adresjes bekijken?</span>
+        <a href="../index.html?q=${encodeURIComponent(gemeente)}" class="gemeente-kaart-knop">Open ${escapeHtml(gemeente)} op de kaart →</a>
+      </div>
       ${kaartjesHtml}
     </section>
   </main>
 
-  <footer class="container subpagina-footer" style="max-width:820px;">
+  <footer class="container subpagina-footer subpagina-footer--medium">
     <div class="subpagina-footer-inner">
       <p class="subpagina-footer-links">
         <a href="../index.html">Interactieve kaart</a> ·
         <a href="../gemeenten.html">Alle gemeenten (A–Z)</a> ·
-        <a href="../over-ons.html">Over ons</a>
+        <a href="../over-ons.html">Over ons</a> ·
+        <a href="../index.html?suggestie=1">Adresje doorgeven</a>
       </p>
-      <p class="subpagina-footer-copy">&copy; 2026 Kindvriendelijk Uit Eten België — Alle rechten voorbehouden</p>
+      <p class="subpagina-footer-copy">&copy; 2026 Kindvriendelijke Restaurants België — Alle rechten voorbehouden</p>
     </div>
   </footer>
-
   <script>
     document.querySelectorAll('.gemeente-media-box').forEach(function(box) {
       var slider = box.querySelector('.kaart-foto-slider');
@@ -1203,15 +1277,18 @@ async function run() {
     { loc: `${SITE_URL}/`, priority: '1.0', changefreq: 'daily' }
   ];
 
-  // 1. Bouw pagina per restaurant
+  // 0. Groepeer eerst per gemeente zodat we gerelateerde adresjes kunnen tonen
   adresjes.forEach(plek => {
-    const slug = plek.slug;
-    fs.writeFileSync(path.join('restaurant', `${slug}.html`), genereerRestaurantPagina(plek), 'utf8');
-    sitemapUrls.push({ loc: `${SITE_URL}/restaurant/${slug}.html`, priority: '0.8', changefreq: 'weekly' });
-
     const gem = (plek.gemeente || 'Overig').trim();
     if (!perGemeente[gem]) perGemeente[gem] = [];
     perGemeente[gem].push(plek);
+  });
+
+  // 1. Bouw pagina per restaurant
+  adresjes.forEach(plek => {
+    const slug = plek.slug;
+    fs.writeFileSync(path.join('restaurant', `${slug}.html`), genereerRestaurantPagina(plek, adresjes), 'utf8');
+    sitemapUrls.push({ loc: `${SITE_URL}/restaurant/${slug}.html`, priority: '0.8', changefreq: 'weekly' });
   });
 
   // 2. Bouw pagina per gemeente
@@ -1258,50 +1335,146 @@ async function run() {
     { naam: 'Alle gemeenten (A–Z)' }
   ]);
 
+  const gemeentenPerLetter = {};
+  gesorteerdeGemeenten.forEach(g => {
+    const eersteLetter = g.normalize('NFD').replace(/[\u0300-\u036f]/g, '').charAt(0).toUpperCase();
+    const letter = /[A-Z]/.test(eersteLetter) ? eersteLetter : '#';
+    if (!gemeentenPerLetter[letter]) gemeentenPerLetter[letter] = [];
+    gemeentenPerLetter[letter].push(g);
+  });
+
+  const beschikbareLetters = Object.keys(gemeentenPerLetter).sort();
+
+  const letterNavHtml = beschikbareLetters
+    .map(letter => `<a href="#letter-${letter}" class="az-letter-knop">${letter}</a>`)
+    .join('');
+
+  const letterGroepenHtml = beschikbareLetters.map(letter => {
+    const tegels = gemeentenPerLetter[letter].map(g => {
+      const zoekNaam = g.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+      return `<a href="gemeente/${maakSlug(g)}.html" class="gemeente-tegel" data-naam="${escapeHtml(zoekNaam)}">
+        <span>${escapeHtml(g)}</span>
+        <span class="gemeente-tegel-aantal">${perGemeente[g].length}</span>
+      </a>`;
+    }).join('\n          ');
+
+    return `<div class="az-letter-groep" id="letter-${letter}">
+        <h2 class="az-letter-kop">${letter}</h2>
+        <div class="gemeenten-grid">
+          ${tegels}
+        </div>
+      </div>`;
+  }).join('\n      ');
+
   const overzichtHtml = `<!DOCTYPE html>
 <html lang="nl-BE">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Alle gemeenten &amp; kindvriendelijke restaurants (A–Z) | Kindvriendelijk Uit Eten</title>
+  <title>Alle gemeenten &amp; kindvriendelijke restaurants (A–Z) | Kindvriendelijke Restaurants</title>
+  <meta name="description" content="Bekijk het volledige A-Z overzicht van alle ${gesorteerdeGemeenten.length} Belgische gemeenten met kindvriendelijke restaurants, brasserieën en cafés met speeltuin.">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="${SITE_URL}/gemeenten.html">
   <link rel="icon" type="image/svg+xml" href="favicon.svg?v=3">
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
-  <link rel="stylesheet" href="layout.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800&display=swap">
+  <link rel="stylesheet" href="layout.css?v=2">
   <script defer src="https://cloud.umami.is/script.js" data-website-id="df4acbd6-4e85-40fd-96d8-1c6dec4dfb82"></script>
   ${overzichtBroodkruimel.schemaScript}
 </head>
 <body>
-    <div class="header-wrapper">
+  <div class="header-wrapper">
     <header class="site-header site-header--compact">
       <span class="header-decoratie" aria-hidden="true">
         <span class="header-bollen"></span>
       </span>
       ${maakSubpaginaMenuHtml('')}
       <div class="header-inner">
-        <a href="index.html" class="header-badge" style="text-decoration:none;">← Terug naar kaart &amp; zoeken</a>
-        <h1 style="font-size:32px;">Overzicht per gemeente (A–Z)</h1>
-        <p>Kies een gemeente om alle kindvriendelijke restaurants en cafés met speeltuin te bekijken.</p>
+        <h1>Overzicht per gemeente <span class="header-titel-accent">(A–Z)</span></h1>
+        <span class="header-accent-streep" aria-hidden="true"></span>
+        <p>${gesorteerdeGemeenten.length} gemeenten en ${adresjes.length} kindvriendelijke adresjes in heel België.</p>
       </div>
     </header>
   </div>
-  <main class="container" style="max-width: 820px; margin-top: -24px;">
+  <main class="container subpagina-container subpagina-container--medium">
     <section class="zoek-paneel">
       ${overzichtBroodkruimel.html}
-      <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px;">
-        ${gesorteerdeGemeenten.map(g => `<a href="gemeente/${maakSlug(g)}.html" style="color: #2b7a78; text-decoration: none; background: #f8faf8; border: 1px solid #e5e9e5; padding: 10px 14px; border-radius: 10px; font-weight: 600; font-size: 14px;">${escapeHtml(g)} <span style="color:#6c7a73; font-weight:400;">(${perGemeente[g].length})</span></a>`).join('\n        ')}
+
+      <div class="az-zoekbalk-wrapper">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input type="search" id="azGemeenteZoek" class="az-zoek-input" placeholder="Filter snel op gemeentenaam..." aria-label="Filter snel op gemeentenaam">
       </div>
+
+      <nav class="az-letter-balk" id="azLetterBalk" aria-label="Spring naar beginletter">
+        ${letterNavHtml}
+      </nav>
+
+      ${letterGroepenHtml}
+
+      <p id="azGeenResultaat" class="az-geen-resultaat">Geen gemeenten gevonden met deze zoekterm.</p>
     </section>
   </main>
-  <footer class="container" style="max-width: 820px; text-align: center; font-size: 12.5px; color: #6c7a73; padding-top: 8px; padding-bottom: 28px;">
-    <div style="border-top: 1px solid #dce3df; padding-top: 16px;">
-      <p style="margin: 0 0 6px;">
-        <a href="index.html" style="color: #2b7a78; font-weight: 600; text-decoration: none;">Interactieve kaart</a>
+  <footer class="container subpagina-footer subpagina-footer--medium">
+    <div class="subpagina-footer-inner">
+      <p class="subpagina-footer-links">
+        <a href="index.html">Interactieve kaart</a> ·
+        <a href="over-ons.html">Over ons</a> ·
+        <a href="index.html?suggestie=1">Adresje doorgeven</a>
       </p>
-      <p style="margin: 0;">&copy; 2026 Kindvriendelijk Uit Eten België — Alle rechten voorbehouden</p>
+      <p class="subpagina-footer-copy">&copy; 2026 Kindvriendelijke Restaurants België — Alle rechten voorbehouden</p>
     </div>
   </footer>
+  <script>
+    (function() {
+      var zoekVeld = document.getElementById('azGemeenteZoek');
+      var groepen = document.querySelectorAll('.az-letter-groep');
+      var letterBalk = document.getElementById('azLetterBalk');
+      var geenRes = document.getElementById('azGeenResultaat');
+
+      if (zoekVeld) {
+        zoekVeld.addEventListener('input', function() {
+          var term = this.value.toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').trim();
+          var totaalZichtbaar = 0;
+
+          if (letterBalk) letterBalk.style.display = term ? 'none' : 'flex';
+
+          groepen.forEach(function(groep) {
+            var tegels = groep.querySelectorAll('.gemeente-tegel');
+            var groepZichtbaar = 0;
+
+            tegels.forEach(function(tegel) {
+              var match = !term || (tegel.dataset.naam || '').includes(term);
+              tegel.style.display = match ? '' : 'none';
+              if (match) groepZichtbaar++;
+            });
+
+            groep.style.display = groepZichtbaar > 0 ? '' : 'none';
+            totaalZichtbaar += groepZichtbaar;
+          });
+
+          if (geenRes) geenRes.style.display = totaalZichtbaar === 0 ? 'block' : 'none';
+        });
+      }
+
+      document.addEventListener('click', function(e) {
+        var dropdown = document.querySelector('.header-dropdown');
+        if (dropdown && !dropdown.contains(e.target)) {
+          var lijst = dropdown.querySelector('.header-dropdown-lijst');
+          var knop = dropdown.querySelector('.header-menu-knop');
+          if (lijst) lijst.classList.remove('open');
+          if (knop) {
+            knop.classList.remove('open');
+            knop.setAttribute('aria-expanded', 'false');
+          }
+        }
+      });
+    })();
+  </script>
 </body>
 </html>`;
 

@@ -158,8 +158,33 @@ function verwerkStartActies() {
   var urlParams = new URLSearchParams(window.location.search);
   var zoekQuery = urlParams.get('q');
   if (zoekQuery) {
-    opgeslagenZoekterm = zoekQuery.toLowerCase().trim();
-    pasFiltersToe(false);
+    var schoonQuery = zoekQuery.trim();
+    if (history.replaceState) {
+      history.replaceState(null, '', window.location.pathname);
+    }
+
+    var gevondenGem = (typeof ALLE_BELGISCHE_GEMEENTEN !== 'undefined')
+      ? ALLE_BELGISCHE_GEMEENTEN.find(function(item) {
+          return normaliseerZoektekst(item.naam) === normaliseerZoektekst(schoonQuery);
+        })
+      : null;
+
+    if (gevondenGem) {
+      stelLocatieInOpKaart(gevondenGem.lat, gevondenGem.lng, gevondenGem.naam, false);
+      setTimeout(scrollNaarResultaten, 150);
+    } else {
+      var plekInGem = adresjes.find(function(p) {
+        return normaliseerZoektekst(p.gemeente) === normaliseerZoektekst(schoonQuery);
+      });
+      if (plekInGem) {
+        stelLocatieInOpKaart(plekInGem.lat, plekInGem.lng, plekInGem.gemeente, false);
+        setTimeout(scrollNaarResultaten, 150);
+      } else {
+        opgeslagenZoekterm = schoonQuery.toLowerCase();
+        pasFiltersToe(false);
+        setTimeout(scrollNaarResultaten, 150);
+      }
+    }
   }
 
   if (urlParams.get('contact') === '1') {
@@ -253,7 +278,10 @@ async function laadRestaurantsUitSheet() {
       var cacheData = JSON.parse(opgeslagen);
       if (Array.isArray(cacheData) && cacheData.length > 0) {
         adresjes = verwerkRuweData(cacheData);
-        pasFiltersToe(false);
+        var heeftStartActie = window.location.search.includes('q=') || window.location.hash.length > 1;
+        if (!heeftStartActie) {
+          pasFiltersToe(false);
+        }
         verwerkStartActies();
         hadCache = true;
       }
@@ -277,8 +305,10 @@ async function laadRestaurantsUitSheet() {
 
       toonStatusMelding('');
       kaart.invalidateSize(true);
-      // Behoud kaartpositie als de gebruiker intussen al aan het slepen/zoomen was
-      pasFiltersToe(hadCache);
+      var heeftStartActieNu = window.location.search.includes('q=') || window.location.hash.length > 1;
+      if (hashAlAfgehandeld || !heeftStartActieNu) {
+        pasFiltersToe(hadCache || hashAlAfgehandeld);
+      }
       verwerkStartActies();
     }
   } catch (error) {
@@ -998,6 +1028,42 @@ function toonLijst(resultaten) {
     }
 
     infoKolom.appendChild(badgesKolom);
+
+    // Mini-icoontjes voor aanwezige kindvriendelijke voorzieningen
+    var miniVoorzLijst = [];
+    if (plek.kindermenu === true) {
+      miniVoorzLijst.push({
+        label: 'Kindermenu aanwezig',
+        svg: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>'
+      });
+    }
+    if (plek.kinderstoelen === true) {
+      miniVoorzLijst.push({
+        label: 'Kinderstoelen aanwezig',
+        svg: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 19v-8a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8"/><path d="M6 14h12"/><path d="M8 9V4h8v5"/></svg>'
+      });
+    }
+    if (plek.verschoontafel === true) {
+      miniVoorzLijst.push({
+        label: 'Verschoontafel aanwezig',
+        svg: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M6 20v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/></svg>'
+      });
+    }
+
+    if (miniVoorzLijst.length > 0) {
+      var miniRij = document.createElement('div');
+      miniRij.className = 'kaart-mini-voorz';
+      miniVoorzLijst.forEach(function(item) {
+        var span = document.createElement('span');
+        span.className = 'mini-voorz-icoon';
+        span.title = item.label;
+        span.setAttribute('aria-label', item.label);
+        span.innerHTML = item.svg;
+        miniRij.appendChild(span);
+      });
+      infoKolom.appendChild(miniRij);
+    }
+
     kaartje.appendChild(infoKolom);
 
     // 2. RECHTERKOLOM: Swipebare fotocarrousel (of eigen placeholder-afbeelding) + afstand-pil
@@ -1048,6 +1114,22 @@ function toonLijst(resultaten) {
     });
 
     mediaBox.appendChild(slider);
+
+    if (isPlaceholder) {
+      var illustratiePil = document.createElement('button');
+      illustratiePil.type = 'button';
+      illustratiePil.className = 'foto-illustratie-pil';
+      illustratiePil.title = 'Heb jij een echte foto van ' + plek.naam + '? Klik om door te sturen';
+      illustratiePil.innerHTML =
+        '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>' +
+        '<span class="pil-tekst-standaard">Illustratie</span>' +
+        '<span class="pil-tekst-hover">Foto insturen?</span>';
+      illustratiePil.addEventListener('click', function(e) {
+        e.stopPropagation();
+        openSuggestieVoorWijziging(plek);
+      });
+      mediaBox.appendChild(illustratiePil);
+    }
 
     // Bolletjes + klikbare pijltjes (‹ en ›) voor op desktop
     if (geldigeFotos.length > 1) {
@@ -1238,6 +1320,22 @@ function toonPinnetjes(resultaten) {
 
     popupMediaBox.appendChild(popupSlider);
 
+    if (isPopupPlaceholder) {
+      var popupIllustratiePil = document.createElement('button');
+      popupIllustratiePil.type = 'button';
+      popupIllustratiePil.className = 'foto-illustratie-pil';
+      popupIllustratiePil.title = 'Heb jij een echte foto van ' + plek.naam + '? Klik om door te sturen';
+      popupIllustratiePil.innerHTML =
+        '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>' +
+        '<span class="pil-tekst-standaard">Illustratie</span>' +
+        '<span class="pil-tekst-hover">Foto insturen?</span>';
+      popupIllustratiePil.addEventListener('click', function(e) {
+        e.stopPropagation();
+        openSuggestieVoorWijziging(plek);
+      });
+      popupMediaBox.appendChild(popupIllustratiePil);
+    }
+
     if (popupFotos.length > 1) {
       var popupDots = document.createElement('div');
       popupDots.className = 'foto-dots';
@@ -1380,11 +1478,22 @@ function stelLocatieInOpKaart(lat, lng, label, isGps) {
   var isMobielLijst = window.innerWidth <= 850 && resultatenSectie && resultatenSectie.classList.contains('toon-lijst');
 
   verplaatsKaartAutomatisch(function() {
+    kaart.invalidateSize(true);
     kaart.setView([lat, lng], 12, { animate: false });
   });
 
   filterOpKaartGebied = !isMobielLijst;
   pasFiltersToe(true);
+
+  setTimeout(function() {
+    verplaatsKaartAutomatisch(function() {
+      kaart.invalidateSize(true);
+      kaart.setView([lat, lng], 12, { animate: false });
+    });
+    if (!isMobielLijst) {
+      pasFiltersToe(true);
+    }
+  }, 250);
 }
 
 function zoekInMijnBuurt() {
@@ -1417,43 +1526,71 @@ function toonHeelDeRegio() {
 }
 
 // =====================================
-// FILTERKNOPPEN & RESET
+// FILTERVENSTER, KNOPPEN & RESET
 // =====================================
 
+function openMobielFilterSheet() {
+  var sheet = document.getElementById('mobielFilterSheet');
+  if (!sheet) return;
+  laatstActiefElement = document.activeElement;
+  sheet.classList.add('open');
+  document.body.style.overflow = 'hidden';
+  updateMobielSheetKnopTekst();
+
+  var sluitKnop = sheet.querySelector('.modal-sluiten');
+  if (sluitKnop) sluitKnop.focus();
+}
+
+function sluitMobielFilterSheet() {
+  var sheet = document.getElementById('mobielFilterSheet');
+  if (!sheet || !sheet.classList.contains('open')) return;
+  sheet.classList.remove('open');
+  document.body.style.overflow = '';
+
+  if (laatstActiefElement && typeof laatstActiefElement.focus === 'function') {
+    laatstActiefElement.focus();
+  }
+}
+
+// =====================================
+// FILTERVENSTER, KNOPPEN & RESET
+// =====================================
+
+function openFilterVenster() {
+  var venster = document.getElementById('filterVenster');
+  if (!venster) return;
+  laatstActiefElement = document.activeElement;
+  venster.classList.add('open');
+  document.body.style.overflow = 'hidden';
+  updateFilterVensterKnopTekst();
+
+  var sluitKnop = document.getElementById('filterVensterSluitKnop');
+  if (sluitKnop) sluitKnop.focus();
+}
+
+function sluitFilterVenster() {
+  var venster = document.getElementById('filterVenster');
+  if (!venster || !venster.classList.contains('open')) return;
+  venster.classList.remove('open');
+  document.body.style.overflow = '';
+
+  if (laatstActiefElement && typeof laatstActiefElement.focus === 'function') {
+    laatstActiefElement.focus();
+  }
+}
+
 function wisselFiltersPaneel() {
-  var paneel = document.getElementById('uitklapFilters');
-  var knop = document.getElementById('filterToggleKnop');
-  if (!paneel || !knop) return;
-
-  var isOpen = paneel.classList.toggle('open');
-  knop.classList.toggle('open', isOpen);
-  knop.setAttribute('aria-expanded', String(isOpen));
+  openFilterVenster();
 }
 
-function sluitFiltersPaneel() {
-  var paneel = document.getElementById('uitklapFilters');
-  var knop = document.getElementById('filterToggleKnop');
-  if (paneel) paneel.classList.remove('open');
-  if (knop) {
-    knop.classList.remove('open');
-    knop.setAttribute('aria-expanded', 'false');
-  }
+function updateFilterVensterKnopTekst() {
+  var knop = document.getElementById('filterVensterToonKnop');
+  if (!knop) return;
+  var aantal = haalGefilterdeAdressen().length;
+  knop.textContent = 'Toon ' + aantal + ' adresje' + (aantal === 1 ? '' : 's');
 }
-
-document.addEventListener('click', function(e) {
-  var paneel = document.getElementById('uitklapFilters');
-  var knop = document.getElementById('filterToggleKnop');
-  if (!paneel || !paneel.classList.contains('open')) return;
-
-  if (!paneel.contains(e.target) && (!knop || !knop.contains(e.target))) {
-    sluitFiltersPaneel();
-  }
-});
 
 function updateActieveFilterTeller() {
-  var teller = document.getElementById('actieveFilterTeller');
-  if (!teller) return;
-
   var aantal = 0;
   if (gekozenSpeelFilter !== 'alles') aantal++;
   if (document.getElementById('kindermenu').checked) aantal++;
@@ -1461,25 +1598,42 @@ function updateActieveFilterTeller() {
   if (document.getElementById('verschoontafel').checked) aantal++;
   if (document.getElementById('nuOpen') && document.getElementById('nuOpen').checked) aantal++;
 
-  if (aantal > 0) {
-    teller.textContent = aantal;
-    teller.style.display = 'inline-block';
-  } else {
-    teller.style.display = 'none';
+  ['actieveFilterTeller', 'mobielFilterTeller'].forEach(function(id) {
+    var teller = document.getElementById(id);
+    if (!teller) return;
+    if (aantal > 0) {
+      teller.textContent = aantal;
+      teller.style.display = 'inline-block';
+    } else {
+      teller.style.display = 'none';
+    }
+  });
+
+  var mobHoofdKnop = document.getElementById('mobielFilterHoofdKnop');
+  if (mobHoofdKnop) {
+    mobHoofdKnop.classList.toggle('heeft-filters', aantal > 0);
   }
+
+  document.querySelectorAll('[data-legenda-filter]').forEach(function(knop) {
+    knop.classList.toggle('actief', knop.dataset.legendaFilter === gekozenSpeelFilter);
+  });
+
+  updateFilterVensterKnopTekst();
 }
 
+function toggleLegendaFilter(categorie) {
+  var nieuwFilter = (gekozenSpeelFilter === categorie) ? 'alles' : categorie;
+  var doelKnop = document.querySelector('.filter-knop[data-speel-optie="' + nieuwFilter + '"]');
+  wijzigSpeelFilter(nieuwFilter, doelKnop);
+}
 
 function wijzigSpeelFilter(filter, knop) {
   gekozenSpeelFilter = filter;
-
-  document.querySelectorAll('.filter-knop')
-    .forEach(function(b) {
-      b.classList.remove('actief');
-    });
-
-  knop.classList.add('actief');
-  pasFiltersToe();
+  document.querySelectorAll('.filter-knop').forEach(function(b) {
+    b.classList.remove('actief');
+  });
+  if (knop) knop.classList.add('actief');
+  pasFiltersToe(true);
 }
 
 function resetFilters() {
@@ -2912,8 +3066,8 @@ document.addEventListener('keydown', function(e) {
     sluitRestaurantModal();
     sluitSuggestieModal();
     sluitVakantieModal();
-    sluitFiltersPaneel();
-      ['privacyModal', 'disclaimerModal'].forEach(function(id) {
+    sluitFilterVenster();
+    ['privacyModal', 'disclaimerModal'].forEach(function(id) {
       var m = document.getElementById(id);
       if (m && m.style.display === 'flex') {
         m.style.display = 'none';
@@ -2925,9 +3079,9 @@ document.addEventListener('keydown', function(e) {
   }
 
   if (e.key === 'Tab') {
-    var openModals = ['restaurantModal', 'suggestieModal', 'vakantieModal', 'privacyModal', 'disclaimerModal']
+    var openModals = ['restaurantModal', 'suggestieModal', 'vakantieModal', 'privacyModal', 'disclaimerModal', 'filterVenster']
       .map(function(id) { return document.getElementById(id); })
-      .filter(function(el) { return el && el.style.display === 'flex'; });
+      .filter(function(el) { return el && (el.style.display === 'flex' || el.classList.contains('open')); });
 
     if (openModals.length === 0) return;
     var actieveModal = openModals[openModals.length - 1];

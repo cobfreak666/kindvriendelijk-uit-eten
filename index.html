@@ -58,6 +58,13 @@
 </script>
 
 
+
+
+
+
+
+
+
   <link rel="preconnect" href="https://google.com" crossorigin>
   <link rel="preconnect" href="https://googleusercontent.com" crossorigin>
   <link rel="preconnect" href="https://openstreetmap.org" crossorigin>
@@ -136,7 +143,6 @@
           </svg>
           De gids voor gezinnen in heel België
         </span>
-      </div>
 
         <h1>Kindvriendelijk Uit Eten</h1>
         <p>Ontdek de leukste restaurants, brasserieën en cafés met binnen- of buitenspeeltuin waar jij rustig tafelt en je kinderen veilig spelen.</p>
@@ -222,7 +228,7 @@
             <h2>Onze adresjes</h2>
             <p id="resultaatAantal"></p>
           </div>
-            <button type="button" class="filter-toggle-knop" id="filterToggleKnop" aria-expanded="false" aria-controls="uitklapFilters" onclick="wisselFiltersPaneel()">
+            <button type="button" class="filter-toggle-knop" id="filterToggleKnop" aria-expanded="false" aria-controls="filterVenster" onclick="wisselFiltersPaneel()">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <line x1="4" y1="21" x2="4" y2="14"></line>
               <line x1="4" y1="10" x2="4" y2="3"></line>
@@ -237,41 +243,6 @@
             <span>Filters</span>
             <span id="actieveFilterTeller" class="filter-teller" style="display:none;">0</span>
           </button>
-
-
-        </div>
-    <div id="uitklapFilters" class="uitklap-filters">
-          <h3>Speelmogelijkheden</h3>
-        <div class="filter-groep">
-            <button type="button" class="filter-knop actief" onclick="wijzigSpeelFilter('alles', this)">Alles</button>
-            <button type="button" class="filter-knop" onclick="wijzigSpeelFilter('buiten', this)">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px; margin-right:4px;" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>Buiten
-            </button>
-            <button type="button" class="filter-knop" onclick="wijzigSpeelFilter('binnen', this)">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px; margin-right:4px;" aria-hidden="true"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>Binnen
-            </button>
-            <button type="button" class="filter-knop" onclick="wijzigSpeelFilter('beide', this)">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px; margin-right:4px;" aria-hidden="true"><path d="M4 20V8a3 3 0 0 1 6 0c0 3 2 10 10 12"/><path d="M4 13h6"/><path d="M4 17h6"/></svg>Binnen &amp; buiten
-            </button>
-          </div>
-
-          <h3>Kindvriendelijke voorzieningen</h3>
-          <div class="voorzieningen">
-            <label><input type="checkbox" id="kindermenu" onchange="pasFiltersToe()">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px; margin:0 4px;" aria-hidden="true"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>Kindermenu
-            </label>
-            <label><input type="checkbox" id="kinderstoelen" onchange="pasFiltersToe()">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px; margin:0 4px;" aria-hidden="true"><path d="M6 19v-8a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8"/><path d="M6 14h12"/><path d="M8 9V4h8v5"/></svg>Kinderstoelen
-            </label>
-            <label><input type="checkbox" id="verschoontafel" onchange="pasFiltersToe()">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px; margin:0 4px;" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M6 20v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/></svg>Verschoontafel
-            </label>
-            <label class="nu-open-filter"><input type="checkbox" id="nuOpen" onchange="pasFiltersToe(true)">
-              <span class="status-stip open" style="display:inline-block; width:8px; height:8px; border-radius:50%; background:#1e8e54; margin:0 4px 0 3px;"></span>Nu geopend
-            </label>
-          </div>
-
-          <button type="button" class="reset-knop" onclick="resetFilters()">Filters wissen</button>
         </div>
 
         <div id="restaurantLijst"></div>
@@ -283,14 +254,37 @@
       </div>
 
       <div class="kaart-paneel">
-        <div class="kaart-legenda" aria-label="Betekenis van de kaartpinnetjes">
-          <span class="legenda-item"><span class="legenda-stip buiten"></span>Buitenspeeltuin</span>
-          <span class="legenda-item"><span class="legenda-stip binnen"></span>Binnenspeeltuin</span>
-          <span class="legenda-item"><span class="legenda-stip beide"></span>Binnen &amp; buiten</span>
+        <div class="kaart-legenda" role="group" aria-label="Filter op soort speeltuin">
+          <button type="button" class="legenda-item" data-legenda-filter="buiten" onclick="toggleLegendaFilter('buiten')">
+            <span class="legenda-stip buiten"></span><span>Buitenspeeltuin</span>
+          </button>
+          <button type="button" class="legenda-item" data-legenda-filter="binnen" onclick="toggleLegendaFilter('binnen')">
+            <span class="legenda-stip binnen"></span><span>Binnenspeeltuin</span>
+          </button>
+          <button type="button" class="legenda-item" data-legenda-filter="beide" onclick="toggleLegendaFilter('beide')">
+            <span class="legenda-stip beide"></span><span>Binnen &amp; buiten</span>
+          </button>
         </div>
         <div class="kaart-wrapper">
           <div id="kaart"></div>
           <div id="kaartScrollMelding" class="kaart-scroll-melding" aria-hidden="true">Gebruik Ctrl + scroll om op de kaart in te zoomen</div>
+
+          <button type="button" id="mobielFilterHoofdKnop" class="mobiel-kaart-filterknop" onclick="openFilterVenster()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="4" y1="21" x2="4" y2="14"></line>
+              <line x1="4" y1="10" x2="4" y2="3"></line>
+              <line x1="12" y1="21" x2="12" y2="12"></line>
+              <line x1="12" y1="8" x2="12" y2="3"></line>
+              <line x1="20" y1="21" x2="20" y2="16"></line>
+              <line x1="20" y1="12" x2="20" y2="3"></line>
+              <line x1="1" y1="14" x2="7" y2="14"></line>
+              <line x1="9" y1="8" x2="15" y2="8"></line>
+              <line x1="17" y1="16" x2="23" y2="16"></line>
+            </svg>
+            <span>Filters</span>
+            <span id="mobielFilterTeller" class="filter-teller" style="display:none;">0</span>
+          </button>
+
           <button type="button" id="regioResetKnop" class="regio-reset-knop" onclick="toonHeelDeRegio()">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
@@ -314,6 +308,64 @@
     </div>
   </div>
 
+  <!-- Universeel Filtervenster (Desktop Modal + Mobiel Bottom Sheet) -->
+  <div id="filterVenster" class="filter-venster-achtergrond" role="dialog" aria-modal="true" aria-labelledby="filterVensterTitel" onclick="if(event.target===this) sluitFilterVenster()">
+    <div class="filter-venster-inhoud">
+      <div class="filter-venster-greep" aria-hidden="true"></div>
+      <div class="filter-venster-header">
+        <h2 id="filterVensterTitel">Filters</h2>
+        <button type="button" class="modal-sluiten" id="filterVensterSluitKnop" style="position:static;" aria-label="Sluiten" onclick="sluitFilterVenster()">&times;</button>
+      </div>
+
+      <div class="filter-venster-body">
+        <h3>Speelmogelijkheden</h3>
+        <div class="filter-venster-grid">
+          <button type="button" class="filter-knop actief" data-speel-optie="alles" onclick="wijzigSpeelFilter('alles', this)">Alles</button>
+          <button type="button" class="filter-knop" data-speel-optie="buiten" onclick="wijzigSpeelFilter('buiten', this)">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+            <span>Buitenspeeltuin</span>
+          </button>
+          <button type="button" class="filter-knop" data-speel-optie="binnen" onclick="wijzigSpeelFilter('binnen', this)">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+            <span>Binnenspeeltuin</span>
+          </button>
+          <button type="button" class="filter-knop" data-speel-optie="beide" onclick="wijzigSpeelFilter('beide', this)">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V8a3 3 0 0 1 6 0c0 3 2 10 10 12"/><path d="M4 13h6"/><path d="M4 17h6"/></svg>
+            <span>Binnen &amp; buiten</span>
+          </button>
+        </div>
+
+        <h3>Kindvriendelijke voorzieningen</h3>
+        <div class="filter-venster-grid">
+          <label class="filter-venster-tegel">
+            <input type="checkbox" id="kindermenu" onchange="pasFiltersToe(true)">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>
+            <span>Kindermenu</span>
+          </label>
+          <label class="filter-venster-tegel">
+            <input type="checkbox" id="kinderstoelen" onchange="pasFiltersToe(true)">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 19v-8a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8"/><path d="M6 14h12"/><path d="M8 9V4h8v5"/></svg>
+            <span>Kinderstoelen</span>
+          </label>
+          <label class="filter-venster-tegel">
+            <input type="checkbox" id="verschoontafel" onchange="pasFiltersToe(true)">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M6 20v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/></svg>
+            <span>Verschoontafel</span>
+          </label>
+          <label class="filter-venster-tegel">
+            <input type="checkbox" id="nuOpen" onchange="pasFiltersToe(true)">
+            <span class="status-stip open"></span>
+            <span>Nu geopend</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="filter-venster-footer">
+        <button type="button" class="filter-venster-wis" onclick="resetFilters()">Alles wissen</button>
+        <button type="button" class="zoek-knop filter-venster-toon" id="filterVensterToonKnop" onclick="sluitFilterVenster()">Toon adresjes</button>
+      </div>
+    </div>
+  </div>
 
   <!-- Suggestiebalk & SEO-uitleg onderaan de pagina -->
     <footer class="container">
