@@ -1715,7 +1715,7 @@ function openRestaurantModal(plek) {
   modalMediaBox.appendChild(modalSlider);
 
   if (isModalPlaceholder) {
-    var cameraSvg = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1-2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>';
+    var cameraSvg = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>';
     var placeholderBadge = document.createElement('button');
     placeholderBadge.type = 'button';
     placeholderBadge.className = 'placeholder-foto-badge';
@@ -1725,6 +1725,12 @@ function openRestaurantModal(plek) {
       openSuggestieVoorWijziging(plek);
     });
     modalMediaBox.appendChild(placeholderBadge);
+  } else {
+    var vergrotenHint = document.createElement('span');
+    vergrotenHint.className = 'detail-vergroten-hint modal-vergroten-hint';
+    vergrotenHint.setAttribute('aria-hidden', 'true');
+    vergrotenHint.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line><line x1="11" y1="8" x2="11" y2="14"></line><line x1="8" y1="11" x2="14" y2="11"></line></svg><span>Vergroten</span>';
+    modalMediaBox.appendChild(vergrotenHint);
   }
 
   if (modalFotos.length > 1) {
@@ -1895,11 +1901,13 @@ speelBadge.textContent = plek.type;
   grid.className = 'voorzieningen-grid';
 
   function maakTegel(icoon, naam, waarde) {
+    var extraKlasse = waarde === true ? ' aanwezig' : (waarde === false ? ' niet-aanwezig' : '');
     var tegel = document.createElement('div');
-    tegel.className = 'voorziening-tegel' + (waarde === true ? ' aanwezig' : '');
+    tegel.className = 'voorziening-tegel' + extraKlasse;
 
     var status = waarde === true ? 'Aanwezig' : (waarde === false ? 'Niet aanwezig' : 'Onbekend');
-    tegel.innerHTML = '<span style="color:#2b7a78; display:inline-block; margin-bottom:2px;">' + icoon + '</span><strong>' + naam + '</strong><span>' + status + '</span>';
+    var icoonKleur = waarde === false ? '#b84a4a' : '#2b7a78';
+    tegel.innerHTML = '<span style="color:' + icoonKleur + '; display:inline-block; margin-bottom:2px;">' + icoon + '</span><strong>' + naam + '</strong><span>' + status + '</span>';
     return tegel;
   }
 
@@ -2180,13 +2188,12 @@ speelBadge.textContent = plek.type;
   var meldFoutLink = document.createElement('button');
   meldFoutLink.type = 'button';
   meldFoutLink.className = 'meld-fout-link';
-  meldFoutLink.textContent = 'Klopt er iets niet of is deze zaak gesloten? Meld het ons';
+  meldFoutLink.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg><span>Foutje melden of wijziging doorgeven</span>';
   meldFoutLink.addEventListener('click', function() {
     sluitRestaurantModal();
     openSuggestieVoorWijziging(plek);
   });
   details.appendChild(meldFoutLink);
-
 
   document.getElementById('restaurantModal').style.display = 'flex';
   document.body.style.overflow = 'hidden';
@@ -2620,9 +2627,16 @@ function wisselMobielWeergave(weergave, knop) {
   knop.setAttribute('aria-pressed', 'true');
 
   if (weergave === 'lijst') {
+    var wasAlLijst = resultatenSectie.classList.contains('toon-lijst');
     resultatenSectie.classList.add('toon-lijst');
-  } else {
+    if (wasAlLijst) {
+      resultatenSectie.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    window.dispatchEvent(new Event('scroll'));
+  }
+ else {
     resultatenSectie.classList.remove('toon-lijst');
+    window.dispatchEvent(new Event('scroll'));
     setTimeout(function() {
       verplaatsKaartAutomatisch(function() {
         kaart.invalidateSize(true);
@@ -3433,11 +3447,29 @@ if (vakantieModalEl) {
   var resultatenSectie = document.getElementById('resultaten');
   if (!bovenKnop || !lijstEl) return;
 
+  var vorigeScrollY = window.scrollY || 0;
+  var verbergTimer = null;
+
   function controleerScrollPositie() {
     if (window.innerWidth <= 850) {
       var isLijstActief = resultatenSectie && resultatenSectie.classList.contains('toon-lijst');
-      var paginaScroll = window.scrollY || document.documentElement.scrollTop || 0;
-      bovenKnop.classList.toggle('zichtbaar', Boolean(isLijstActief && paginaScroll > 350));
+      var huidigeScrollY = window.scrollY || document.documentElement.scrollTop || 0;
+      var scroltOmhoog = huidigeScrollY < vorigeScrollY - 8;
+
+      if (!isLijstActief || huidigeScrollY <= 350) {
+        bovenKnop.classList.remove('zichtbaar');
+        clearTimeout(verbergTimer);
+      } else if (scroltOmhoog) {
+        bovenKnop.classList.add('zichtbaar');
+        clearTimeout(verbergTimer);
+        verbergTimer = setTimeout(function() {
+          bovenKnop.classList.remove('zichtbaar');
+        }, 3000);
+      } else if (huidigeScrollY > vorigeScrollY + 12) {
+        bovenKnop.classList.remove('zichtbaar');
+      }
+
+      vorigeScrollY = huidigeScrollY;
     } else {
       bovenKnop.classList.toggle('zichtbaar', lijstEl.scrollTop > 300);
     }

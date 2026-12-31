@@ -1979,12 +1979,22 @@ color: #303d38;
 .form-groep input,
 .form-groep select,
 .form-groep textarea {
-width: 100%;
-padding: 10px 12px;
-border: 1px solid #ddd;
-border-radius: 8px;
-font-family: inherit;
-font-size: 16px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1.5px solid #dce3df;
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 16px;
+  color: #303d38;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.form-groep input:focus,
+.form-groep select:focus,
+.form-groep textarea:focus {
+  outline: none;
+  border-color: #2b7a78;
+  box-shadow: 0 0 0 3px rgba(43, 122, 120, 0.16);
 }
 
 .form-groep textarea {
@@ -2676,9 +2686,19 @@ h1, h2, h3, .header-badge {
 @media (max-width: 850px) {
   .terug-naar-boven {
     position: fixed;
-    bottom: calc(72px + env(safe-area-inset-bottom));
-    left: 50%;
+    bottom: calc(20px + env(safe-area-inset-bottom));
+    right: 16px;
+    left: auto;
     z-index: 1450;
+    transform: translateY(10px);
+  }
+
+  .terug-naar-boven.zichtbaar {
+    transform: translateY(0);
+  }
+
+  .terug-naar-boven:hover {
+    transform: translateY(-2px);
   }
 }
 
@@ -4528,5 +4548,76 @@ h1, h2, h3, .header-badge {
 
   .meer-in-gemeente-sectie {
     padding: 18px;
+  }
+}
+/* =====================================
+   DETAILMODAL VERFIJNINGEN
+   ===================================== */
+.modal-vergroten-hint {
+  top: auto;
+  bottom: 12px;
+  right: auto;
+  left: 14px;
+}
+
+@media (hover: hover) {
+  .modal-media-box:hover .modal-vergroten-hint {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.voorziening-tegel.niet-aanwezig {
+  background: #fdf6f6;
+  border-color: #f0d8d8;
+  color: #8a4343;
+}
+
+.meld-fout-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  margin-top: 14px;
+  padding: 6px 0 0;
+  background: none;
+  border: none;
+  color: #6c7a73;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: color 0.15s;
+}
+
+.meld-fout-link:hover {
+  color: #2b7a78;
+  text-decoration: underline;
+}
+/* =====================================
+   MOBIELE TAP-FEEDBACK & SMALLE SCHERMEN
+   ===================================== */
+.restaurant-kaart:active,
+.zoek-knop:active,
+.buurt-knop:active,
+.wissel-knop:active,
+.actie-knop:active,
+.gemeente-tegel:active,
+.meer-kaart:active {
+  transform: scale(0.985);
+}
+
+@media (max-width: 380px) {
+  .zoekbalk {
+    gap: 6px;
+  }
+
+  .zoek-knop,
+  .buurt-knop {
+    padding: 10px 8px;
+    font-size: 13px;
+    gap: 4px;
   }
 }
