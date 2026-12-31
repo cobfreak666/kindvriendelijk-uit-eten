@@ -222,7 +222,7 @@ function maakSubpaginaMenuHtml(prefix) {
         </div>
 
         <div class="header-dropdown header-mobiel-dropdown">
-          <button type="button" class="header-menu-knop" aria-expanded="false" onclick="var l=this.nextElementSibling; var o=l.classList.toggle('open'); this.classList.toggle('open', o); this.setAttribute('aria-expanded', String(o));">
+          <button type="button" class="header-menu-knop" aria-expanded="false" onclick="var d=this.parentElement; d.querySelector('.mobiel-menu-backdrop').classList.add('open'); d.querySelector('.header-dropdown-lijst').classList.add('open'); this.setAttribute('aria-expanded','true'); document.body.style.overflow='hidden';">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <line x1="3" y1="6" x2="21" y2="6"></line>
               <line x1="3" y1="12" x2="21" y2="12"></line>
@@ -230,13 +230,67 @@ function maakSubpaginaMenuHtml(prefix) {
             </svg>
             <span>Menu</span>
           </button>
-          <div class="header-dropdown-lijst" role="menu">
-            <a href="${prefix}index.html" role="menuitem"><span>Interactieve kaart</span></a>
-            <a href="${prefix}gemeenten.html" role="menuitem"><span>Overzicht per gemeente (A–Z)</span></a>
-            <a href="${prefix}over-ons.html" role="menuitem"><span>Over ons</span></a>
-            <a href="${prefix}index.html?suggestie=1" role="menuitem"><span>Adresje doorgeven</span></a>
-            <a href="${prefix}index.html?contact=1" role="menuitem"><span>Contact &amp; samenwerking</span></a>
-          </div>
+
+          <div class="mobiel-menu-backdrop" onclick="var d=this.parentElement; d.querySelector('.mobiel-menu-backdrop').classList.remove('open'); d.querySelector('.header-dropdown-lijst').classList.remove('open'); d.querySelector('.header-menu-knop').setAttribute('aria-expanded','false'); document.body.style.overflow='';"></div>
+
+          <aside class="header-dropdown-lijst" role="dialog" aria-modal="true" aria-label="Hoofdmenu">
+            <div class="drawer-header">
+              <a href="${prefix}index.html" class="drawer-brand">
+                <img src="${prefix}favicon.svg?v=3" alt="" width="24" height="24" aria-hidden="true">
+                <span>Menu</span>
+              </a>
+              <button type="button" class="drawer-sluiten" aria-label="Menu sluiten" onclick="var d=this.closest('.header-dropdown'); d.querySelector('.mobiel-menu-backdrop').classList.remove('open'); d.querySelector('.header-dropdown-lijst').classList.remove('open'); d.querySelector('.header-menu-knop').setAttribute('aria-expanded','false'); document.body.style.overflow='';">&times;</button>
+            </div>
+
+            <div class="drawer-nav-items">
+              <a href="${prefix}index.html" class="drawer-item">
+                <span class="drawer-icoon" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>
+                </span>
+                <span class="drawer-tekst">
+                  <strong>Interactieve kaart</strong>
+                  <small>Ontdek alle adresjes op de kaart</small>
+                </span>
+              </a>
+
+              <a href="${prefix}gemeenten.html" class="drawer-item">
+                <span class="drawer-icoon" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+                </span>
+                <span class="drawer-tekst">
+                  <strong>Overzicht per gemeente</strong>
+                  <small>Alle gemeenten van A tot Z</small>
+                </span>
+              </a>
+
+              <a href="${prefix}over-ons.html" class="drawer-item">
+                <span class="drawer-icoon" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+                </span>
+                <span class="drawer-tekst">
+                  <strong>Over ons</strong>
+                  <small>Het verhaal achter deze gids</small>
+                </span>
+              </a>
+
+              <a href="${prefix}index.html?contact=1" class="drawer-item">
+                <span class="drawer-icoon" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                </span>
+                <span class="drawer-tekst">
+                  <strong>Contact &amp; samenwerking</strong>
+                  <small>Stel een vraag of werk samen</small>
+                </span>
+              </a>
+            </div>
+
+            <div class="drawer-footer">
+              <a href="${prefix}index.html?suggestie=1" class="drawer-cta-knop">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                <span>Adresje doorgeven</span>
+              </a>
+            </div>
+          </aside>
         </div>
       </nav>`;
 }
@@ -925,16 +979,33 @@ function genereerRestaurantPagina(plek, allePlekken) {
         if (e.key === 'ArrowLeft') bladerPaginaLightbox(-1);
       });
 
+      function sluitSubpaginaDrawer() {
+        var dropdown = document.querySelector('.header-dropdown');
+        if (!dropdown) return;
+        var lijst = dropdown.querySelector('.header-dropdown-lijst');
+        var backdrop = dropdown.querySelector('.mobiel-menu-backdrop');
+        var knop = dropdown.querySelector('.header-menu-knop');
+        if (lijst) lijst.classList.remove('open');
+        if (backdrop) backdrop.classList.remove('open');
+        if (knop) {
+          knop.classList.remove('open');
+          knop.setAttribute('aria-expanded', 'false');
+        }
+        if (!document.querySelector('.foto-lightbox.open')) {
+          document.body.style.overflow = '';
+        }
+      }
+
       document.addEventListener('click', function(e) {
         var dropdown = document.querySelector('.header-dropdown');
         if (dropdown && !dropdown.contains(e.target)) {
-          var lijst = dropdown.querySelector('.header-dropdown-lijst');
-          var knop = dropdown.querySelector('.header-menu-knop');
-          if (lijst) lijst.classList.remove('open');
-          if (knop) {
-            knop.classList.remove('open');
-            knop.setAttribute('aria-expanded', 'false');
-          }
+          sluitSubpaginaDrawer();
+        }
+      });
+
+      document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+          sluitSubpaginaDrawer();
         }
       });
     })();
@@ -978,11 +1049,19 @@ function genereerGemeentePagina(gemeente, plekken) {
     const isPlaceholder = !p.fotos || p.fotos.length === 0;
     const toonFotos = isPlaceholder ? [standaardFoto] : p.fotos;
 
+    const cameraSvg = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>';
+
     const mediaHtml = `
       <div class="gemeente-media-box">
         <div class="kaart-foto-slider">
           ${toonFotos.map((fotoUrl, i) => `<div class="kaart-slide-item"><img src="${escapeHtml(fotoUrl)}" alt="${isPlaceholder ? `Illustratie ${escapeHtml(p.type || 'Speeltuin')}` : `Foto ${i + 1} van ${escapeHtml(p.naam)}`}" class="kaart-slide-img" loading="lazy" onerror="if(this.src.indexOf('${standaardFoto.replace('..', '')}')===-1){this.src='${standaardFoto}';}else{this.parentElement.remove();}"></div>`).join('')}
         </div>
+        ${isPlaceholder ? `
+        <a href="../index.html?wijzig=${encodeURIComponent(rSlug)}" class="foto-illustratie-pil" style="text-decoration:none;" title="Heb jij een echte foto van ${escapeHtml(p.naam)}? Klik om door te sturen">
+          ${cameraSvg}
+          <span class="pil-tekst-standaard">Illustratie</span>
+          <span class="pil-tekst-hover">Foto insturen?</span>
+        </a>` : ''}
         ${toonFotos.length > 1 ? `
         <div class="foto-dots">
           ${toonFotos.map((_, i) => `<span class="foto-dot${i === 0 ? ' actief' : ''}"></span>`).join('')}
@@ -1094,18 +1173,35 @@ function genereerGemeentePagina(gemeente, plekken) {
       }, { passive: true });
     });
 
-    document.addEventListener('click', function(e) {
-      var dropdown = document.querySelector('.header-dropdown');
-      if (dropdown && !dropdown.contains(e.target)) {
+      function sluitSubpaginaDrawer() {
+        var dropdown = document.querySelector('.header-dropdown');
+        if (!dropdown) return;
         var lijst = dropdown.querySelector('.header-dropdown-lijst');
+        var backdrop = dropdown.querySelector('.mobiel-menu-backdrop');
         var knop = dropdown.querySelector('.header-menu-knop');
         if (lijst) lijst.classList.remove('open');
+        if (backdrop) backdrop.classList.remove('open');
         if (knop) {
           knop.classList.remove('open');
           knop.setAttribute('aria-expanded', 'false');
         }
+        if (!document.querySelector('.foto-lightbox.open')) {
+          document.body.style.overflow = '';
+        }
       }
-    });
+
+      document.addEventListener('click', function(e) {
+        var dropdown = document.querySelector('.header-dropdown');
+        if (dropdown && !dropdown.contains(e.target)) {
+          sluitSubpaginaDrawer();
+        }
+      });
+
+      document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+          sluitSubpaginaDrawer();
+        }
+      });
   </script>
 </body>
 </html>`;
@@ -1461,16 +1557,33 @@ async function run() {
         });
       }
 
+      function sluitSubpaginaDrawer() {
+        var dropdown = document.querySelector('.header-dropdown');
+        if (!dropdown) return;
+        var lijst = dropdown.querySelector('.header-dropdown-lijst');
+        var backdrop = dropdown.querySelector('.mobiel-menu-backdrop');
+        var knop = dropdown.querySelector('.header-menu-knop');
+        if (lijst) lijst.classList.remove('open');
+        if (backdrop) backdrop.classList.remove('open');
+        if (knop) {
+          knop.classList.remove('open');
+          knop.setAttribute('aria-expanded', 'false');
+        }
+        if (!document.querySelector('.foto-lightbox.open')) {
+          document.body.style.overflow = '';
+        }
+      }
+
       document.addEventListener('click', function(e) {
         var dropdown = document.querySelector('.header-dropdown');
         if (dropdown && !dropdown.contains(e.target)) {
-          var lijst = dropdown.querySelector('.header-dropdown-lijst');
-          var knop = dropdown.querySelector('.header-menu-knop');
-          if (lijst) lijst.classList.remove('open');
-          if (knop) {
-            knop.classList.remove('open');
-            knop.setAttribute('aria-expanded', 'false');
-          }
+          sluitSubpaginaDrawer();
+        }
+      });
+
+      document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+          sluitSubpaginaDrawer();
         }
       });
     })();

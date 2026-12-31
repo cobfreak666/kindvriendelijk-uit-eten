@@ -15,8 +15,12 @@ function veiligeUrl(url) {
   return '';
 }
 
+var isTouchToestel = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+
 var kaart = L.map('kaart', {
-  scrollWheelZoom: false
+  scrollWheelZoom: false,
+  dragging: !isTouchToestel,
+  tap: !isTouchToestel
 }).setView(
   L.latLng(50.5039, 4.4699), window.innerWidth <= 850 ? 7 : 8
 );
@@ -27,12 +31,24 @@ var kaart = L.map('kaart', {
   if (!kaartEl) return;
 
   var isMac = /Mac|iPhone|iPad/i.test(navigator.platform || navigator.userAgent);
-  if (meldingEl && isMac) {
-    meldingEl.textContent = 'Gebruik ⌘ + scroll om op de kaart in te zoomen';
-  }
+  var desktopTekst = isMac
+    ? 'Gebruik ⌘ + scroll om op de kaart in te zoomen'
+    : 'Gebruik Ctrl + scroll om op de kaart in te zoomen';
+  var mobielTekst = 'Gebruik twee vingers om de kaart te verplaatsen';
 
   var meldingTimer = null;
 
+  function toonKaartMelding(tekst) {
+    if (!meldingEl) return;
+    meldingEl.textContent = tekst;
+    meldingEl.classList.add('zichtbaar');
+    clearTimeout(meldingTimer);
+    meldingTimer = setTimeout(function() {
+      meldingEl.classList.remove('zichtbaar');
+    }, 1400);
+  }
+
+  // Desktop: scrollen met Ctrl / Cmd
   kaartEl.addEventListener('wheel', function(e) {
     if (e.ctrlKey || e.metaKey) {
       e.preventDefault();
@@ -44,13 +60,7 @@ var kaart = L.map('kaart', {
       if (kaart.scrollWheelZoom.enabled()) {
         kaart.scrollWheelZoom.disable();
       }
-      if (meldingEl) {
-        meldingEl.classList.add('zichtbaar');
-        clearTimeout(meldingTimer);
-        meldingTimer = setTimeout(function() {
-          meldingEl.classList.remove('zichtbaar');
-        }, 1400);
-      }
+      toonKaartMelding(desktopTekst);
     }
   }, { passive: false });
 
@@ -59,6 +69,36 @@ var kaart = L.map('kaart', {
       kaart.scrollWheelZoom.disable();
     }
   });
+
+  // Mobiel / Tablet: 1 vinger = pagina scrollen, 2 vingers = kaart bewegen & zoomen
+  if (isTouchToestel) {
+    var startY = 0;
+
+    kaartEl.addEventListener('touchstart', function(e) {
+      if (e.touches.length >= 2) {
+        kaart.dragging.enable();
+        if (meldingEl) meldingEl.classList.remove('zichtbaar');
+      } else {
+        kaart.dragging.disable();
+        startY = e.touches[0].clientY;
+      }
+    }, { passive: true });
+
+    kaartEl.addEventListener('touchmove', function(e) {
+      if (e.touches.length === 1) {
+        var afstandY = Math.abs(e.touches[0].clientY - startY);
+        if (afstandY > 12) {
+          toonKaartMelding(mobielTekst);
+        }
+      }
+    }, { passive: true });
+
+    kaartEl.addEventListener('touchend', function(e) {
+      if (e.touches.length < 2) {
+        kaart.dragging.disable();
+      }
+    }, { passive: true });
+  }
 })();
 
 L.tileLayer(
@@ -131,8 +171,10 @@ function parseOptioneleBool(waarde) {
 }
 
 function verwerkRuweData(data) {
+  var gebruikteSlugs = {};
+
   return data.map(function(rij) {
-    return {
+    var plek = {
       ...rij,
       adres: String(rij.adres || '').replace(/,\s*(Belgium|België|Belgique)\s*$/i, '').trim(),
       lat: parseFloat(String(rij.lat).replace(',', '.')),
@@ -146,8 +188,21 @@ function verwerkRuweData(data) {
         .map(function(u) { return veiligeUrl(u); })
         .filter(Boolean)
     };
+
+    if (!isNaN(plek.lat) && !isNaN(plek.lng) && plek.naam) {
+      var basisSlug = maakSlug(plek.naam) + '-' + maakSlug(plek.gemeente);
+      if (gebruikteSlugs[basisSlug]) {
+        gebruikteSlugs[basisSlug] += 1;
+        plek.slug = basisSlug + '-' + gebruikteSlugs[basisSlug];
+      } else {
+        gebruikteSlugs[basisSlug] = 1;
+        plek.slug = basisSlug;
+      }
+    }
+
+    return plek;
   }).filter(function(plek) {
-    return !isNaN(plek.lat) && !isNaN(plek.lng);
+    return !isNaN(plek.lat) && !isNaN(plek.lng) && plek.naam;
   });
 }
 
@@ -2743,8 +2798,10 @@ function maakSlug(tekst) {
 }
 
 function maakRestaurantSlug(plek) {
+  if (plek && plek.slug) return plek.slug;
   return maakSlug(plek.naam) + '-' + maakSlug(plek.gemeente);
 }
+
 
 // Deel een specifiek restaurant via WhatsApp/deelmenu of klembord
 function deelRestaurant(plek, knop, deelSvg, vinkSvg) {
@@ -2780,20 +2837,26 @@ function deelRestaurant(plek, knop, deelSvg, vinkSvg) {
 function wisselHeaderMenu() {
   var lijst = document.getElementById('headerMenuLijst');
   var knop = document.getElementById('headerMenuKnop');
+  var backdrop = document.getElementById('mobielMenuBackdrop');
   if (!lijst || !knop) return;
   var isOpen = lijst.classList.toggle('open');
+  if (backdrop) backdrop.classList.toggle('open', isOpen);
   knop.classList.toggle('open', isOpen);
   knop.setAttribute('aria-expanded', String(isOpen));
+  document.body.style.overflow = isOpen ? 'hidden' : '';
 }
 
 function sluitHeaderMenu() {
   var lijst = document.getElementById('headerMenuLijst');
   var knop = document.getElementById('headerMenuKnop');
+  var backdrop = document.getElementById('mobielMenuBackdrop');
   if (lijst) lijst.classList.remove('open');
+  if (backdrop) backdrop.classList.remove('open');
   if (knop) {
     knop.classList.remove('open');
     knop.setAttribute('aria-expanded', 'false');
   }
+  document.body.style.overflow = '';
 }
 
 document.addEventListener('click', function(e) {
