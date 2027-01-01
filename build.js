@@ -407,7 +407,7 @@ function genereerRestaurantPagina(plek, allePlekken) {
   <meta property="og:title" content="${escapeHtml(plek.naam)} - Kindvriendelijk Uit Eten in ${escapeHtml(plek.gemeente)}">
   <meta property="og:description" content="${escapeHtml(plek.info || '')}">
   <meta property="og:url" content="${paginaUrl}">
-  ${plek.foto ? `<meta property="og:image" content="${escapeHtml(plek.foto)}">` : `<meta property="og:image" content="${SITE_URL}/apple-touch-icon.png">`}
+  <meta property="og:image" content="${escapeHtml(plek.foto || `${SITE_URL}/images/${['binnen', 'beide'].includes(String(plek.categorie || '').toLowerCase()) ? String(plek.categorie).toLowerCase() : 'buiten'}.jpg`)}">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800&display=swap">
@@ -546,12 +546,19 @@ function genereerRestaurantPagina(plek, allePlekken) {
         const aCat = String(ander.categorie || 'buiten').toLowerCase();
         const aFallback = `../images/${aCat === 'binnen' || aCat === 'beide' ? aCat : 'buiten'}.jpg`;
         const aFoto = (ander.fotos && ander.fotos[0]) ? ander.fotos[0] : aFallback;
+        const kleinVorkSvg = '<svg width="12" height="12" viewBox="0 0 24 24" fill="#e5a93c" aria-hidden="true"><path d="M11 9H9V2H7v7H5V2H3v7c0 2.12 1.66 3.84 3.75 3.97V22h2.5v-9.03C11.34 12.84 13 11.12 13 9V2h-2v7zm5-3v8h2.5v8H21V2c-2.76 0-5 2.24-5 4z"/></svg>';
+        const vorkFotoPilHtml = Number(ander.vorkjesAantal) > 0
+          ? `<span class="meer-kaart-score-pil">${kleinVorkSvg} ${Number(ander.vorkjesGemiddelde).toFixed(1).replace('.', ',')}</span>`
+          : '';
         const afstandLabel = ander.afstandKm !== undefined
           ? `<span class="meer-kaart-locatie">${escapeHtml(ander.gemeente)} · ~${ander.afstandKm.toFixed(1).replace('.', ',')} km</span>`
           : `<span class="meer-kaart-locatie">${escapeHtml(ander.gemeente)}</span>`;
 
         return `<a href="${aSlug}.html" class="meer-kaart">
-          <img src="${escapeHtml(aFoto)}" alt="${escapeHtml(ander.naam)}" class="meer-kaart-foto" loading="lazy" onerror="this.src='${aFallback}';">
+          <div class="meer-kaart-media">
+            <img src="${escapeHtml(aFoto)}" alt="${escapeHtml(ander.naam)}" class="meer-kaart-foto" loading="lazy" onerror="this.src='${aFallback}';">
+            ${vorkFotoPilHtml}
+          </div>
           <div class="meer-kaart-body">
             <div class="meer-kaart-meta">
               <span class="speel-pill speel-${escapeHtml(ander.categorie || 'buiten')}">${escapeHtml(ander.type || 'Speeltuin')}</span>
@@ -1014,8 +1021,6 @@ function genereerRestaurantPagina(plek, allePlekken) {
 </html>`;
 }
 
-// Vervang in build.js de functie genereerGemeentePagina(gemeente, plekken) door onderstaande versie:
-
 function genereerGemeentePagina(gemeente, plekken) {
   const slug = maakSlug(gemeente);
   const paginaUrl = `${SITE_URL}/gemeente/${slug}.html`;
@@ -1041,6 +1046,19 @@ function genereerGemeentePagina(gemeente, plekken) {
     : `${plekken.length} kindvriendelijke restaurants en cafés met speeltuin`;
 
   const metaBeschrijving = `Ontdek ${aantalTekst} in ${gemeente}${namenTekst}. Bekijk openingsuren, voorzieningen en kaart.`;
+
+  const aantalBuiten = plekken.filter(p => p.categorie === 'buiten' || p.categorie === 'beide').length;
+  const aantalBinnen = plekken.filter(p => p.categorie === 'binnen' || p.categorie === 'beide').length;
+  const aantalKindermenu = plekken.filter(p => p.kindermenu === true).length;
+  const aantalVerschoon = plekken.filter(p => p.verschoontafel === true).length;
+
+  const kenmerkenDelen = [];
+  if (aantalBuiten > 0) kenmerkenDelen.push(`${aantalBuiten} met buitenspeeltuin`);
+  if (aantalBinnen > 0) kenmerkenDelen.push(`${aantalBinnen} met binnenspeeltuin`);
+  if (aantalKindermenu > 0) kenmerkenDelen.push(`${aantalKindermenu} met kindermenu`);
+  if (aantalVerschoon > 0) kenmerkenDelen.push(`${aantalVerschoon} met verschoontafel`);
+
+  const gemeenteIntroTekst = `Op zoek naar een kindvriendelijk adresje om uit eten te gaan in ${escapeHtml(gemeente)}? In ons overzicht vind je ${aantalTekst}${kenmerkenDelen.length > 0 ? `, waaronder ${kenmerkenDelen.join(', ')}` : ''}. Klik op een zaak voor foto's, actuele openingsuren en de ligging op de kaart.`;
 
   const kaartjesHtml = plekken.map(p => {
     const rSlug = p.slug || maakRestaurantSlug(p);
@@ -1071,12 +1089,20 @@ function genereerGemeentePagina(gemeente, plekken) {
         ` : ''}
       </div>`;
 
+    const kleinVorkSvg = '<svg width="12" height="12" viewBox="0 0 24 24" fill="#e5a93c" aria-hidden="true"><path d="M11 9H9V2H7v7H5V2H3v7c0 2.12 1.66 3.84 3.75 3.97V22h2.5v-9.03C11.34 12.84 13 11.12 13 9V2h-2v7zm5-3v8h2.5v8H21V2c-2.76 0-5 2.24-5 4z"/></svg>';
+    const vorkBadgeHtml = Number(p.vorkjesAantal) > 0
+      ? `<span class="vorkjes-lijst-badge">${kleinVorkSvg} ${Number(p.vorkjesGemiddelde).toFixed(1).replace('.', ',')} (${Number(p.vorkjesAantal)})</span>`
+      : '';
+
     return `
-      <div class="restaurant-kaart met-foto" style="margin-bottom:12px;">
+      <div class="restaurant-kaart met-foto" style="margin-bottom:12px; cursor:pointer;" onclick="if(!event.target.closest('a,button')){window.location.href='../restaurant/${rSlug}.html';}">
         ${mediaHtml}
         <div class="kaart-inhoud">
           <div class="kaart-titel-rij">
-            <h3><a href="../restaurant/${rSlug}.html" style="color:#2b7a78; text-decoration:none;">${escapeHtml(p.naam)}</a></h3>
+            <h3 style="display:flex; flex-wrap:wrap; align-items:center; gap:6px 8px;">
+              <a href="../restaurant/${rSlug}.html" style="color:#2b7a78; text-decoration:none;">${escapeHtml(p.naam)}</a>
+              ${vorkBadgeHtml}
+            </h3>
             <span class="speel-pill speel-${escapeHtml(p.categorie || 'buiten')}">${escapeHtml(p.type)}</span>
           </div>
           <p class="kaart-adres">${pinSvg}<span>${escapeHtml(p.adres || p.gemeente)}</span></p>
@@ -1127,6 +1153,7 @@ function genereerGemeentePagina(gemeente, plekken) {
   <main class="container subpagina-container subpagina-container--medium">
     <section class="zoek-paneel">
       ${broodkruimel.html}
+      <p style="margin: 0 0 14px; font-size: 14.5px; line-height: 1.6; color: #4a5751;">${gemeenteIntroTekst}</p>
       <div class="gemeente-kaart-balk">
         <span>Liever de ligging van deze adresjes bekijken?</span>
         <a href="../index.html?q=${encodeURIComponent(gemeente)}" class="gemeente-kaart-knop">Open ${escapeHtml(gemeente)} op de kaart →</a>
@@ -1331,7 +1358,7 @@ async function controleerLinks(adresjes) {
       if (mailData && mailData.overgeslagen) {
         console.log('ℹ️ E-mailmelding overgeslagen (er is het afgelopen uur al een melding verstuurd).');
       } else if (mailData && mailData.ok) {
-        console.log('✓ E-mailmelding overgeslagen? Nee, echt verstuurd naar je inbox!');
+        console.log('✓ E-mailmelding verstuurd naar je inbox.');
       } else {
         console.warn('⚠️ Mail versturen via Apps Script mislukt:', mailData);
       }
@@ -1611,7 +1638,9 @@ async function run() {
 
   if (fs.existsSync('over-ons.html')) {
     let overOnsHtml = fs.readFileSync('over-ons.html', 'utf8');
-    overOnsHtml = overOnsHtml.replace(/https:\/\/jouwdomein\.be/g, SITE_URL);
+    overOnsHtml = overOnsHtml
+      .replace(/https:\/\/jouwdomein\.be/g, SITE_URL)
+      .replace(/<!-- BUILD:AANTAL -->[\s\S]*?<!-- \/BUILD:AANTAL -->/, `<!-- BUILD:AANTAL -->${adresjes.length}<!-- /BUILD:AANTAL -->`);
     fs.writeFileSync('over-ons.html', overOnsHtml, 'utf8');
   }
 

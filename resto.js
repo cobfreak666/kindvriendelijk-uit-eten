@@ -981,11 +981,26 @@ function pasFiltersToe(behoudKaartPositie) {
 }
 
 // =====================================
-// RESTAURANTLIJST WEERGEVEN
+// RESTAURANTLIJST WEERGEVEN (STAPSGEWIJS)
 // =====================================
+
+var huidigeLijstResultaten = [];
+var aantalGerenderdeKaartjes = 0;
+var KAARTJES_PER_STAP = 25;
+var lijstLaadObserver = null;
 
 function markeerKaartjeInLijst(restaurantSlug, scrollNaarKaartje) {
   geselecteerdRestaurantSlug = restaurantSlug;
+
+  if (restaurantSlug && huidigeLijstResultaten.length > aantalGerenderdeKaartjes) {
+    var doelIndex = huidigeLijstResultaten.findIndex(function(p) {
+      return maakRestaurantSlug(p) === restaurantSlug;
+    });
+    if (doelIndex >= aantalGerenderdeKaartjes) {
+      renderVolgendeKaartjesStap(doelIndex + 5);
+    }
+  }
+
   document.querySelectorAll('.restaurant-kaart').forEach(function(kaartje) {
     if (kaartje.dataset.slug === restaurantSlug) {
       kaartje.classList.add('geselecteerd');
@@ -1001,6 +1016,8 @@ function markeerKaartjeInLijst(restaurantSlug, scrollNaarKaartje) {
 function toonLijst(resultaten) {
   var lijst = document.getElementById('restaurantLijst');
   lijst.innerHTML = '';
+  huidigeLijstResultaten = resultaten;
+  aantalGerenderdeKaartjes = 0;
 
     if (resultaten.length === 0) {
     var leegBlok = document.createElement('div');
@@ -1020,10 +1037,92 @@ function toonLijst(resultaten) {
     return;
   }
 
-  var fragment = document.createDocumentFragment();
+  if (lijstLaadObserver) {
+    lijstLaadObserver.disconnect();
+  }
 
-  resultaten.forEach(function(plek) {
-    var plekSlug = maakRestaurantSlug(plek);
+  if ('IntersectionObserver' in window) {
+    var scrollRoot = window.innerWidth > 850 ? lijst : null;
+    lijstLaadObserver = new IntersectionObserver(function(entries) {
+      if (entries && entries.some(function(e) { return e.isIntersecting; })) {
+        renderVolgendeKaartjesStap();
+      }
+    }, { root: scrollRoot, rootMargin: '300px' });
+  }
+
+  var startAantal = KAARTJES_PER_STAP;
+  if (geselecteerdRestaurantSlug) {
+    var geselecteerdIdx = resultaten.findIndex(function(p) {
+      return maakRestaurantSlug(p) === geselecteerdRestaurantSlug;
+    });
+    if (geselecteerdIdx >= startAantal) {
+      startAantal = geselecteerdIdx + 5;
+    }
+  }
+
+  renderVolgendeKaartjesStap(startAantal);
+}
+
+function renderVolgendeKaartjesStap(totIndex) {
+  var lijst = document.getElementById('restaurantLijst');
+  if (!lijst || aantalGerenderdeKaartjes >= huidigeLijstResultaten.length) return;
+
+  var oudeSentinel = document.getElementById('lijstLaadSentinel');
+  if (oudeSentinel) oudeSentinel.remove();
+
+  var eind = Math.min(
+    totIndex || (aantalGerenderdeKaartjes + KAARTJES_PER_STAP),
+    huidigeLijstResultaten.length
+  );
+
+  var fragment = document.createDocumentFragment();
+  for (var i = aantalGerenderdeKaartjes; i < eind; i++) {
+    fragment.appendChild(bouwRestaurantKaartElement(huidigeLijstResultaten[i]));
+  }
+  lijst.appendChild(fragment);
+  aantalGerenderdeKaartjes = eind;
+
+  if (aantalGerenderdeKaartjes < huidigeLijstResultaten.length) {
+    var sentinel = document.createElement('div');
+    sentinel.id = 'lijstLaadSentinel';
+    sentinel.style.height = '10px';
+    sentinel.style.flexShrink = '0';
+    sentinel.setAttribute('aria-hidden', 'true');
+    lijst.appendChild(sentinel);
+
+    if (lijstLaadObserver) {
+      lijstLaadObserver.disconnect();
+      lijstLaadObserver.observe(sentinel);
+    }
+  }
+}
+
+(function() {
+  var lijstEl = document.getElementById('restaurantLijst');
+  if (!lijstEl) return;
+
+  function checkBijladenBijScroll() {
+    if (aantalGerenderdeKaartjes >= huidigeLijstResultaten.length) return;
+    if (window.innerWidth > 850) {
+      if (lijstEl.scrollTop + lijstEl.clientHeight >= lijstEl.scrollHeight - 400) {
+        renderVolgendeKaartjesStap();
+      }
+    } else {
+      var resEl = document.getElementById('resultaten');
+      if (resEl && resEl.classList.contains('toon-lijst')) {
+        if (window.innerHeight + window.scrollY >= document.body.offsetHeight - 500) {
+          renderVolgendeKaartjesStap();
+        }
+      }
+    }
+  }
+
+  lijstEl.addEventListener('scroll', checkBijladenBijScroll, { passive: true });
+  window.addEventListener('scroll', checkBijladenBijScroll, { passive: true });
+})();
+
+function bouwRestaurantKaartElement(plek) {
+  var plekSlug = maakRestaurantSlug(plek);
     var kaartje = document.createElement('div');
     kaartje.className = 'restaurant-kaart';
     kaartje.dataset.slug = plekSlug;
@@ -1295,10 +1394,7 @@ function toonLijst(resultaten) {
       });
     });
 
-    fragment.appendChild(kaartje);
-  });
-
-  lijst.appendChild(fragment);
+  return kaartje;
 }
 
 // =====================================
@@ -1359,7 +1455,6 @@ function toonPinnetjes(resultaten) {
       popupImg.src = fotoUrl;
       popupImg.alt = isPopupPlaceholder ? ('Illustratie ' + plek.type) : ('Foto ' + (index + 1) + ' van ' + plek.naam);
       popupImg.className = 'kaart-slide-img';
-      popupImg.loading = 'lazy';
       popupImg.onerror = function() {
         if (!isPopupPlaceholder && this.src.indexOf(popupStandaardFoto) === -1) {
           this.src = popupStandaardFoto;
@@ -1578,33 +1673,6 @@ function toonHeelDeRegio() {
   gefocusdRestaurantNaam = null;
   geselecteerdRestaurantSlug = null;
   pasFiltersToe(false);
-}
-
-// =====================================
-// FILTERVENSTER, KNOPPEN & RESET
-// =====================================
-
-function openMobielFilterSheet() {
-  var sheet = document.getElementById('mobielFilterSheet');
-  if (!sheet) return;
-  laatstActiefElement = document.activeElement;
-  sheet.classList.add('open');
-  document.body.style.overflow = 'hidden';
-  updateMobielSheetKnopTekst();
-
-  var sluitKnop = sheet.querySelector('.modal-sluiten');
-  if (sluitKnop) sluitKnop.focus();
-}
-
-function sluitMobielFilterSheet() {
-  var sheet = document.getElementById('mobielFilterSheet');
-  if (!sheet || !sheet.classList.contains('open')) return;
-  sheet.classList.remove('open');
-  document.body.style.overflow = '';
-
-  if (laatstActiefElement && typeof laatstActiefElement.focus === 'function') {
-    laatstActiefElement.focus();
-  }
 }
 
 // =====================================
