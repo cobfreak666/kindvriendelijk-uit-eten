@@ -1127,7 +1127,10 @@ function genereerGemeentePagina(gemeente, plekken) {
   <meta property="og:title" content="Kindvriendelijk Uit Eten in ${escapeHtml(gemeente)} | Restaurants met Speeltuin">
   <meta property="og:description" content="${escapeHtml(metaBeschrijving)}">
   <meta property="og:url" content="${paginaUrl}">
-  <meta property="og:image" content="${SITE_URL}/apple-touch-icon.png">
+  <meta property="og:image" content="${SITE_URL}/og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800&display=swap">
@@ -1500,6 +1503,14 @@ async function run() {
   <link rel="canonical" href="${SITE_URL}/gemeenten.html">
   <link rel="icon" type="image/svg+xml" href="favicon.svg?v=3">
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Alle gemeenten &amp; kindvriendelijke restaurants (A–Z) | Kindvriendelijke Restaurants">
+  <meta property="og:description" content="Bekijk het volledige A-Z overzicht van alle ${gesorteerdeGemeenten.length} Belgische gemeenten met kindvriendelijke restaurants, brasserieën en cafés met speeltuin.">
+  <meta property="og:url" content="${SITE_URL}/gemeenten.html">
+  <meta property="og:image" content="${SITE_URL}/og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800&display=swap">

@@ -324,13 +324,14 @@ function toonSkeletonLijst(aantal) {
 
 async function laadRestaurantsUitSheet() {
   var hadCache = false;
+  var opgeslagenString = null;
   kaart.invalidateSize(true);
 
   // 1. Toon direct opgeslagen gegevens als die er zijn (0 ms wachttijd)
   try {
-    var opgeslagen = localStorage.getItem(CACHE_SLEUTEL);
-    if (opgeslagen) {
-      var cacheData = JSON.parse(opgeslagen);
+    opgeslagenString = localStorage.getItem(CACHE_SLEUTEL);
+    if (opgeslagenString) {
+      var cacheData = JSON.parse(opgeslagenString);
       if (Array.isArray(cacheData) && cacheData.length > 0) {
         adresjes = verwerkRuweData(cacheData);
         var heeftStartActie = window.location.search.includes('q=') || window.location.hash.length > 1;
@@ -353,9 +354,16 @@ async function laadRestaurantsUitSheet() {
     const data = await response.json();
 
     if (Array.isArray(data) && data.length > 0) {
+      var nieuweString = JSON.stringify(data);
+
+      // Als de data identiek is aan de cache, hoeven we de lijst en kaart niet opnieuw op te bouwen
+      if (hadCache && nieuweString === opgeslagenString) {
+        return;
+      }
+
       adresjes = verwerkRuweData(data);
       try {
-        localStorage.setItem(CACHE_SLEUTEL, JSON.stringify(data));
+        localStorage.setItem(CACHE_SLEUTEL, nieuweString);
       } catch (e) {}
 
       toonStatusMelding('');
