@@ -2,7 +2,7 @@ const fs = require('fs');
 const path = require('path');
 
 // 1. INSTELLINGEN (Pas SITE_URL aan naar jouw GitHub Pages URL of eigen .be-domein, zonder / op het einde)
-const SITE_URL = 'https://' + 'cobfreak666.github.io/kindvriendelijk-uit-eten';
+const SITE_URL = 'https://kindvriendelijkerestaurants.be';
 const SHEET_JSON_URL = 'https://script.google.com/macros/s/AKfycbzF2RTp4sI_nB-QS27R0Aj8noBg4Zob8CiWBH1TvoOWkMJHqgB4rkLPbXdk4abwAag7/exec';
 const BUILD_SECRET = process.env.BUILD_SECRET || '';
 
