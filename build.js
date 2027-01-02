@@ -404,7 +404,7 @@ function genereerRestaurantPagina(plek, allePlekken) {
   <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
 
   <meta property="og:type" content="restaurant">
-  <meta property="og:title" content="${escapeHtml(plek.naam)} - Kindvriendelijk Uit Eten in ${escapeHtml(plek.gemeente)}">
+  <meta property="og:title" content="${escapeHtml(plek.naam)} - Kindvriendelijke Restaurants in ${escapeHtml(plek.gemeente)}">
   <meta property="og:description" content="${escapeHtml(plek.info || '')}">
   <meta property="og:url" content="${paginaUrl}">
   <meta property="og:image" content="${escapeHtml(plek.foto || `${SITE_URL}/images/${['binnen', 'beide'].includes(String(plek.categorie || '').toLowerCase()) ? String(plek.categorie).toLowerCase() : 'buiten'}.jpg`)}">
@@ -1117,14 +1117,14 @@ function genereerGemeentePagina(gemeente, plekken) {
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Kindvriendelijk Uit Eten in ${escapeHtml(gemeente)} | Restaurants met Speeltuin</title>
+  <title>Kindvriendelijke Restaurants in ${escapeHtml(gemeente)} | Restaurants met Speeltuin</title>
   <meta name="description" content="${escapeHtml(metaBeschrijving)}">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="${paginaUrl}">
   <link rel="icon" type="image/svg+xml" href="../favicon.svg?v=3">
   <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Kindvriendelijk Uit Eten in ${escapeHtml(gemeente)} | Restaurants met Speeltuin">
+  <meta property="og:title" content="Kindvriendelijke Restaurants in ${escapeHtml(gemeente)} | Restaurants met Speeltuin">
   <meta property="og:description" content="${escapeHtml(metaBeschrijving)}">
   <meta property="og:url" content="${paginaUrl}">
   <meta property="og:image" content="${SITE_URL}/og-image.jpg">
@@ -1146,7 +1146,7 @@ function genereerGemeentePagina(gemeente, plekken) {
       </span>
       ${maakSubpaginaMenuHtml('../')}
       <div class="header-inner">
-        <h1>Kindvriendelijk uit eten in <span class="header-titel-accent">${escapeHtml(gemeente)}</span></h1>
+        <h1>Kindvriendelijke Restaurants in <span class="header-titel-accent">${escapeHtml(gemeente)}</span></h1>
         <span class="header-accent-streep" aria-hidden="true"></span>
         <p>${plekken.length} adresje(s) met binnen- of buitenspeeltuin gevonden in ${escapeHtml(gemeente)}.</p>
       </div>
